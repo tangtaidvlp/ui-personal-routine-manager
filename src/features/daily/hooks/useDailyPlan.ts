@@ -1,18 +1,29 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { BoardTask } from '../../board/types/board.ts'
+import { recordUndoStep, useUndoRedo } from '../../undo/hooks/useUndoRedo.ts'
+import { undoKey } from '../../undo/utils/undoHistory.ts'
 import {
+  applyDailyTaskChanges,
   createDailyTasks,
   deleteDailyTasks,
   ensureDailyRoutine,
   fetchDailyRoutine,
   resetDailyRoutine,
+  submitDailyRoutineChat,
   updateDailyTasks,
 } from '../api/dailyRoutineTasks.ts'
 import type { DailyRoutine } from '../types/dailyRoutine.ts'
 
 type Options = {
-  /** Called after a plan change that reloads the plan (not after "mark as done"). */
+  /** Called after a plan change that reloads the plan (not after "mark as done" or Buddy). */
   onChanged?: () => unknown
+}
+
+type ChangeOptions = {
+  /** Names the undo step; default: described from the diff. */
+  label?: string
+  /** Default true: tell the owner after the reload. */
+  notify?: boolean
 }
 
 /** The plan (daily routine) for one day and every action on it. `userId` is undefined until sign-in is known. */
@@ -24,17 +35,32 @@ export function useDailyPlan(userId: string | undefined, date: string, { onChang
   const [isResetting, setIsResetting] = useState(false)
   const [resetFailure, setResetFailure] = useState<string | null>(null)
 
-  const refresh = async () => {
+  // The routine on screen: the "before" of the next recorded change (F018).
+  const shownRef = useRef<DailyRoutine | null>(null)
+  const [savingCount, setSavingCount] = useState(0)
+  const historyKey = userId ? undoKey(userId, 'daily', date) : null
+
+  const show = (next: DailyRoutine) => {
+    shownRef.current = next
+    setRoutine(next)
+  }
+
+  /** Reloads the plan. With `record`, the difference to what was shown becomes an undo step. */
+  const refresh = async (record?: { label?: string }) => {
     if (!userId) {
       return
     }
     try {
-      setRoutine(await fetchDailyRoutine(userId, date))
+      const next = await fetchDailyRoutine(userId, date)
+      if (record && shownRef.current?.date === next.date) {
+        recordUndoStep(historyKey, shownRef.current, next, record.label)
+      }
+      show(next)
       setLoadError(null)
     } catch (error) {
       console.error('Failed to fetch daily routine:', error)
       setLoadError(error)
-      setRoutine({ date, tasks: [] })
+      show({ date, tasks: [] })
     }
   }
 
@@ -42,35 +68,45 @@ export function useDailyPlan(userId: string | undefined, date: string, { onChang
     refresh()
   }, [date, userId])
 
-  // Exposed for the task modal's onSaved. A plan change reloads the plan, then tells the owner (the page refreshes the reflection while reflecting).
-  const afterChange = async () => {
-    await refresh()
-    await onChanged?.()
+  /** Every plan change: runs the action, then a recorded reload, then tells the owner. Blocks undo/redo meanwhile. */
+  const change = async <T>(action: () => Promise<T>, { label, notify = true }: ChangeOptions = {}): Promise<T> => {
+    setSavingCount((count) => count + 1)
+    try {
+      const result = await action()
+      await refresh({ label })
+      if (notify) {
+        await onChanged?.()
+      }
+      return result
+    } finally {
+      setSavingCount((count) => count - 1)
+    }
   }
 
-  const completedOf = (id: string | undefined) => routine?.tasks?.find((current) => current.id === id)?.completed ?? false
+  const completedOf = (id: string | undefined) => shownRef.current?.tasks?.find((current) => current.id === id)?.completed ?? false
 
-  const submitTask = async (mode: 'create' | 'edit', task: BoardTask) => {
-    let routineId = routine?.id
-    if (!routineId) {
-      // No real DailyRoutine yet for this date (only happens for non-today
-      // dates that haven't been touched) — create it now, cloning from the
-      // default routine.
-      const ensured = await ensureDailyRoutine(userId as string, date)
-      routineId = ensured.id
-    }
+  const submitTask = (mode: 'create' | 'edit', task: BoardTask) =>
+    change(async () => {
+      let routineId = shownRef.current?.id
+      if (!routineId) {
+        // No real DailyRoutine yet for this date (only happens for non-today
+        // dates that haven't been touched) — create it now, cloning from the
+        // default routine. Shown first, so the undo step holds only the new task (F018 R6).
+        const ensured = await ensureDailyRoutine(userId as string, date)
+        show(ensured)
+        routineId = ensured.id
+      }
 
-    if (mode === 'create') {
-      return createDailyTasks(routineId as string, [{ ...task, completed: false }])
-    }
-    return updateDailyTasks([{ ...task, completed: completedOf(task.id) }])
-  }
+      if (mode === 'create') {
+        return createDailyTasks(routineId as string, [{ ...task, completed: false }])
+      }
+      return updateDailyTasks([{ ...task, completed: completedOf(task.id) }])
+    })
 
-  const persistTasks = async (updatedTasks: BoardTask | BoardTask[]) => {
+  const persistTasks = (updatedTasks: BoardTask | BoardTask[]) => {
     const tasks = Array.isArray(updatedTasks) ? updatedTasks : [updatedTasks]
     // Preserve existing completed status for each task
-    await updateDailyTasks(tasks.map((task) => ({ ...task, completed: completedOf(task.id) })))
-    await afterChange()
+    return change(() => updateDailyTasks(tasks.map((task) => ({ ...task, completed: completedOf(task.id) }))))
   }
 
   const deleteTask = async (task: BoardTask) => {
@@ -78,34 +114,34 @@ export function useDailyPlan(userId: string | undefined, date: string, { onChang
       return
     }
     try {
-      await deleteDailyTasks([task.id])
-      await afterChange()
+      await change(() => deleteDailyTasks([task.id as string]))
     } catch (error) {
       console.error('Failed to delete task:', error)
     }
   }
 
-  const toggleComplete = async (task: BoardTask) => {
-    await updateDailyTasks([
-      {
-        id: task.id,
-        name: task.name,
-        description: task.description,
-        startTime: task.startTime,
-        durationMinutes: task.durationMinutes,
-        completed: !task.completed,
-      },
-    ])
-    await refresh()
-  }
+  const toggleComplete = (task: BoardTask) =>
+    change(
+      () =>
+        updateDailyTasks([
+          {
+            id: task.id,
+            name: task.name,
+            description: task.description,
+            startTime: task.startTime,
+            durationMinutes: task.durationMinutes,
+            completed: !task.completed,
+          },
+        ]),
+      { notify: false },
+    )
 
   const cleanUp = async () => {
-    const taskIds = (routine?.tasks ?? []).map((task) => task.id).filter(Boolean) as string[]
+    const taskIds = (shownRef.current?.tasks ?? []).map((task) => task.id).filter(Boolean) as string[]
     if (taskIds.length === 0) {
       return
     }
-    await deleteDailyTasks(taskIds)
-    await afterChange()
+    await change(() => deleteDailyTasks(taskIds), { label: 'Clean up' })
   }
 
   // F012: replace the plan with a fresh copy of the default routine; the reflection is not touched.
@@ -113,8 +149,7 @@ export function useDailyPlan(userId: string | undefined, date: string, { onChang
     setIsResetting(true)
     setResetFailure(null)
     try {
-      await resetDailyRoutine(userId as string, date)
-      await afterChange()
+      await change(() => resetDailyRoutine(userId as string, date), { label: 'Reset day' })
     } catch (error) {
       console.error('Failed to reset the day:', error)
       setResetFailure(date)
@@ -123,5 +158,18 @@ export function useDailyPlan(userId: string | undefined, date: string, { onChang
     }
   }
 
-  return { routine, loadError, isResetting, resetFailure, refresh, afterChange, submitTask, persistTasks, deleteTask, toggleComplete, cleanUp, resetDay }
+  // F018: one Buddy reply that changes the plan is one undo step. The page reloads the reflection itself, if it needs to.
+  const sendToBuddy = (message: string) =>
+    change(() => submitDailyRoutineChat(userId as string, shownRef.current as DailyRoutine, date, message), {
+      label: "Buddy's changes",
+      notify: false,
+    })
+
+  const history = useUndoRedo(historyKey, {
+    apply: (changes) => applyDailyTaskChanges(userId as string, date, changes),
+    reload: () => refresh(),
+    blocked: savingCount > 0,
+  })
+
+  return { routine, loadError, isResetting, resetFailure, refresh, history, submitTask, persistTasks, deleteTask, toggleComplete, cleanUp, resetDay, sendToBuddy }
 }

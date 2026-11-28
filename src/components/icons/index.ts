@@ -13,11 +13,13 @@ export {
   PanelLeftIcon,
   PanelRightIcon,
   PlusIcon,
+  RedoIcon,
   RepeatIcon,
   SendIcon,
   SparkIcon,
   SparklesIcon,
   SunIcon,
   TargetIcon,
+  UndoIcon,
   XIcon,
 } from './Icons'

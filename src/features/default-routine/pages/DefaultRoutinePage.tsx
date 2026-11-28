@@ -66,7 +66,7 @@ function DefaultRoutinePage() {
           <h1>Default routine</h1>
         </PageHeader>
       )}
-      renderAside={({ scheduleMode, routines, refreshRoutine }) => (
+      renderAside={({ scheduleMode, routines, sendToBuddy }) => (
         <>
         {/* One chat per routine: the server keeps a separate conversation per routine.
             Keyed by routine id so the stored history (F004) loads once the routine is known. */}
@@ -84,10 +84,9 @@ function DefaultRoutinePage() {
             subtitle={tab === 'weekday' ? 'Here to help with your weekday routine' : 'Here to help with your weekend routine'}
             initialMessage={GREETING[tab]}
             placeholder='Try: "Move my run to 6:30"'
-            onSend={(message: string) => submitDefaultRoutineChat(userId, routines[tab], message)}
+            onSend={(message: string) => sendToBuddy(tab, () => submitDefaultRoutineChat(userId, routines[tab], message))}
             renderProposal={renderProposal}
             onAfterSend={({ hasGoalProposal }) => {
-              void refreshRoutine(tab)
               // A goal proposal (F013) waits for the user in the chat.
               if (!hasGoalProposal) setMobileView('board')
             }}

@@ -1,6 +1,7 @@
 import { ApiError, apiRequest } from '../../../lib/api.ts'
 import { currentLocalTime } from '../../../lib/localTime.ts'
 import type { DailyRoutine, DailyTask } from '../types/dailyRoutine.ts'
+import type { TaskChanges } from '../../undo/types/undo.ts'
 import { assertChatHistoryPage, type ChatHistoryPage } from '../../buddy-chat/types/chatHistory.ts'
 import type { BuddyReply } from '../../buddy-chat/types/buddyReply.ts'
 import { parseBuddyReply } from '../../buddy-chat/utils/buddyReply.ts'
@@ -77,4 +78,13 @@ export async function fetchDailyRoutineChatHistory(
     throw new ApiError(502, 'Invalid chat history payload')
   }
   return data
+}
+
+/** Applies one undo/redo step atomically (F018). Returns the ids of the created tasks, in request order. */
+export async function applyDailyTaskChanges(userId: string, date: string, changes: TaskChanges): Promise<string[]> {
+  const result = await apiRequest<{ createdIds: string[] }>(
+    `/api/routine-manager/daily-routine/${userId}/${date}/task-changes`,
+    { method: 'POST', json: changes },
+  )
+  return result.createdIds
 }

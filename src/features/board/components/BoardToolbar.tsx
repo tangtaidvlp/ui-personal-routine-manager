@@ -22,6 +22,8 @@ type BoardToolbarProps = {
   onResetDay?: () => void
   /** Greys Reset day out (past days). */
   resetDisabled?: boolean
+  /** Always visible, at the left end after the clock. */
+  start?: ReactNode
   /** Always visible, at the right end. */
   actions?: ReactNode
   menuActions?: ReactNode
@@ -43,6 +45,7 @@ function BoardToolbar({
   onTogglePushMode,
   onResetDay,
   resetDisabled = false,
+  start = null,
   actions = null,
   menuActions = null,
   boardTools = true,
@@ -120,6 +123,7 @@ function BoardToolbar({
           <span className="ui-pill ui-pill-success">Live</span>
         </div>
       )}
+      {start}
       <div className={styles.controls}>
         {hasTools && (
           <>

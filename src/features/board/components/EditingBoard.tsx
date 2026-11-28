@@ -108,6 +108,7 @@ type DragState = {
 function EditingBoard<T extends BoardTask>({
   routine,
   liveClock = true,
+  toolbarStart = null,
   toolbarActions = null,
   toolbarMenuActions = null,
   showFooter = liveClock,
@@ -524,6 +525,7 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
             onTogglePushMode={() => setPushMode(!pushMode)}
             onResetDay={onResetDay}
             resetDisabled={resetDisabled}
+            start={toolbarStart}
             actions={toolbarActions}
             menuActions={toolbarMenuActions}
           />

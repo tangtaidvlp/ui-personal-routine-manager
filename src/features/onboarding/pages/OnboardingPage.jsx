@@ -92,7 +92,7 @@ function OnboardingPage({ user, onComplete }) {
           </div>
         ) : null
       }
-      renderAside={({ scheduleMode, routines, refreshRoutine }) =>
+      renderAside={({ scheduleMode, routines, sendToBuddy }) =>
         // One chat per routine: the server keeps a separate conversation per routine (research R5).
         // Keyed by routine id so the stored history (F004) loads once the routine is known.
         SCHEDULE_TABS.map((tab) => {
@@ -107,10 +107,9 @@ function OnboardingPage({ user, onComplete }) {
             subtitle="Here to help you plan"
             initialMessage={BUDDY_GREETING}
             placeholder='Try: "I work from 9 to 5"'
-            onSend={(message) => submitOnboardingChat(user.id, routines[tab], message)}
+            onSend={(message) => sendToBuddy(tab, () => submitOnboardingChat(user.id, routines[tab], message))}
             renderProposal={renderProposal}
             onAfterSend={({ hasGoalProposal }) => {
-              refreshRoutine(tab)
               // A goal proposal (F013) waits for the user in the chat.
               if (!hasGoalProposal) setMobileView('board')
             }}

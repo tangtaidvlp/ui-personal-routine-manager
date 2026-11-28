@@ -16,6 +16,7 @@ function RadialBoard<T extends BoardTask>({
   liveClock = true,
   showToolbar = true,
   clock: sharedClock,
+  toolbarStart = null,
   toolbarActions = null,
   toolbarMenuActions = null,
   onResetDay,
@@ -49,6 +50,7 @@ function RadialBoard<T extends BoardTask>({
           onTogglePushMode={() => {}}
           onResetDay={onResetDay}
           resetDisabled={resetDisabled}
+          start={toolbarStart}
           actions={toolbarActions}
           menuActions={toolbarMenuActions}
         />

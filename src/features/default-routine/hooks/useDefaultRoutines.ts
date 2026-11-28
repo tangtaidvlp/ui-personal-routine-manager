@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { fetchDefaultRoutine } from '../api/defaultRoutine.ts'
-import { createDefaultTasks, deleteDefaultTasks, updateDefaultTasks } from '../api/defaultRoutineTasks.ts'
+import { recordUndoStep, useUndoRedo } from '../../undo/hooks/useUndoRedo.ts'
+import { undoKey } from '../../undo/utils/undoHistory.ts'
+import { copyWeekdayToWeekend as requestCopyWeekdayToWeekend, fetchDefaultRoutine } from '../api/defaultRoutine.ts'
+import { applyDefaultTaskChanges, createDefaultTasks, deleteDefaultTasks, updateDefaultTasks } from '../api/defaultRoutineTasks.ts'
 import type { DefaultRoutine, RoutineTask } from '../types/routine.ts'
 import { routineTypeForTab, type ScheduleTab } from '../utils/routineTypeForTab.ts'
 
@@ -13,6 +15,10 @@ export const SAVE_ERROR = "Couldn't save that change."
 export type TaskModalState = { mode: 'create' | 'edit'; draft: RoutineTask } | null
 
 type Routines = Record<ScheduleTab, DefaultRoutine | null>
+
+type RecordOptions = { label?: string }
+
+const historyKeyFor = (userId: string | undefined, tab: ScheduleTab) => (userId ? undoKey(userId, 'default', tab) : null)
 
 /**
  * Weekday + Weekend default routines with load/save error handling (extracted from the
@@ -29,14 +35,23 @@ export function useDefaultRoutines(userId: string | undefined) {
   const scheduleModeRef = useRef(scheduleMode)
   scheduleModeRef.current = scheduleMode
 
+  // The routines on screen: the "before" of the next recorded change (F018).
+  const shownRef = useRef<Routines>({ weekday: null, weekend: null })
+  const [savingCount, setSavingCount] = useState(0)
+
   const activeRoutine = routines[scheduleMode]
 
   // On failure the last loaded routine stays on screen; it is never replaced by an empty one (FR-011, spec 002).
   const refreshRoutine = useCallback(
-    async (tab: ScheduleTab = scheduleModeRef.current, { keepError = false }: { keepError?: boolean } = {}) => {
+    async (
+      tab: ScheduleTab = scheduleModeRef.current,
+      { keepError = false, record }: { keepError?: boolean; record?: RecordOptions } = {},
+    ) => {
       if (!userId) return
       try {
         const routine = await fetchDefaultRoutine(userId, routineTypeForTab(tab))
+        if (record) recordUndoStep(historyKeyFor(userId, tab), shownRef.current[tab], routine, record.label)
+        shownRef.current = { ...shownRef.current, [tab]: routine }
         setRoutines((current) => ({ ...current, [tab]: routine }))
         setLoadedTabs((current) => ({ ...current, [tab]: true }))
         if (!keepError) setRoutineError(null)
@@ -63,32 +78,49 @@ export function useDefaultRoutines(userId: string | undefined) {
     [refreshRoutine],
   )
 
-  const handleDeleteTask = useCallback(
-    async (task: { id?: string } | null | undefined) => {
-      if (!task?.id) return
-      try {
-        await deleteDefaultTasks([task.id])
-        await refreshRoutine()
-      } catch (error) {
-        handleSaveError(error)
-      }
-    },
-    [refreshRoutine, handleSaveError],
-  )
+  /** Every routine change: runs the action, then a recorded reload. Blocks undo/redo meanwhile. */
+  const change = async <T>(tab: ScheduleTab, action: () => Promise<T>, { label }: RecordOptions = {}): Promise<T> => {
+    setSavingCount((count) => count + 1)
+    try {
+      const result = await action()
+      await refreshRoutine(tab, { record: { label } })
+      return result
+    } finally {
+      setSavingCount((count) => count - 1)
+    }
+  }
 
-  const submitTask = useCallback(
-    (mode: 'create' | 'edit', task: RoutineTask) =>
-      mode === 'create' ? createDefaultTasks(activeRoutine?.id ?? '', [task]) : updateDefaultTasks([task]),
-    [activeRoutine?.id],
-  )
+  const handleDeleteTask = async (task: { id?: string } | null | undefined) => {
+    if (!task?.id) return
+    const taskId = task.id
+    try {
+      await change(scheduleModeRef.current, () => deleteDefaultTasks([taskId]))
+    } catch (error) {
+      handleSaveError(error)
+    }
+  }
 
-  const persistTaskChange = useCallback(
-    (tasks: RoutineTask | RoutineTask[]) => {
-      const taskArray = Array.isArray(tasks) ? tasks : [tasks]
-      return updateDefaultTasks(taskArray).then(() => refreshRoutine())
-    },
-    [refreshRoutine],
-  )
+  const submitTask = (mode: 'create' | 'edit', task: RoutineTask) => {
+    const tab = scheduleModeRef.current
+    return change(tab, () =>
+      mode === 'create' ? createDefaultTasks(shownRef.current[tab]?.id ?? '', [task]) : updateDefaultTasks([task]),
+    )
+  }
+
+  const persistTaskChange = (tasks: RoutineTask | RoutineTask[]) =>
+    change(scheduleModeRef.current, () => updateDefaultTasks(Array.isArray(tasks) ? tasks : [tasks]))
+
+  // F018: one Buddy reply that changes the routine is one undo step.
+  const sendToBuddy = <T>(tab: ScheduleTab, send: () => Promise<T>) => change(tab, send, { label: "Buddy's changes" })
+
+  const copyWeekdayToWeekend = () =>
+    change('weekend', () => requestCopyWeekdayToWeekend(userId as string), { label: 'Copy Weekday to Weekend' })
+
+  const history = useUndoRedo(historyKeyFor(userId, scheduleMode), {
+    apply: (changes) => applyDefaultTaskChanges(userId as string, routineTypeForTab(scheduleMode), changes),
+    reload: () => refreshRoutine(scheduleMode),
+    blocked: savingCount > 0,
+  })
 
   // Load both routines once per user.
   useEffect(() => {
@@ -108,6 +140,9 @@ export function useDefaultRoutines(userId: string | undefined) {
     handleDeleteTask,
     submitTask,
     persistTaskChange,
+    sendToBuddy,
+    copyWeekdayToWeekend,
+    history,
     taskModalState,
     // Pre-select the routine's next round-robin colour (specs/F005 FR-004); the server assigns it if kept.
     openCreateTaskModal: (draft: RoutineTask) =>
