@@ -17,7 +17,7 @@ Coding rules for this repo (loaded automatically):
 ```bash
 pnpm dev              # Start Vite dev server (calls the backend at localhost:8080 via .env.development)
 pnpm build            # Type-check (tsc -b) then bundle with Vite → dist/
-pnpm build:milos      # Build then copy dist/ → milos-ui-0.0.1/ (for external deploy)
+pnpm build:milos      # Build then copy dist/ → milos-ui-1.0.0/ (for external deploy)
 pnpm lint             # Run oxlint on src/
 pnpm preview          # Preview production build locally
 pnpm test             # Vitest: logic tests (*.test.ts, Node) + React component tests (*.test.tsx, jsdom)

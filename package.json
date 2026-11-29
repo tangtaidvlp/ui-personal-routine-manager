@@ -7,7 +7,7 @@
     "dev": "vite",
     "prod": "vite --mode production",
     "build": "tsc -b && vite build --mode production",
-    "build:milos": "pnpm build && rm -rf milos-ui-0.0.1 && cp -r dist milos-ui-0.0.1",
+    "build:milos": "pnpm build && rm -rf milos-ui-1.0.0 && cp -r dist milos-ui-1.0.0",
     "lint": "oxlint src",
     "preview": "vite preview",
     "test": "vitest run --passWithNoTests",
