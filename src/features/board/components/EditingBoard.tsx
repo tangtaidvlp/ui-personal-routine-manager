@@ -15,11 +15,11 @@ import { resolveTaskColor } from '../../palette/utils/taskColor.ts'
 import { useBoardZoom } from '../../settings/hooks/useUserSettings.ts'
 import { getCurrentMinutes, useBoardClock } from '../hooks/useBoardClock.ts'
 import { taskSegments } from '../utils/taskSegments.ts'
-import { previewPositions, type Position, type TimedTask } from '../utils/dragPreview.ts'
-import { breaksOverlapCap, OVERLAP_CAP_MESSAGE } from '../utils/overlapCap.ts'
+import { formatTime, parseTime } from '../utils/dragSession.ts'
+import type { DragChange } from '../utils/dragPreview.ts'
+import { useTaskDrag } from '../hooks/useTaskDrag.ts'
 import { layoutLanes } from '../utils/taskLanes.ts'
 import { mayCrossMidnight } from '../utils/overnight.ts'
-import { ApiError } from '../../../lib/api.ts'
 import BoardNotice from './BoardNotice.tsx'
 import BoardToolbar from './BoardToolbar.tsx'
 import type { BoardProps, BoardTask } from '../types/board.ts'
@@ -31,25 +31,8 @@ const MIN_DURATION_MINUTES = 5
 const CLICK_DISTANCE_THRESHOLD_PX = 5
 // Touch only: a press must be held this long, without moving, before it starts a drag (T002 R1).
 const HOLD_TO_DRAG_MS = 100
-const SAVE_FAILED_MESSAGE = "Something went wrong. Your change wasn't saved."
-const NO_ROOM_MESSAGE = 'No space left to push. The day ends at 24:00.'
 // The live board opens with "now" this far below the top of the view.
 const LIVE_SCROLL_OFFSET_PX = 260
-
-const parseLocalTimeToMinutes = (value: unknown, fallback = 0) => {
-  if (typeof value === 'string') {
-    const match = value.trim().match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/)
-    if (match) {
-      const hours = Number(match[1])
-      const minutes = Number(match[2])
-      if (hours >= 0 && hours < 24 && minutes >= 0 && minutes < 60) {
-        return hours * 60 + minutes
-      }
-    }
-  }
-
-  return fallback
-}
 
 const showTaskDuration = (minutesDuration: number) => {
     const h = Math.floor(minutesDuration / 60)
@@ -60,31 +43,12 @@ const showTaskDuration = (minutesDuration: number) => {
     return `${m}m`
 }
 
-const formatTime = (minutes: number) => {
-  const normalized = ((minutes % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY
-  const h = Math.floor(normalized / 60)
-    .toString()
-    .padStart(2, '0')
-  const m = Math.floor(normalized % 60)
-    .toString()
-    .padStart(2, '0')
-  return `${h}:${m}`
-}
-
 const snapMinutes = (minutes: number, step = SNAP_MINUTES) => Math.round(minutes / step) * step
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max))
 
-type DragState = {
-  taskId: string | undefined
-  mode: 'move' | 'resize'
-  pointerId: number
-  startClientY: number
-  originalStartMinutes: number
-  originalDurationMinutes: number
-  liveStartMinutes: number
-  liveDurationMinutes: number
-}
+/** The pointer that owns the current drag (the drag itself lives in `useTaskDrag`). */
+type DragPointer = { pointerId: number; startClientY: number }
 
 /**
  * `liveClock` (default true): the clock readout, now-line, current-task highlight and Now/Next
@@ -120,6 +84,7 @@ function EditingBoard<T extends BoardTask>({
   showToolbar = true,
   clock: sharedClock,
   pushMode: sharedPushMode,
+  onTogglePushMode,
   onResetDay,
   resetDisabled = false,
   scrollContainerRef,
@@ -131,17 +96,11 @@ function EditingBoard<T extends BoardTask>({
   const ownClock = useBoardClock(liveClock && !sharedClock)
   const clock = sharedClock ?? ownClock
   const { currentTime } = clock
-  const [dragState, setDragState] = useState<DragState | null>(null)
   // One zoom level shared by every board and saved to the account (specs/F006 FR-010, FR-011).
   const { zoom: zoomLevel } = useBoardZoom()
   const [deleteConfirmTask, setDeleteConfirmTask] = useState<T | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
   const [isToggling, setIsToggling] = useState(new Set<string | undefined>())
-  const [ownPushMode, setPushMode] = useState(false)
-  const pushMode = sharedPushMode ?? ownPushMode
-  // Where the dropped tasks stay while the save runs (T002 R2), and the bottom message.
-  const [pending, setPending] = useState<Map<string | undefined, Position> | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
   // The press waiting to become a drag (null once armed, cancelled or released), and whether a drag is armed.
   const pressRef = useRef<{ timer: ReturnType<typeof setTimeout> | undefined; detach: () => void } | null>(null)
   const armedRef = useRef(false)
@@ -164,42 +123,20 @@ function EditingBoard<T extends BoardTask>({
   const minutesPerPixel = useMemo(() => MINUTES_PER_DAY / boardHeightPx, [boardHeightPx])
 
   const tasks: T[] = routine?.tasks || [];
-  const timedTasks: TimedTask[] = tasks.map((task) => ({
-    id: task.id,
-    start: parseLocalTimeToMinutes(task.startTime),
-    duration: task.durationMinutes,
-    overlay: task.overlay,
-  }))
-
-  const previewFor = (drag: DragState) =>
-    previewPositions(
-      timedTasks,
-      {
-        mode: drag.mode,
-        taskId: drag.taskId,
-        originalStart: drag.originalStartMinutes,
-        originalDuration: drag.originalDurationMinutes,
-        liveStart: drag.liveStartMinutes,
-        liveDuration: drag.liveDurationMinutes,
-      },
-      pushMode,
-    )
-
-  // The 3-task cap, checked on the tasks the drag changes.
-  const capIsBroken = (positions: Map<string | undefined, Position>) => {
-    const changed = new Set<string | undefined>()
-    const next = timedTasks.map((task) => {
-      const position = positions.get(task.id)
-      if (!position) return task
-      if (position.start !== task.start || position.duration !== task.duration) changed.add(task.id)
-      return { ...task, ...position }
-    })
-    return breaksOverlapCap(next, changed)
-  }
-
-  // What the board shows: the live drag, else the dropped result while saving, else what is stored.
-  const preview = dragState ? previewFor(dragState) : null
-  const blocked = preview !== null && capIsBroken(preview)
+  const {
+    pushMode,
+    togglePushMode,
+    drag,
+    move,
+    drop,
+    cancel,
+    positionOf,
+    blocked,
+    pending: isPending,
+    notice,
+    dismissNotice,
+  } = useTaskDrag({ tasks, pushMode: sharedPushMode, onTogglePushMode, onPersistTaskChange })
+  const pointerRef = useRef<DragPointer | null>(null)
 
 const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(() => {
     return {}
@@ -295,7 +232,7 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
   }
 
   const handleTrackClick = (event: MouseEvent) => {
-    if (pending) {
+    if (isPending) {
       return
     }
     if (ignoreTrackClickRef.current) {
@@ -327,13 +264,13 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
   // the pointer is not captured; window listeners watch the press.
   const beginPress = (
     event: PointerEvent<HTMLElement>,
-    mode: DragState['mode'],
+    mode: DragChange['mode'],
     task: T,
     originalStartMinutes: number,
     originalDurationMinutes: number,
   ) => {
     event.stopPropagation()
-    if (pending || (event.pointerType === 'mouse' && event.button !== 0)) {
+    if (isPending || (event.pointerType === 'mouse' && event.button !== 0)) {
       return
     }
     clearPress()
@@ -349,15 +286,14 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
       } catch {
         // The pointer is already gone.
       }
-      setDragState({
+      pointerRef.current = { pointerId, startClientY: startY }
+      move({
         taskId: task.id,
         mode,
-        pointerId,
-        startClientY: startY,
-        originalStartMinutes,
-        originalDurationMinutes,
-        liveStartMinutes: originalStartMinutes,
-        liveDurationMinutes: originalDurationMinutes,
+        originalStart: originalStartMinutes,
+        originalDuration: originalDurationMinutes,
+        liveStart: originalStartMinutes,
+        liveDuration: originalDurationMinutes,
       })
     }
 
@@ -407,40 +343,34 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
     }
   }
 
+  const ownsDrag = (event: PointerEvent) => drag !== null && pointerRef.current?.pointerId === event.pointerId
+
   const handleDragPointerMove = (event: PointerEvent) => {
-    if (!dragState || event.pointerId !== dragState.pointerId) {
+    if (!drag || !pointerRef.current || !ownsDrag(event)) {
       return
     }
-    const deltaMinutes = snapMinutes((event.clientY - dragState.startClientY) * minutesPerPixel)
+    const deltaMinutes = snapMinutes((event.clientY - pointerRef.current.startClientY) * minutesPerPixel)
 
-    if (dragState.mode === 'move') {
+    if (drag.mode === 'move') {
       // The end may pass 24:00: the task then wraps to the top of the board (F011).
       // With overnight tasks off, a task that ends by 24:00 stays within the day (featureFlags).
-      const latestStart = mayCrossMidnight(dragState.originalStartMinutes, dragState.originalDurationMinutes)
+      const latestStart = mayCrossMidnight(drag.originalStart, drag.originalDuration)
         ? MINUTES_PER_DAY - SNAP_MINUTES
-        : MINUTES_PER_DAY - dragState.originalDurationMinutes
-      const liveStartMinutes = clamp(dragState.originalStartMinutes + deltaMinutes, 0, latestStart)
-      setDragState((current) => (current && current.pointerId === event.pointerId ? { ...current, liveStartMinutes } : current))
-      // Push mode: say so once a downward push has no gap left to close (F017).
-      const shown = pushMode ? previewFor({ ...dragState, liveStartMinutes }).get(dragState.taskId) : undefined
-      if (shown && liveStartMinutes > dragState.originalStartMinutes && shown.start < liveStartMinutes) setNotice(NO_ROOM_MESSAGE)
+        : MINUTES_PER_DAY - drag.originalDuration
+      move({ ...drag, liveStart: clamp(drag.originalStart + deltaMinutes, 0, latestStart) })
     } else {
-      const longest = mayCrossMidnight(dragState.originalStartMinutes, dragState.originalDurationMinutes)
+      const longest = mayCrossMidnight(drag.originalStart, drag.originalDuration)
         ? MINUTES_PER_DAY
-        : MINUTES_PER_DAY - dragState.originalStartMinutes
-      const liveDurationMinutes = clamp(dragState.originalDurationMinutes + deltaMinutes, MIN_DURATION_MINUTES, longest)
-      setDragState((current) => (current && current.pointerId === event.pointerId ? { ...current, liveDurationMinutes } : current))
-      const shown = pushMode ? previewFor({ ...dragState, liveDurationMinutes }).get(dragState.taskId) : undefined
-      if (shown && shown.duration < liveDurationMinutes) setNotice(NO_ROOM_MESSAGE)
+        : MINUTES_PER_DAY - drag.originalStart
+      move({ ...drag, liveDuration: clamp(drag.originalDuration + deltaMinutes, MIN_DURATION_MINUTES, longest) })
     }
   }
 
-  const handleDragPointerUp = async (event: PointerEvent) => {
-    if (!dragState || event.pointerId !== dragState.pointerId) {
+  const handleDragPointerUp = (event: PointerEvent) => {
+    if (!drag || !ownsDrag(event)) {
       return
     }
-    const finished = dragState
-    setDragState(null)
+    pointerRef.current = null
     armedRef.current = false
     clearPress()
     // The click (if any) follows this pointerup in the same turn; clear the flag after it.
@@ -448,81 +378,30 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
     setTimeout(() => {
       ignoreTrackClickRef.current = false
     }, 0)
-
-    const positions = previewFor(finished)
-    const dragged = positions.get(finished.taskId)
-    const stored = timedTasks.find((task) => task.id === finished.taskId)
-    if (!dragged || !stored || (dragged.start === stored.start && dragged.duration === stored.duration)) {
-      return
-    }
-    if (capIsBroken(positions)) {
-      setNotice(OVERLAP_CAP_MESSAGE)
-      return
-    }
-
-    // The dragged task, plus every task Push mode moved.
-    const tasksToUpdate: BoardTask[] = tasks
-      .filter((task) => positions.has(task.id))
-      .map((task) => {
-        const position = positions.get(task.id)!
-        return {
-          id: task.id,
-          name: task.name,
-          description: task.description,
-          color: task.color,
-          startTime: formatTime(position.start),
-          durationMinutes: position.duration,
-          completed: task.completed,
-        }
-      })
-
-    if (!onPersistTaskChange) {
-      return
-    }
-    // Show the drop at once and lock the board until the save settles (T002 R2).
-    setPending(positions)
-    try {
-      await onPersistTaskChange(tasksToUpdate)
-    } catch (error) {
-      setNotice(
-        error instanceof ApiError && error.status >= 400 && error.status < 500
-          ? error.message
-          : SAVE_FAILED_MESSAGE,
-      )
-    } finally {
-      setPending(null)
-    }
+    void drop(drag)
   }
 
   const handleDragPointerCancel = (event: PointerEvent) => {
-    if (!dragState || event.pointerId !== dragState.pointerId) {
+    if (!drag || !ownsDrag(event)) {
       return
     }
+    pointerRef.current = null
     armedRef.current = false
     clearPress()
-    setDragState(null)
+    cancel()
   }
 
-  // Where a task is drawn: in Normal mode an Overlay-off task follows the pointer while it is moved and the
-  // map holds its drop slot (F017 R2); otherwise the live preview, then the pending drop, then the stored slot.
-  const shownPosition = (task: T, index: number) => {
-    const stored = timedTasks[index]
-    if (!pushMode && dragState?.mode === 'move' && dragState.taskId === task.id && task.overlay === false) {
-      return { start: dragState.liveStartMinutes, duration: stored.duration }
-    }
-    return preview?.get(task.id) ?? pending?.get(task.id) ?? stored
-  }
-  const draggedIndex = dragState ? tasks.findIndex((task) => task.id === dragState.taskId) : -1
-  const draggedShown = draggedIndex >= 0 ? shownPosition(tasks[draggedIndex], draggedIndex) : null
+  const draggedTask = drag ? tasks.find((task) => task.id === drag.taskId) : undefined
+  const draggedShown = draggedTask ? positionOf(draggedTask) : null
 
   return (
-    <section className="ob-timeline-board" aria-label="Timeline board" aria-busy={pending !== null}>
+    <section className="ob-timeline-board" aria-label="Timeline board" aria-busy={isPending}>
       {showToolbar && (
-        <div className={styles.toolbarWrap} inert={pending !== null}>
+        <div className={styles.toolbarWrap} inert={isPending}>
           <BoardToolbar
             clock={liveClock ? clock : null}
             pushMode={pushMode}
-            onTogglePushMode={() => setPushMode(!pushMode)}
+            onTogglePushMode={togglePushMode}
             onResetDay={onResetDay}
             resetDisabled={resetDisabled}
             start={toolbarStart}
@@ -540,7 +419,7 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
             pushMode ? styles.pushMode : ''
           ].filter(Boolean).join(' ')}
           style={{ height: `${boardHeightPx}px` }}
-          data-saving={pending !== null ? 'true' : undefined}
+          data-saving={isPending ? 'true' : undefined}
           onClick={handleTrackClick}
           onContextMenu={(event) => {
             // A long press must not open the browser menu while it waits to become a drag.
@@ -560,8 +439,8 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
           <div className="ob-board-task-layer">
             {(() => {
               const items = tasks.map((task, index) => {
-                const stored = timedTasks[index]
-                const shown = shownPosition(task, index)
+                const stored = { start: parseTime(task.startTime), duration: task.durationMinutes }
+                const shown = positionOf(task)
                 // endTime wraps past midnight (22:00 + 8h → 06:00), so the duration comes from durationMinutes (F011).
                 return { task, index, start: shown.start, duration: shown.duration, storedStart: stored.start, storedDuration: stored.duration, segments: taskSegments(shown.start, shown.duration) }
               })
@@ -569,13 +448,13 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
               // other tasks never shift sideways during a drag. Lanes are worked out again after the drop.
               const lanes = layoutLanes(
                 items
-                  .filter((item) => item.task.id !== dragState?.taskId)
+                  .filter((item) => item.task.id !== drag?.taskId)
                   .flatMap((item) =>
                     item.segments.map((segment) => ({ key: `${item.task.id}-${segment.part}`, start: segment.start, end: segment.end })),
                   ),
               )
               return items.flatMap(({ task, index, start: taskStartTime, duration: taskDuration, storedStart: storedStartTime, storedDuration, segments }) => {
-              const isDragging = dragState !== null && dragState.taskId === task.id
+              const isDragging = drag !== null && drag.taskId === task.id
               const taskEndTime = taskStartTime + taskDuration
 
               const isTogglingThis = isToggling.has(task.id)
@@ -728,7 +607,7 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
         </div>
       </div>
 
-      {pending !== null && (
+      {isPending && (
         <div role="status" className={styles.saving}>
           <span className="visually-hidden">Saving…</span>
           <span className={styles.dot} aria-hidden="true" />
@@ -757,7 +636,7 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
         </div>
       )}
 
-      <BoardNotice message={notice} tone="error" placement="center" onDismiss={() => setNotice(null)} />
+      <BoardNotice message={notice} tone="error" placement="center" onDismiss={dismissNotice} />
 
       <ConfirmDialog
         isOpen={deleteConfirmTask !== null}

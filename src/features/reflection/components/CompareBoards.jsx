@@ -65,7 +65,7 @@ function CompareBoards({
           onResetDay={onResetDay}
           resetDisabled={resetDisabled}
           actions={toolbarActions}
-          boardTools={view !== 'radial'}
+          showZoom={view !== 'radial'}
         />
       </div>
 

@@ -53,8 +53,9 @@ export type BoardProps<T extends BoardTask = BoardTask> = {
   resetDisabled?: boolean
   /** Default true. False hides the "Mark as done" checks (Reality board). */
   showCompletion?: boolean
-  /** Shared Push mode state. Timeline only. */
+  /** Push mode state owned by the page, so it survives switching Timeline and Circle. Absent = the board keeps its own. */
   pushMode?: boolean
+  onTogglePushMode?: () => void
   /** Receives the scrolling element (for scroll sync). Timeline only. */
   scrollContainerRef?: (element: HTMLElement | null) => void
   /** Timeline only. */
@@ -65,8 +66,6 @@ export type BoardProps<T extends BoardTask = BoardTask> = {
    * The returned promise must settle after `routine` shows the saved data, and reject on failure.
    */
   onPersistTaskChange?: (tasks: BoardTask[]) => unknown
-  /** The circle view reports a failed drag here. The timeline doesn't: it shows its own bottom message. */
-  onPersistError?: (error: unknown) => void
   /** Timeline only. */
   onToggleComplete?: (task: T) => Promise<unknown>
   /** Timeline only. */

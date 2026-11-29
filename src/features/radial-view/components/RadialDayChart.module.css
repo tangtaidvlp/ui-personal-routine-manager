@@ -70,3 +70,9 @@ text.day {
 .pill {
   fill: var(--color-clock-pill-bg);
 }
+
+/* F019: the dragged arc, when dropping it would break the 3-task limit (same meaning as the Timeline's). */
+.arc[data-blocked='true'] {
+  stroke: var(--color-danger);
+  cursor: not-allowed;
+}

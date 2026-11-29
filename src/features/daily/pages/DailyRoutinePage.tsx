@@ -59,6 +59,8 @@ function DailyRoutinePage() {
   const [mobileView, setMobileView] = useState('board')
   // F016: Timeline or Circle, remembered on this device.
   const [boardView, setBoardView] = useDevicePreference(BOARD_VIEW_KEY, BOARD_VIEWS, 'vertical')
+  // F019: Push mode lives here so it stays on when switching Timeline and Circle.
+  const [pushMode, setPushMode] = useState(false)
   // F016: Buddy chat shown or hidden (wide screens). `chatToggled`: the user toggled it on this page, so focus follows.
   const [chatPanel, setChatPanel] = useDevicePreference(CHAT_PANEL_KEY, CHAT_PANEL_STATES, 'shown')
   const [chatToggled, setChatToggled] = useState(false)
@@ -185,6 +187,8 @@ function DailyRoutinePage() {
               // The Reality board shows once the reflection exists. Until then (Reflection on, nothing
               // recorded yet) the plan is shown view-only, so reflection mode never edits the plan.
               routine={reflectionReady ? realityRoutine : plan.routine}
+              pushMode={pushMode}
+              onTogglePushMode={() => setPushMode(!pushMode)}
               {...(reflectionReady ? realityHandlers : inReflection ? {} : planHandlers)}
               label={reflectionReady ? 'Reality' : 'Day plan'}
               showCompletion={!inReflection}

@@ -27,15 +27,15 @@ type BoardToolbarProps = {
   /** Always visible, at the right end. */
   actions?: ReactNode
   menuActions?: ReactNode
-  /** Default true (F016): false leaves out zoom and Push mode, which only act on the timeline (radial view). */
-  boardTools?: boolean
+  /** Default true (F016): false leaves out zoom, which only acts on the timeline (radial view). */
+  showZoom?: boolean
 }
 
 /**
  * The timeline toolbar (extracted from EditingBoard for F007 R11), so one toolbar can drive two
  * boards side by side. The clock is always live: no pause or time slider (F010).
  *
- * Secondary tools (zoom, Push mode, Reset day, `menuActions`) show inline when the toolbar is wide
+ * Secondary tools (zoom on the timeline, Push mode, Reset day, `menuActions`) show inline when the toolbar is wide
  * and fold into a "More" menu when it is narrow (F010 US3, container query in App.css). They are
  * rendered in both places; CSS shows exactly one. `actions` always stay visible.
  */
@@ -48,7 +48,7 @@ function BoardToolbar({
   start = null,
   actions = null,
   menuActions = null,
-  boardTools = true,
+  showZoom = true,
 }: BoardToolbarProps) {
   // One zoom level shared by every board and saved to the account (specs/F006 FR-010, FR-011).
   const { zoom: zoomLevel, zoomIn, zoomOut, canZoomIn, canZoomOut } = useBoardZoom()
@@ -60,46 +60,42 @@ function BoardToolbar({
     onTogglePushMode()
   }
 
-  const hasTools = Boolean(boardTools || onResetDay || menuActions)
-
   const secondaryTools = (inMenu: boolean) => (
     <>
-      {boardTools && (
-        <>
-          <div className="ob-board-zoom" data-keep-open={inMenu ? '' : undefined}>
-            <button
-              type="button"
-              className="ui-icon-btn"
-              onClick={zoomOut}
-              disabled={!canZoomOut}
-              aria-label="Zoom out"
-              title="Zoom out"
-            >
-              <MinusIcon size={16} />
-            </button>
-            <span className="ob-board-zoom-label">{Math.round(zoomLevel * 100)}%</span>
-            <button
-              type="button"
-              className="ui-icon-btn"
-              onClick={zoomIn}
-              disabled={!canZoomIn}
-              aria-label="Zoom in"
-              title="Zoom in"
-            >
-              <PlusIcon size={16} />
-            </button>
-          </div>
+      {showZoom && (
+        <div className="ob-board-zoom" data-keep-open={inMenu ? '' : undefined}>
           <button
             type="button"
-            className={['ui-btn', 'ui-btn-ghost', pushMode ? 'is-active' : ''].filter(Boolean).join(' ')}
-            onClick={togglePushMode}
-            aria-pressed={pushMode}
-            title="When on, moving or resizing a task pushes the other tasks"
+            className="ui-icon-btn"
+            onClick={zoomOut}
+            disabled={!canZoomOut}
+            aria-label="Zoom out"
+            title="Zoom out"
           >
-            {pushMode ? '✓ Push mode' : 'Push mode'}
+            <MinusIcon size={16} />
           </button>
-        </>
+          <span className="ob-board-zoom-label">{Math.round(zoomLevel * 100)}%</span>
+          <button
+            type="button"
+            className="ui-icon-btn"
+            onClick={zoomIn}
+            disabled={!canZoomIn}
+            aria-label="Zoom in"
+            title="Zoom in"
+          >
+            <PlusIcon size={16} />
+          </button>
+        </div>
       )}
+      <button
+        type="button"
+        className={['ui-btn', 'ui-btn-ghost', pushMode ? 'is-active' : ''].filter(Boolean).join(' ')}
+        onClick={togglePushMode}
+        aria-pressed={pushMode}
+        title="When on, moving or resizing a task pushes the other tasks"
+      >
+        {pushMode ? '✓ Push mode' : 'Push mode'}
+      </button>
       {onResetDay && (
         <button
           type="button"
@@ -125,12 +121,8 @@ function BoardToolbar({
       )}
       {start}
       <div className={styles.controls}>
-        {hasTools && (
-          <>
-            <div className="ob-board-tools-inline">{secondaryTools(false)}</div>
-            <ToolbarMoreMenu>{secondaryTools(true)}</ToolbarMoreMenu>
-          </>
-        )}
+        <div className="ob-board-tools-inline">{secondaryTools(false)}</div>
+        <ToolbarMoreMenu>{secondaryTools(true)}</ToolbarMoreMenu>
         {actions ? (
           <>
             <span className={styles.divider} aria-hidden="true" />
