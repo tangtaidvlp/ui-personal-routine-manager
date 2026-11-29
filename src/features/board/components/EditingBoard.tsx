@@ -757,7 +757,7 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
         </div>
       )}
 
-      <BoardNotice message={notice} tone="error" onDismiss={() => setNotice(null)} />
+      <BoardNotice message={notice} tone="error" placement="center" onDismiss={() => setNotice(null)} />
 
       <ConfirmDialog
         isOpen={deleteConfirmTask !== null}

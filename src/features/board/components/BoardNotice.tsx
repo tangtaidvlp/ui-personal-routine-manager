@@ -7,11 +7,13 @@ type BoardNoticeProps = {
   /** null = nothing shown (the live region stays in the page). */
   message: string | null
   tone: 'error' | 'info'
+  /** Where on the screen it shows; default `bottom`. */
+  placement?: 'bottom' | 'center'
   onDismiss: () => void
 }
 
-/** A bottom-of-screen message for the board: errors (`role="alert"`) and hints (`role="status"`), gone after 5 s (T002 R7). */
-function BoardNotice({ message, tone, onDismiss }: BoardNoticeProps) {
+/** A message for the board: errors (`role="alert"`) and hints (`role="status"`), gone after 5 s (T002 R7). */
+function BoardNotice({ message, tone, placement = 'bottom', onDismiss }: BoardNoticeProps) {
   const dismissRef = useRef(onDismiss)
   dismissRef.current = onDismiss
 
@@ -22,7 +24,7 @@ function BoardNotice({ message, tone, onDismiss }: BoardNoticeProps) {
   }, [message])
 
   return (
-    <div role={tone === 'error' ? 'alert' : 'status'} className="ui-notice-region">
+    <div role={tone === 'error' ? 'alert' : 'status'} className="ui-notice-region" data-placement={placement}>
       {message !== null ? (
         <div className="ui-notice">
           <span>{message}</span>
