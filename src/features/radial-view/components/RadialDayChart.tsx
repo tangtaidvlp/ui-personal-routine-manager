@@ -37,8 +37,16 @@ type RadialDayChartProps<T extends RadialTask> = {
   label: string
   /** Absent = view-only: labels are plain text and arcs are not clickable. */
   onTaskClick?: (task: T) => void
-  /** Drag an arc round the clock to move the task (5-minute steps). Absent = arcs only click. */
-  onMoveTask?: (task: T, startMinutes: number) => Promise<unknown> | void
+  /** Where a task is drawn (start in minutes): the live drag, a saving drop, else stored. Absent = stored. */
+  positionOf?: (task: T) => { start: number; duration: number }
+  /** Drag an arc round the clock to move the task (5-minute steps): the new start while dragging, and on release. Absent `onDrop` = arcs only click. */
+  onDragMove?: (task: T, startMinutes: number) => void
+  onDrop?: (task: T, startMinutes: number) => void
+  onDragCancel?: () => void
+  /** A drop is saving: arcs can't be dragged. */
+  dragDisabled?: boolean
+  /** The arc whose drop would break the 3-task limit. */
+  blockedId?: string
   showCompletion?: boolean
   /** Live clock in minutes since midnight: centre time and task, now hand and the current task's label filled in its colour. Absent = setup board. */
   currentTime?: number
@@ -70,8 +78,18 @@ const MIN_SWEEP = 0.01 // a task too short for its corners is a small block of 2
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max))
 const SNAP_MINUTES = 5
 const CLICK_DISTANCE_PX = 4
-const snapToDay = (minutes: number) =>
-  (((Math.round(minutes / SNAP_MINUTES) * SNAP_MINUTES) % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY
+const snap = (minutes: number) => Math.round(minutes / SNAP_MINUTES) * SNAP_MINUTES
+
+/**
+ * The start the pointer asks for, from the total turn since the grab. A task that may not cross midnight
+ * stays within the day like on the Timeline (research R3); otherwise the turn wraps round midnight.
+ */
+function minutesForTurn(original: number, duration: number, turned: number) {
+  const total = snap(original + (turned / 360) * MINUTES_PER_DAY)
+  return mayCrossMidnight(original, duration)
+    ? ((total % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY
+    : clamp(total, 0, MINUTES_PER_DAY - duration)
+}
 
 type DragState = {
   id: string
@@ -82,6 +100,7 @@ type DragState = {
   turned: number // degrees turned since the grab, summed so a drag can pass midnight
   original: number
   live: number
+  moved: boolean // past the click distance
 }
 
 const formatTime = (minutes: number) => {
@@ -95,7 +114,12 @@ function RadialDayChart<T extends RadialTask>({
   tasks,
   label,
   onTaskClick,
-  onMoveTask,
+  positionOf,
+  onDragMove,
+  onDrop,
+  onDragCancel,
+  dragDisabled = false,
+  blockedId,
   showCompletion = false,
   currentTime,
   width,
@@ -103,9 +127,6 @@ function RadialDayChart<T extends RadialTask>({
 }: RadialDayChartProps<T>) {
   const { palette } = usePalette()
   const [drag, setDrag] = useState<DragState | null>(null)
-  // A dropped task keeps its new place until the saved tasks come back (tasks prop changes).
-  const [dropped, setDropped] = useState<{ id: string; start: number; tasks: T[] } | null>(null)
-  const override = drag ? { id: drag.id, start: drag.live } : dropped && dropped.tasks === tasks ? dropped : null
 
   const items = useMemo(
     () =>
@@ -113,11 +134,11 @@ function RadialDayChart<T extends RadialTask>({
         .flatMap((task) => {
           const parsed = parseStartMinutes(task.startTime)
           if (!task.id || parsed === null) return []
-          const start = override?.id === task.id ? override.start : parsed
-          return [{ task, id: task.id, start, duration: clamp(task.durationMinutes, 1, MINUTES_PER_DAY) }]
+          const shown = positionOf?.(task) ?? { start: parsed, duration: task.durationMinutes }
+          return [{ task, id: task.id, start: shown.start, duration: clamp(shown.duration, 1, MINUTES_PER_DAY) }]
         })
         .sort((a, b) => a.start - b.start),
-    [tasks, override?.id, override?.start],
+    [tasks, positionOf],
   )
 
   const layout = useMemo(() => {
@@ -257,42 +278,42 @@ function RadialDayChart<T extends RadialTask>({
     const rect = (event.currentTarget as SVGElement).ownerSVGElement?.getBoundingClientRect()
     return rect ? angleAt(rect.left + cx, rect.top + cy, event.clientX, event.clientY) : 0
   }
+  const finishDrag = () => {
+    if (drag?.moved) onDragCancel?.()
+    setDrag(null)
+  }
   const dragHandlers = (task: T, id: string, start: number) =>
-    onMoveTask
+    onDrop
       ? {
           onPointerDown: (event: PointerEvent<SVGElement>) => {
-            if (event.button !== 0) return
+            if (event.button !== 0 || dragDisabled) return
             event.currentTarget.setPointerCapture(event.pointerId)
             const angle = pointerAngle(event)
-            setDrag({ id, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, lastAngle: angle, turned: 0, original: start, live: start })
+            setDrag({ id, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, lastAngle: angle, turned: 0, original: start, live: start, moved: false })
           },
           onPointerMove: (event: PointerEvent<SVGElement>) => {
             if (!drag || drag.pointerId !== event.pointerId) return
+            const moved = drag.moved || Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) >= CLICK_DISTANCE_PX
             const angle = pointerAngle(event)
             const turned = drag.turned + angleDelta(drag.lastAngle, angle)
-            const live = snapToDay(drag.original + (turned / 360) * MINUTES_PER_DAY)
-            // With overnight tasks off, a task that ends by 24:00 stays within the day (featureFlags).
-            const latest = mayCrossMidnight(drag.original, task.durationMinutes) ? live : MINUTES_PER_DAY - task.durationMinutes
-            setDrag({ ...drag, lastAngle: angle, turned, live: Math.min(live, latest) })
+            if (!moved) {
+              setDrag({ ...drag, lastAngle: angle, turned })
+              return
+            }
+            const live = minutesForTurn(drag.original, task.durationMinutes, turned)
+            setDrag({ ...drag, lastAngle: angle, turned, live, moved })
+            onDragMove?.(task, live)
           },
           onPointerUp: (event: PointerEvent<SVGElement>) => {
             if (!drag || drag.pointerId !== event.pointerId) return
             setDrag(null)
-            if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < CLICK_DISTANCE_PX) {
-              onTaskClick?.(task)
-            } else if (drag.live !== drag.original) {
-              const { live } = drag
-              setDropped({ id, start: live, tasks })
-              // A failed save drops the unsaved position (the board reports the error).
-              Promise.resolve(onMoveTask(task, live)).catch(() =>
-                setDropped((d) => (d?.id === id && d.start === live ? null : d)),
-              )
-            }
+            if (!drag.moved) onTaskClick?.(task)
+            else onDrop(task, drag.live)
           },
-          onPointerCancel: () => setDrag(null),
+          onPointerCancel: finishDrag,
           // Pointerup comes first and clears the drag, so only a capture lost mid-drag gets here.
           onLostPointerCapture: (event: PointerEvent<SVGElement>) => {
-            if (drag && drag.pointerId === event.pointerId) setDrag(null)
+            if (drag && drag.pointerId === event.pointerId) finishDrag()
           },
         }
       : { onClick: onTaskClick ? () => onTaskClick(task) : undefined }
@@ -376,12 +397,14 @@ function RadialDayChart<T extends RadialTask>({
                 'rv-arc',
                 done ? 'is-done' : '',
                 onTaskClick ? 'is-clickable' : '',
-                onMoveTask ? 'is-draggable' : '',
+                onDrop ? 'is-draggable' : '',
                 drag?.id === arc.id ? 'is-dragging' : '',
+                styles.arc,
               ]
                 .filter(Boolean)
                 .join(' '),
               style: resolveTaskColor(arc.task.color, palette) as CSSProperties,
+              'data-blocked': blockedId === arc.id ? 'true' : undefined,
               ...dragHandlers(arc.task, arc.id, arc.start),
             }
             return <path key={arc.id} {...props} d={arc.path} strokeWidth={arc.strokeWidth} />

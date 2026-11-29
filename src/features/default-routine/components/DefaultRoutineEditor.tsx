@@ -101,6 +101,8 @@ function DefaultRoutineEditor({
   // F012: Copy Weekday to Weekend, after a confirm.
   const [copyConfirmOpen, setCopyConfirmOpen] = useState(false)
   const [isCopying, setIsCopying] = useState(false)
+  // F019: Push mode lives here so it stays on when switching Timeline and Circle.
+  const [pushMode, setPushMode] = useState(false)
 
   const handleConfirmCopy = async () => {
     if (!userId) return
@@ -181,10 +183,11 @@ function DefaultRoutineEditor({
             label={BOARD_TITLE[scheduleMode]}
             routine={activeRoutine}
             liveClock={false}
+            pushMode={pushMode}
+            onTogglePushMode={() => setPushMode(!pushMode)}
             onRequestCreateTask={openCreateTaskModal}
             onRequestEditTask={openEditTaskModal}
             onPersistTaskChange={persistTaskChange}
-            onPersistError={handleSaveError}
             onRequestDeleteTask={handleDeleteTask}
             toolbarStart={<UndoRedoButtons controls={history} />}
             toolbarMenuActions={
