@@ -311,3 +311,33 @@ test('today board: Push mode squeezes the gaps before 24:00, then says there is 
   await expect(taskA.locator('.ob-board-task-time')).toContainText('23:00 – 23:30')
   await expect(board.locator('.ob-board-task').filter({ hasText: 'Late B' }).locator('.ob-board-task-time')).toContainText('23:30 – 00:00')
 })
+
+// F020 (specs/F020-activity-history): the app tells the server the device time zone, and Today uses the device-local date.
+test.describe('device time zone', () => {
+  test.use({ timezoneId: 'Pacific/Kiritimati' })
+
+  test('sends the device zone after sign-in and Today shows the device-local date', async ({ page }) => {
+    const sent: string[] = []
+    page.on('request', (request) => {
+      if (request.method() === 'PUT' && /\/api\/v1\/users\/[^/]+\/time-zone$/.test(request.url())) {
+        sent.push(request.postData() ?? '')
+      }
+    })
+    await page.setViewportSize({ width: 1600, height: 900 })
+    await registerAndOnboard(page)
+
+    expect(sent.map((body) => JSON.parse(body))).toEqual([{ timeZone: 'Pacific/Kiritimati' }])
+
+    const localToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Pacific/Kiritimati' }).format(new Date())
+    await expect(page.locator('.dr-date-input')).toHaveValue(localToday)
+
+    const board = page.locator('.dr-canvas-card')
+    await board.getByRole('button', { name: '+ Add task' }).click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByPlaceholder('e.g. Morning walk').fill('Zone walk')
+    await dialog.locator('input[type="time"]').fill('07:00')
+    await dialog.locator('button[type="submit"]').click()
+    await expect(dialog).toBeHidden()
+    await expect(board.locator('.ob-board-task').filter({ hasText: 'Zone walk' })).toBeVisible()
+  })
+})

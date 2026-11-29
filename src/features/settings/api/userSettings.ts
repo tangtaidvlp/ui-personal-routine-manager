@@ -35,3 +35,8 @@ export async function saveUserSettings(
     }),
   )
 }
+
+/** Tells the server the device's time zone (specs/F020 contracts/time-zone-api.md). Answers 204. */
+export async function saveTimeZone(userId: string, timeZone: string): Promise<void> {
+  await apiRequest<void>(`/api/v1/users/${encodeURIComponent(userId)}/time-zone`, { method: 'PUT', json: { timeZone } })
+}

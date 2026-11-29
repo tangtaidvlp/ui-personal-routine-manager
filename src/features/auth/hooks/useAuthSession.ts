@@ -3,6 +3,7 @@ import { setAccessToken, setUnauthorizedHandler } from '../../../lib/api.ts'
 import type { AuthUser } from '../../../context/AuthContext.ts'
 import { clearUndoHistory } from '../../undo/hooks/useUndoRedo.ts'
 import { loadUserSettings, resetUserSettings } from '../../settings/hooks/useUserSettings.ts'
+import { resetTimeZoneSync, syncTimeZone, useTimeZoneSync } from '../../settings/hooks/useTimeZoneSync.ts'
 import { fetchOnboardingStatus, login, logout, refresh, register, toAuthUser } from '../api/auth.ts'
 
 /**
@@ -21,7 +22,12 @@ export function useAuthSession() {
     // Settings load in the background; the user is set only once the onboarding status is known,
     // so routing goes straight to the right page.
     if (authUser.id) void loadUserSettings(authUser.id)
-    setIsOnboardCompleted(await fetchOnboardingStatus(authUser.id ?? ''))
+    // The time zone is sent in parallel, so the first Today load already uses it (F020).
+    const [onboarded] = await Promise.all([
+      fetchOnboardingStatus(authUser.id ?? ''),
+      authUser.id ? syncTimeZone(authUser.id) : undefined,
+    ])
+    setIsOnboardCompleted(onboarded)
     setUser(authUser)
   }, [])
 
@@ -47,6 +53,7 @@ export function useAuthSession() {
         setAccessToken(data.accessToken)
         return data.accessToken
       } catch {
+        resetTimeZoneSync()
         clearUndoHistory()
         setUser(null)
         setIsOnboardCompleted(true)
@@ -75,12 +82,15 @@ export function useAuthSession() {
     } catch (error) {
       console.error('Logout request failed', error)
     } finally {
+      resetTimeZoneSync()
       clearUndoHistory()
       setUser(null)
       setIsOnboardCompleted(true)
       setAccessToken(null)
     }
   }, [])
+
+  useTimeZoneSync(user?.id)
 
   const markOnboarded = useCallback(() => setIsOnboardCompleted(true), [])
 
