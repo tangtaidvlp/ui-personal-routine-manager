@@ -105,3 +105,12 @@ test('personal target: Buddy refuses an unrealistic goal and its suggestion can 
   await expect(goals.getByText('Take one small step toward it each day')).toBeVisible()
   await expect(goals.getByText('1/3')).toBeVisible()
 })
+
+/** F021 US3: "What Buddy noticed" is on the page, with its empty state for a new user. */
+test('personal target: What Buddy noticed shows its empty state', async ({ page }) => {
+  await registerAndOnboard(page)
+
+  await page.locator('.app-sidebar').getByRole('link', { name: 'Personal Target' }).click()
+  const noticed = page.getByRole('region', { name: 'What Buddy noticed' })
+  await expect(noticed.getByText('Nothing noticed yet. Buddy looks at your last week once a day.')).toBeVisible()
+})

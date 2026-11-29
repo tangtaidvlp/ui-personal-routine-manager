@@ -12,6 +12,8 @@ export type UserSettings = {
   boardZoom: number
   /** How Buddy talks (F014). Saved from the Personal Target page, not through the settings store. */
   buddyTone: BuddyToneId
+  /** Show "What Buddy noticed" on the Personal Target page (F021). */
+  showBuddyNoticed: boolean
 }
 
 export type SettingKey = keyof UserSettings

@@ -22,7 +22,7 @@ let theme: ThemeStore
 let notice: Notice
 
 const view = (settings: Partial<UserSettingsView['settings']> = {}, customized: string[] = []): UserSettingsView => ({
-  settings: { theme: 'system', boardZoom: 1, buddyTone: 'BALANCED', ...settings },
+  settings: { theme: 'system', boardZoom: 1, buddyTone: 'BALANCED', showBuddyNoticed: true, ...settings },
   customized,
 })
 
@@ -178,6 +178,34 @@ describe('saving', () => {
     theme.setThemePreference('dark')
     await vi.waitFor(() => expect(failed).toHaveBeenCalledTimes(1))
     expect(theme.getThemeSnapshot().preference).toBe('dark')
+  })
+
+  it('showBuddyNoticed applies at once and is saved', async () => {
+    expect(store.getUserSettingsSnapshot().showBuddyNoticed).toBe(true)
+    const done = store.setShowBuddyNoticed(false)
+    expect(store.getUserSettingsSnapshot().showBuddyNoticed).toBe(false)
+    await done
+    expect(api.saveUserSettings).toHaveBeenCalledWith('u1', { showBuddyNoticed: false })
+  })
+
+  it('showBuddyNoticed goes back and shows the notice when the save fails', async () => {
+    api.saveUserSettings.mockRejectedValue(new Error('500'))
+    const failed = vi.fn()
+    notice.onSettingsSaveFailed(failed)
+
+    await store.setShowBuddyNoticed(false)
+
+    expect(store.getUserSettingsSnapshot().showBuddyNoticed).toBe(true)
+    expect(failed).toHaveBeenCalledTimes(1)
+  })
+
+  it('loads showBuddyNoticed from the account and resets it on sign-out', async () => {
+    api.fetchUserSettings.mockResolvedValue(view({ showBuddyNoticed: false }, ['showBuddyNoticed']))
+    await store.loadUserSettings('u1')
+    expect(store.getUserSettingsSnapshot().showBuddyNoticed).toBe(false)
+
+    await store.resetUserSettings()
+    expect(store.getUserSettingsSnapshot().showBuddyNoticed).toBe(true)
   })
 
   it('sends a pending zoom save immediately on sign-out (U2)', async () => {

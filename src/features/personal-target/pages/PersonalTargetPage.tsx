@@ -3,9 +3,11 @@ import ConfirmDialog from '../../../components/ConfirmDialog.tsx'
 import PageHeader from '../../../components/layout/PageHeader.tsx'
 import { useShellContext } from '../../../components/layout/shellContext.ts'
 import { ApiError } from '../../../lib/api.ts'
+import BuddyNoticedSection from '../../buddy-noticed/components/BuddyNoticedSection.tsx'
 import BuddyChat, { SendIcon } from '../../buddy-chat/components/BuddyChat.tsx'
 import { goalProposalRenderer } from '../components/renderGoalProposal.tsx'
 import { fetchUserSettings, saveUserSettings } from '../../settings/api/userSettings.ts'
+import { useUserSettings } from '../../settings/hooks/useUserSettings.ts'
 import type { BuddyToneId } from '../../settings/types/settings.ts'
 import { DEFAULT_BUDDY_TONE } from '../../settings/utils/settingsSchema.ts'
 import { createGoal, deleteGoal, fetchGoals, updateGoal } from '../api/goals.ts'
@@ -31,6 +33,7 @@ const editButtonId = (goalId: string) => `pt-edit-${goalId}`
 function PersonalTargetPage() {
   const { user } = useShellContext()
   const userId = user?.id
+  const { status: settingsStatus, showBuddyNoticed } = useUserSettings()
   const [goals, setGoals] = useState<Goal[]>([])
   const [limit, setLimit] = useState(MAX_GOALS)
   const [status, setStatus] = useState<LoadStatus>('loading')
@@ -286,6 +289,9 @@ function PersonalTargetPage() {
             ) : null}
             {toneStatus === 'ready' ? <BuddyTonePicker value={tone} onChange={handleToneChange} /> : null}
           </section>
+
+          {/* No fetch while the setting is off or still loading. */}
+          {userId && showBuddyNoticed && settingsStatus !== 'loading' ? <BuddyNoticedSection userId={userId} /> : null}
         </div>
       </div>
 

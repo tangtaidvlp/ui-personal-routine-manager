@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BUDDY_TONE_IDS, DEFAULT_SETTINGS, normalizeBuddyTone, normalizeSettings, normalizeZoom, themeFromApi, themeToApi, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP } from './settingsSchema.ts'
+import { BUDDY_TONE_IDS, DEFAULT_SETTINGS, normalizeBuddyTone, normalizeSettings, normalizeShowBuddyNoticed, normalizeZoom, themeFromApi, themeToApi, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP } from './settingsSchema.ts'
 
 describe('normalizeZoom', () => {
   it('keeps valid steps', () => {
@@ -50,16 +50,16 @@ describe('normalizeSettings', () => {
 
   it('maps API values and ignores unknown keys', () => {
     const result = normalizeSettings({ theme: 'DARK', boardZoom: 1.5, fontSize: 14 })
-    expect(result).toEqual({ theme: 'dark', boardZoom: 1.5, buddyTone: 'BALANCED' })
+    expect(result).toEqual({ theme: 'dark', boardZoom: 1.5, buddyTone: 'BALANCED', showBuddyNoticed: true })
     expect(result).not.toHaveProperty('fontSize')
   })
 
   it('falls back per key on bad values', () => {
-    expect(normalizeSettings({ boardZoom: 'banana', theme: 'LIGHT' })).toEqual({ theme: 'light', boardZoom: 1, buddyTone: 'BALANCED' })
+    expect(normalizeSettings({ boardZoom: 'banana', theme: 'LIGHT' })).toEqual({ theme: 'light', boardZoom: 1, buddyTone: 'BALANCED', showBuddyNoticed: true })
   })
 
   it('default settings are System and 100%', () => {
-    expect(DEFAULT_SETTINGS).toEqual({ theme: 'system', boardZoom: 1, buddyTone: 'BALANCED' })
+    expect(DEFAULT_SETTINGS).toEqual({ theme: 'system', boardZoom: 1, buddyTone: 'BALANCED', showBuddyNoticed: true })
   })
 })
 
@@ -80,5 +80,23 @@ describe('normalizeBuddyTone (F014)', () => {
   it('is read from the settings payload', () => {
     expect(normalizeSettings({ buddyTone: 'STOIC' }).buddyTone).toBe('STOIC')
     expect(normalizeSettings({ buddyTone: 'nope' }).buddyTone).toBe('BALANCED')
+  })
+})
+
+describe('normalizeShowBuddyNoticed (F021)', () => {
+  it('keeps booleans', () => {
+    expect(normalizeShowBuddyNoticed(false)).toBe(false)
+    expect(normalizeShowBuddyNoticed(true)).toBe(true)
+  })
+
+  it('falls back to on for anything else', () => {
+    for (const raw of ['false', 0, null, undefined, {}]) {
+      expect(normalizeShowBuddyNoticed(raw)).toBe(true)
+    }
+  })
+
+  it('is read from the settings payload', () => {
+    expect(normalizeSettings({ showBuddyNoticed: false }).showBuddyNoticed).toBe(false)
+    expect(normalizeSettings({}).showBuddyNoticed).toBe(true)
   })
 })

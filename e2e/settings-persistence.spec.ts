@@ -37,3 +37,37 @@ test('theme and shared board zoom survive a reload and follow the user to anothe
   await expect(other.locator('.ob-board-zoom-label')).toHaveText('150%')
   await device.close()
 })
+
+/** F021 US4: the "What Buddy noticed" switch in Profile is kept on the account. */
+test('show "What Buddy noticed" setting hides the section and follows the user', async ({ page, browser }) => {
+  const user = await registerAndOnboard(page)
+  const section = page.getByRole('region', { name: 'What Buddy noticed' })
+  const toggle = page.getByRole('switch', { name: 'Show "What Buddy noticed"' })
+
+  await page.goto('#/personal-target')
+  await expect(section).toBeVisible()
+
+  await page.goto('#/profile')
+  await expect(toggle).toBeChecked()
+  await toggle.uncheck()
+  await expect(toggle).not.toBeChecked()
+  await page.goto('#/personal-target')
+  await expect(page.getByRole('heading', { name: 'Your goals' })).toBeVisible()
+  await expect(section).toHaveCount(0)
+
+  // A new browser context signed in as the same user: still off.
+  const device = await browser.newContext()
+  const other = await device.newPage()
+  await signIn(other, user)
+  await other.goto('#/personal-target')
+  await expect(other.getByRole('heading', { name: 'Your goals' })).toBeVisible()
+  await expect(other.getByRole('region', { name: 'What Buddy noticed' })).toHaveCount(0)
+  await device.close()
+
+  // Turn it back on.
+  await page.goto('#/profile')
+  await toggle.check()
+  await expect(toggle).toBeChecked()
+  await page.goto('#/personal-target')
+  await expect(section).toBeVisible()
+})
