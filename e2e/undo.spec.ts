@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { registerAndOnboard } from './helpers.ts'
 
-/** F018 (specs/F018-undo-action): undo and redo of routine changes on Today and the Default routine page. */
+/** F018 (specs/.done.F018-undo-action): undo and redo of routine changes on Today and the Default routine page. */
 
 const taskIn = (scope: Locator, name: string) => scope.locator('.ob-board-task').filter({ hasText: name })
 
