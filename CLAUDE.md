@@ -5,10 +5,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Coding rules for this repo (loaded automatically):
 @codingrules.md
 
-## Project status (as of 2026-11-27)
+## Project status (as of 2026-11-29)
 
-- **Phase:** pre-production, like the backend. A push to `main` deploys to GitHub Pages.
-- **Done:** onboarding and guided tour (002, 003), F002 app shell, F004 Buddy chat history, F005 task colours and dark mode, F006 profile and account settings, F007 reflection, F008 testing strategy, F009 reflection scroll sync, F010 Today board UX, F011 overnight tasks, F012 reset day (`specs/.done.*`), F016 radial 24h view and hideable Buddy chat (`specs/.done.F016-radial-24h-view/`). Also done: T002 timeline drag UX, F017 task Overlay and Push mode follow-ups, B015 (`specs/.done.*`).
+- **Phase:** production, version 1.0.0 (tag `v1.0.0`, 2026-11-29). The backend is still pre-production. A push to `main` deploys to GitHub Pages.
+- **Done:** onboarding and guided tour (002, 003), F002 app shell, F004 Buddy chat history, F005 task colours and dark mode, F006 profile and account settings, F007 reflection, F008 testing strategy, F009 reflection scroll sync, F010 Today board UX, F011 overnight tasks, F012 reset day (`specs/.done.*`), F016 radial 24h view and hideable Buddy chat (`specs/.done.F016-radial-24h-view/`). Also done: T002 timeline drag UX, F017 task Overlay and Push mode follow-ups, B015, F018 undo/redo, F019 Circle drag rules (`specs/.done.*`).
 - **Not built:** Analytics (`/analytics` is a placeholder page).
 - **Open bugs:** B011–B013 (frontend, `AI-project-docs/bugs/`).
 
