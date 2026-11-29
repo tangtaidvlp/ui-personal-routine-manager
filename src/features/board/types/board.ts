@@ -43,6 +43,8 @@ export type BoardProps<T extends BoardTask = BoardTask> = {
   showToolbar?: boolean
   /** A shared clock (from `useBoardClock`) replaces the board's own. */
   clock?: BoardClock
+  /** Page controls at the left end of the toolbar, after the clock (F018: Undo/Redo). */
+  toolbarStart?: ReactNode
   /** Page actions at the right end of the toolbar. */
   toolbarActions?: ReactNode
   /** Page tools that fold into the toolbar's "More" menu when it is narrow. */

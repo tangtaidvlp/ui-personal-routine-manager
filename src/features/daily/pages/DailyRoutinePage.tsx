@@ -13,7 +13,7 @@ import PageHeader from '../../../components/layout/PageHeader.tsx'
 import ConfirmDialog from '../../../components/ConfirmDialog.tsx'
 import { useShellContext } from '../../../components/layout/shellContext.ts'
 import { routineTypeForDate, routineTypeLabel } from '../../../utils/routineTypeForDate.ts'
-import { submitDailyRoutineChat, fetchDailyRoutineChatHistory } from '../api/dailyRoutineTasks.ts'
+import { fetchDailyRoutineChatHistory } from '../api/dailyRoutineTasks.ts'
 import ReflectionSummaryStrip from '../../reflection/components/ReflectionSummaryStrip.tsx'
 import ReflectionNote from '../../reflection/components/ReflectionNote.tsx'
 import ReflectionToggle from '../../reflection/components/ReflectionToggle.tsx'
@@ -25,13 +25,16 @@ import { fetchReflectionChatHistory } from '../../reflection/api/reflection.ts'
 import { FUTURE_REFLECTION_HINT } from '../../reflection/utils/reflectionAvailability.ts'
 import { useReflectionMode } from '../../reflection/hooks/useReflectionMode.ts'
 import { useSelectedDate } from '../hooks/useSelectedDate.ts'
+import UndoNotices from '../../undo/components/UndoNotices.tsx'
+import UndoRedoButtons from '../../undo/components/UndoRedoButtons.tsx'
+import { useUndoShortcuts } from '../../undo/hooks/useUndoShortcuts.ts'
 import { useDailyPlan } from '../hooks/useDailyPlan.ts'
 import DateNav from '../components/DateNav.tsx'
 import { nextDefaultDraftTask, parseDateInputValue } from '../utils/dateInput.ts'
 import type { BoardProps, BoardTask, TaskDraft } from '../../board/types/board.ts'
-import type { DailyRoutine } from '../types/dailyRoutine.ts'
 
 const renderProposal = goalProposalRenderer()
+const noop = () => {}
 
 // F007 FR-012: Plan and Reality side by side from this width; one board below it.
 const COMPARE_MEDIA_QUERY = '(min-width: 1280px)'
@@ -49,6 +52,7 @@ function DailyRoutinePage() {
   const reflectionView = reflection.reflection
   // A plan change while reflecting also refreshes the comparison.
   const plan = useDailyPlan(userId, selectedDate, { onChanged: reflection.refresh })
+  useUndoShortcuts(plan.history, !inReflection)
   const actionsFor = (target: Target) => (target === 'reality' ? reflection : plan)
 
   const [taskModalState, setTaskModalState] = useState<TaskModalState | null>(null)
@@ -188,6 +192,7 @@ function DailyRoutinePage() {
               // Reset day acts on the plan, so it isn't offered while the single board shows Reality.
               onResetDay={inReflection ? undefined : openResetConfirm}
               resetDisabled={isPast}
+              toolbarStart={inReflection ? null : <UndoRedoButtons controls={plan.history} />}
               toolbarActions={
                 <>
                   {reflectionToggle}
@@ -241,11 +246,9 @@ function DailyRoutinePage() {
             subtitle={`Here to help with ${selectedDay.toLocaleDateString('en-GB', SHORT_DATE)}`}
             initialMessage="Hi! Ask me to add, adjust, or check off tasks for this day."
             placeholder='Try: "Mark my workout as done"'
-            // The routine is null until the first load, as before.
-            onSend={(message) => submitDailyRoutineChat(userId, plan.routine as DailyRoutine, selectedDate, message)}
+            onSend={plan.sendToBuddy}
             renderProposal={renderProposal}
             onAfterSend={({ hasGoalProposal }) => {
-              plan.refresh()
               // A goal proposal (F013) waits for the user in the chat.
               if (!hasGoalProposal) setMobileView('board')
             }}
@@ -284,8 +287,8 @@ function DailyRoutinePage() {
         showOverlay={modalTarget !== 'reality'}
         onSubmitTask={(mode, task) => modalActions.submitTask(mode, task)}
         onClose={() => setTaskModalState(null)}
-        // The plan's onSaved reloads the plan (and the reflection while reflecting); the reality's reloads the reflection.
-        onSaved={modalTarget === 'reality' ? reflection.refresh : plan.afterChange}
+        // The plan's submit already reloaded it (and the reflection); the reality's reloads the reflection.
+        onSaved={modalTarget === 'reality' ? reflection.refresh : noop}
         onDeleteTask={(task) => modalActions.deleteTask(task)}
       />
 
@@ -298,6 +301,8 @@ function DailyRoutinePage() {
         onConfirm={handleConfirmReset}
         onCancel={() => setResetConfirmOpen(false)}
       />
+
+      <UndoNotices controls={plan.history} />
 
       <ReflectionTaskPopup
         item={popupItem}

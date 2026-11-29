@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { setAccessToken, setUnauthorizedHandler } from '../../../lib/api.ts'
 import type { AuthUser } from '../../../context/AuthContext.ts'
+import { clearUndoHistory } from '../../undo/hooks/useUndoRedo.ts'
 import { loadUserSettings, resetUserSettings } from '../../settings/hooks/useUserSettings.ts'
 import { fetchOnboardingStatus, login, logout, refresh, register, toAuthUser } from '../api/auth.ts'
 
@@ -46,6 +47,7 @@ export function useAuthSession() {
         setAccessToken(data.accessToken)
         return data.accessToken
       } catch {
+        clearUndoHistory()
         setUser(null)
         setIsOnboardCompleted(true)
         setAccessToken(null)
@@ -73,6 +75,7 @@ export function useAuthSession() {
     } catch (error) {
       console.error('Logout request failed', error)
     } finally {
+      clearUndoHistory()
       setUser(null)
       setIsOnboardCompleted(true)
       setAccessToken(null)

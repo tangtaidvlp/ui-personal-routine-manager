@@ -809,8 +809,8 @@
   padding-block: var(--space-1);
 }
 
-/* Measured (F010): the full Today toolbar needs ~751px of content width. */
-@container (max-width: 770px) {
+/* Measured (F010): the full Today toolbar needed ~751px of content width; Undo/Redo (F018) adds ~80px. */
+@container (max-width: 850px) {
   .ob-board-tools-inline {
     display: none;
   }

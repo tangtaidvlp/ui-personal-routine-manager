@@ -3,8 +3,10 @@ import EditingBoard from '../../board/components/EditingBoard.tsx'
 import RadialBoard from '../../radial-view/components/RadialBoard.tsx'
 import type { BoardView, ChatPanelState } from '../../../lib/devicePreference.ts'
 import ConfirmDialog from '../../../components/ConfirmDialog.tsx'
-import { copyWeekdayToWeekend } from '../api/defaultRoutine.ts'
 import TaskEditModal, { type TaskFormValue } from '../../board/components/TaskEditModal.tsx'
+import UndoNotices from '../../undo/components/UndoNotices.tsx'
+import UndoRedoButtons from '../../undo/components/UndoRedoButtons.tsx'
+import { useUndoShortcuts } from '../../undo/hooks/useUndoShortcuts.ts'
 import FabButton from '../../../components/FabButton.tsx'
 import { SCHEDULE_TABS, useDefaultRoutines, type DefaultRoutinesState } from '../hooks/useDefaultRoutines.ts'
 import type { RoutineTask } from '../types/routine.ts'
@@ -83,12 +85,13 @@ function DefaultRoutineEditor({
     activeRoutine,
     isActiveLoaded,
     routineError,
-    refreshRoutine,
     refreshAll,
     handleSaveError,
     handleDeleteTask,
     submitTask,
     persistTaskChange,
+    copyWeekdayToWeekend,
+    history,
     taskModalState,
     openCreateTaskModal,
     openEditTaskModal,
@@ -103,8 +106,7 @@ function DefaultRoutineEditor({
     if (!userId) return
     setIsCopying(true)
     try {
-      await copyWeekdayToWeekend(userId)
-      await refreshRoutine('weekend')
+      await copyWeekdayToWeekend()
     } catch (error) {
       handleSaveError(error)
     } finally {
@@ -112,6 +114,8 @@ function DefaultRoutineEditor({
       setCopyConfirmOpen(false)
     }
   }
+
+  useUndoShortcuts(history, true)
 
   const Board = view === 'radial' ? RadialBoard : EditingBoard
   const canAddTask = Boolean(activeRoutine?.id)
@@ -182,6 +186,7 @@ function DefaultRoutineEditor({
             onPersistTaskChange={persistTaskChange}
             onPersistError={handleSaveError}
             onRequestDeleteTask={handleDeleteTask}
+            toolbarStart={<UndoRedoButtons controls={history} />}
             toolbarMenuActions={
               <button
                 type="button"
@@ -209,7 +214,8 @@ function DefaultRoutineEditor({
         draftTask={(taskModalState?.draft as TaskFormValue | undefined) ?? null}
         onSubmitTask={(mode, task) => submitTask(mode, task as RoutineTask)}
         onClose={closeTaskModal}
-        onSaved={() => refreshRoutine()}
+        // submitTask already reloaded the routine.
+        onSaved={() => {}}
         onDeleteTask={handleDeleteTask}
       />
 
@@ -222,6 +228,8 @@ function DefaultRoutineEditor({
         onConfirm={handleConfirmCopy}
         onCancel={() => setCopyConfirmOpen(false)}
       />
+
+      <UndoNotices controls={history} />
 
       {children}
     </div>
