@@ -34,6 +34,12 @@ export async function signIn(page: Page, user: TestUser) {
  */
 export async function registerAndOnboard(page: Page, options: { keepCheckIn?: boolean } = {}): Promise<TestUser> {
   const user = newTestUser()
+  await signUpAndOnboard(page, user, options)
+  return user
+}
+
+/** Signs up the given user, signs in and finishes onboarding; settles Buddy's first check-in (see above). */
+export async function signUpAndOnboard(page: Page, user: TestUser, options: { keepCheckIn?: boolean } = {}): Promise<void> {
   await page.goto('#/auth')
   await page.locator('.auth-toggle').getByRole('button', { name: 'SIGN UP' }).click()
   const form = page.locator('.signup-section')
@@ -54,7 +60,6 @@ export async function registerAndOnboard(page: Page, options: { keepCheckIn?: bo
     await page.getByRole('button', { name: 'Close Buddy' }).click()
     await expect(page.locator('#buddy-panel')).toBeHidden()
   }
-  return user
 }
 
 export async function signOut(page: Page) {
