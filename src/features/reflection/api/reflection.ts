@@ -1,8 +1,5 @@
-import { ApiError, apiRequest } from '../../../lib/api.ts'
+import { apiRequest } from '../../../lib/api.ts'
 import { currentLocalTime } from '../../../lib/localTime.ts'
-import type { BuddyReply } from '../../buddy-chat/types/buddyReply.ts'
-import { parseBuddyReply } from '../../buddy-chat/utils/buddyReply.ts'
-import { assertChatHistoryPage, type ChatHistoryPage } from '../../buddy-chat/types/chatHistory.ts'
 import type { ReflectionTask, ReflectionView } from '../types/reflection.ts'
 
 /** F007: every reflection endpoint returns the full ReflectionView. */
@@ -53,30 +50,4 @@ export function requestReflectionFeedback(userId: string, date: string): Promise
   return apiRequest<ReflectionView>(`${base(userId, date)}/feedback?localTime=${encodeURIComponent(currentLocalTime())}`, {
     method: 'POST',
   })
-}
-
-export async function submitReflectionChat(userId: string, date: string, message: string): Promise<BuddyReply> {
-  const data = await apiRequest<unknown>(`/api/ai/chat/daily-reflection/${userId}`, {
-    method: 'POST',
-    json: { date, message, localTime: currentLocalTime() },
-  })
-  return parseBuddyReply(data)
-}
-
-/** One page of the day's reflection chat (separate from the planning chat). */
-export async function fetchReflectionChatHistory(
-  userId: string,
-  date: string,
-  before?: number | null,
-): Promise<ChatHistoryPage> {
-  const query = before != null ? `?before=${before}` : ''
-  const data = await apiRequest<unknown>(`/api/ai/chat/daily-reflection/${userId}/${date}/messages${query}`, {
-    method: 'GET',
-  })
-  try {
-    assertChatHistoryPage(data)
-  } catch {
-    throw new ApiError(502, 'Invalid chat history payload')
-  }
-  return data
 }

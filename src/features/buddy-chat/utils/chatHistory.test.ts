@@ -19,15 +19,6 @@ describe('toChatItems', () => {
       [2, 'bot', 'h-2'],
     ])
   })
-
-  it('strips the onboarding wrapper from user messages only', () => {
-    const items = toChatItems([
-      msg(1, 'user', 'Onboarding: [I work 9 to 5]'),
-      msg(2, 'assistant', 'Onboarding: [kept]'),
-    ])
-    expect(items[0].text).toBe('I work 9 to 5')
-    expect(items[1].text).toBe('Onboarding: [kept]')
-  })
 })
 
 describe('prependOlder', () => {

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { hasDay, useBuddyChanges } from '../../buddy-chat/utils/buddyChanges.ts'
 import type { BoardTask } from '../../board/types/board.ts'
 import { recordUndoStep, useUndoRedo } from '../../undo/hooks/useUndoRedo.ts'
 import { undoKey } from '../../undo/utils/undoHistory.ts'
@@ -9,7 +10,6 @@ import {
   ensureDailyRoutine,
   fetchDailyRoutine,
   resetDailyRoutine,
-  submitDailyRoutineChat,
   updateDailyTasks,
 } from '../api/dailyRoutineTasks.ts'
 import type { DailyRoutine } from '../types/dailyRoutine.ts'
@@ -158,12 +158,10 @@ export function useDailyPlan(userId: string | undefined, date: string, { onChang
     }
   }
 
-  // F018: one Buddy reply that changes the plan is one undo step. The page reloads the reflection itself, if it needs to.
-  const sendToBuddy = (message: string) =>
-    change(() => submitDailyRoutineChat(userId as string, shownRef.current as DailyRoutine, date, message), {
-      label: "Buddy's changes",
-      notify: false,
-    })
+  // F022: a Buddy reply that changed this day is one undo step (F018). The reflection reloads itself.
+  useBuddyChanges((changes) => {
+    if (hasDay(changes, date)) void refresh({ label: "Buddy's changes" })
+  })
 
   const history = useUndoRedo(historyKey, {
     apply: (changes) => applyDailyTaskChanges(userId as string, date, changes),
@@ -171,5 +169,5 @@ export function useDailyPlan(userId: string | undefined, date: string, { onChang
     blocked: savingCount > 0,
   })
 
-  return { routine, loadError, isResetting, resetFailure, refresh, history, submitTask, persistTasks, deleteTask, toggleComplete, cleanUp, resetDay, sendToBuddy }
+  return { routine, loadError, isResetting, resetFailure, refresh, history, submitTask, persistTasks, deleteTask, toggleComplete, cleanUp, resetDay }
 }

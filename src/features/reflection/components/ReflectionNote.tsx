@@ -8,7 +8,7 @@ type Props = {
   onRequestFeedback: () => Promise<unknown>
 }
 
-/** F007 FR-015–FR-017a: Buddy's encouraging note, pinned to the top of the Buddy chat. */
+/** F007 FR-015–FR-017a: Buddy's encouraging note, shown in the Reflection intro. */
 function ReflectionNote({ view, onRequestFeedback }: Props) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)

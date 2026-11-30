@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as api from '../api/dailyRoutineTasks.ts'
 import type { DailyRoutine } from '../types/dailyRoutine.ts'
+import { publishBuddyChanges } from '../../buddy-chat/utils/buddyChanges.ts'
 import { useDailyPlan } from './useDailyPlan.ts'
 
 vi.mock('../api/dailyRoutineTasks.ts')
@@ -108,5 +109,18 @@ describe('useDailyPlan', () => {
     await act(() => result.current.resetDay())
     expect(result.current.resetFailure).toBe('2026-03-01')
     expect(result.current.isResetting).toBe(false)
+  })
+
+  it('reloads once as one undo step when Buddy changed this day, and ignores other dates', async () => {
+    const { result, onChanged } = await setup()
+    const after: DailyRoutine = { ...withId, tasks: [...withId.tasks!, { id: 't2', name: 'Yoga', startTime: '18:00', durationMinutes: 30, completed: false }] }
+    mocked.fetchDailyRoutine.mockResolvedValue(after)
+    act(() => publishBuddyChanges([{ scope: 'DAY', date: '2026-03-02' }]))
+    expect(mocked.fetchDailyRoutine).toHaveBeenCalledTimes(1)
+    act(() => publishBuddyChanges([{ scope: 'DAY', date: '2026-03-01' }]))
+    await waitFor(() => expect(result.current.routine).toEqual(after))
+    expect(mocked.fetchDailyRoutine).toHaveBeenCalledTimes(2)
+    expect(result.current.history.canUndo).toBe(true)
+    expect(onChanged).not.toHaveBeenCalled()
   })
 })

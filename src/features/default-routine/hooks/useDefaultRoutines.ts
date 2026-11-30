@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { routineTypesIn, useBuddyChanges } from '../../buddy-chat/utils/buddyChanges.ts'
 import { recordUndoStep, useUndoRedo } from '../../undo/hooks/useUndoRedo.ts'
 import { undoKey } from '../../undo/utils/undoHistory.ts'
 import { copyWeekdayToWeekend as requestCopyWeekdayToWeekend, fetchDefaultRoutine } from '../api/defaultRoutine.ts'
@@ -110,8 +111,13 @@ export function useDefaultRoutines(userId: string | undefined) {
   const persistTaskChange = (tasks: RoutineTask | RoutineTask[]) =>
     change(scheduleModeRef.current, () => updateDefaultTasks(Array.isArray(tasks) ? tasks : [tasks]))
 
-  // F018: one Buddy reply that changes the routine is one undo step.
-  const sendToBuddy = <T>(tab: ScheduleTab, send: () => Promise<T>) => change(tab, send, { label: "Buddy's changes" })
+  // F022: a Buddy reply that changed a routine reloads that tab as one undo step (F018).
+  useBuddyChanges((changes) => {
+    for (const type of routineTypesIn(changes)) {
+      const tab = SCHEDULE_TABS.find((candidate) => routineTypeForTab(candidate) === type)
+      if (tab) void refreshRoutine(tab, { record: { label: "Buddy's changes" } })
+    }
+  })
 
   const copyWeekdayToWeekend = () =>
     change('weekend', () => requestCopyWeekdayToWeekend(userId as string), { label: 'Copy Weekday to Weekend' })
@@ -140,7 +146,6 @@ export function useDefaultRoutines(userId: string | undefined) {
     handleDeleteTask,
     submitTask,
     persistTaskChange,
-    sendToBuddy,
     copyWeekdayToWeekend,
     history,
     taskModalState,

@@ -66,7 +66,7 @@ test('narrow: the toggle swaps the board, copies the plan once and shows a statu
   // Reality tasks have no "done" checks; that belongs to the plan.
   await expect(board.getByRole('button', { name: 'Mark as done' })).toHaveCount(0)
 
-  // Buddy's note sits at the top of the Buddy chat (mock AI is kind and deterministic).
+  // Buddy's note is in the Reflection intro, not in the chat (mock AI is kind and deterministic).
   const note = page.getByRole('region', { name: "Buddy's note" })
   await note.getByRole('button', { name: "Get Buddy's note" }).click()
   await expect(note.getByText(/Nice work today/)).toBeVisible()

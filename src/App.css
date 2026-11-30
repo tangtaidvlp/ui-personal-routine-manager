@@ -601,25 +601,17 @@
   color: var(--color-text-primary);
 }
 
-/* Default routine page lives inside the app shell: same layout as Today — header and board on
-   the left, Routine Buddy full height on the right (F002 update: chat always visible). */
+/* Default routine page lives inside the app shell: header and board; Buddy is the shell's panel (F022). */
 .drt-page {
   height: 100%;
   padding: 0;
   background: var(--color-bg-app);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--chat-panel-width);
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto minmax(0, 1fr);
 }
 
-.drt-page > .page-header {
-  grid-column: 1;
-  grid-row: 1;
-}
-
 .drt-page > .ob-banner-wrap {
-  grid-column: 1;
-  grid-row: 2;
   margin: 0 var(--space-6) var(--space-3);
 }
 
@@ -629,20 +621,11 @@
 
 /* Inside the shell the board card needs no second frame around the board. */
 .drt-page .ob-canvas-card {
-  grid-column: 1;
   grid-row: 3;
   min-height: 0;
   border: none;
   border-radius: 0;
   padding: 0 var(--space-6) var(--space-6);
-}
-
-.drt-page .ob-buddy-card {
-  grid-column: 2;
-  grid-row: 1 / -1;
-  border: none;
-  border-left: 1px solid var(--color-border);
-  border-radius: 0;
 }
 
 .ob-topbar {
@@ -1063,7 +1046,14 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ── Routine Buddy chat panel ── */
+/* ── Routine Buddy chat (thread + message box; the card or panel around it is the caller's) ── */
+
+.ob-buddy-chat {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
 
 .ob-buddy-card {
   display: flex;
@@ -1507,7 +1497,7 @@
   cursor: not-allowed;
 }
 
-/* Board and chat sit side by side down to 761px; on phones they swap (board ⇄ chat). */
+/* Onboarding: board and chat sit side by side down to 761px; on phones they swap (board ⇄ chat). */
 @media (max-width: 760px) {
   .ob-page {
     height: 100dvh;
@@ -1543,33 +1533,27 @@
     padding: 0 var(--space-3) var(--space-3);
   }
 
-  .drt-page .ob-buddy-card {
-    margin: 0 var(--space-3) var(--space-3);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-  }
-
-  :is(.ob-page, .drt-page)[data-mobile-view='board'] .ob-buddy-card {
+  .ob-page[data-mobile-view='board'] .ob-buddy-card {
     display: none;
   }
 
-  :is(.ob-page, .drt-page)[data-mobile-view='board'] .ob-fab-btn-chat {
+  .ob-page[data-mobile-view='board'] .ob-fab-btn-chat {
     display: grid;
   }
 
-  :is(.ob-page, .drt-page)[data-mobile-view='chat'] .ob-canvas-card {
+  .ob-page[data-mobile-view='chat'] .ob-canvas-card {
     display: none;
   }
 
-  :is(.ob-page, .drt-page)[data-mobile-view='chat'] .ob-fab-btn {
+  .ob-page[data-mobile-view='chat'] .ob-fab-btn {
     display: none;
   }
 
-  :is(.ob-page, .drt-page)[data-mobile-view='chat'] .ob-fab-btn-view-schedule {
+  .ob-page[data-mobile-view='chat'] .ob-fab-btn-view-schedule {
     display: block;
   }
 
-  :is(.ob-page, .drt-page)[data-mobile-view='chat'] .ui-segmented {
+  .ob-page[data-mobile-view='chat'] .ui-segmented {
     display: none;
   }
 
@@ -1579,7 +1563,7 @@
   }
 
   /* Keep the message box clear of the floating "View schedule" button. */
-  :is(.ob-page, .drt-page, .dr-page)[data-mobile-view='chat'] .ob-buddy-card {
+  .ob-page[data-mobile-view='chat'] .ob-buddy-card {
     padding-bottom: 72px;
   }
 }
@@ -1650,37 +1634,23 @@
 .dr-page {
   height: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--chat-panel-width);
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   color: var(--color-text-primary);
   background: var(--color-bg-app);
 }
 
-.dr-page > .page-header {
-  grid-column: 1;
-  grid-row: 1;
-}
-
-/* Board and chat are placed straight on the page grid on wide screens. */
+/* The board is placed straight on the page grid. */
 .dr-main {
   display: contents;
 }
 
 .dr-canvas-card {
-  grid-column: 1;
   grid-row: 2;
   min-height: 0;
   display: flex;
   flex-direction: column;
   padding: 0 var(--space-6) var(--space-6);
-}
-
-.dr-page .ob-buddy-card {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  border: none;
-  border-left: 1px solid var(--color-border);
-  border-radius: 0;
 }
 
 .dr-breadcrumb {
@@ -1734,7 +1704,6 @@
   padding: 0;
 }
 
-/* Board and chat sit side by side down to 761px; on phones they swap (board ⇄ chat). */
 @media (max-width: 760px) {
   .dr-page {
     display: flex;
@@ -1751,36 +1720,9 @@
     overflow: hidden;
   }
 
-  .dr-canvas-card,
-  .dr-main .ob-buddy-card {
+  .dr-canvas-card {
     flex: 1;
     min-height: 0;
-  }
-
-  .dr-page .ob-buddy-card {
-    margin: 0 var(--space-3) var(--space-3);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-  }
-
-  .dr-page[data-mobile-view='board'] .ob-buddy-card {
-    display: none;
-  }
-
-  .dr-page[data-mobile-view='board'] .ob-fab-btn-chat {
-    display: grid;
-  }
-
-  .dr-page[data-mobile-view='chat'] .dr-canvas-card {
-    display: none;
-  }
-
-  .dr-page[data-mobile-view='chat'] .ob-fab-btn {
-    display: none;
-  }
-
-  .dr-page[data-mobile-view='chat'] .ob-fab-btn-view-schedule {
-    display: block;
   }
 
   /* Leave room for the floating buttons. */
@@ -2578,31 +2520,7 @@
   color: var(--color-text-secondary);
 }
 
-/* Buddy's note at the top of the Buddy chat (FR-017a). */
-.ob-buddy-head-compact {
-  padding: var(--space-3) var(--space-4);
-}
-
-.ob-buddy-head-compact .ob-buddy-icon {
-  width: 28px;
-  height: 28px;
-}
-
-.ob-buddy-head-compact .ob-buddy-subtitle {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.ob-buddy-top-slot {
-  flex-shrink: 0;
-  max-height: 35%;
-  overflow-y: auto;
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-bg-subtle);
-}
-
+/* Buddy's note in the Reflection intro (FR-017a, F022). */
 .rf-note {
   display: flex;
   flex-direction: column;
@@ -2748,68 +2666,19 @@
 
 /* ── Personal Target (specs/.done.F013-personal-goals, contracts/ui.md) ── */
 
-/* Cards on the left, Buddy's goals chat on the right, like Today (F013 US4). */
 .pt-layout {
   flex: 1;
   min-height: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--chat-panel-width);
+  display: flex;
+  flex-direction: column;
 }
 
 .pt-main {
+  flex: 1;
   display: flex;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-}
-
-.pt-layout > .ob-buddy-card {
-  border: none;
-  border-left: 1px solid var(--color-border);
-  border-radius: 0;
-}
-
-/* Phones: goals ⇄ chat, switched by the floating buttons. */
-@media (max-width: 760px) {
-  .pt-layout {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-
-  .pt-layout[data-mobile-view='goals'] .pt-main {
-    flex: 1;
-  }
-
-  .pt-layout[data-mobile-view='goals'] > .ob-buddy-card {
-    display: none;
-  }
-
-  .pt-layout[data-mobile-view='goals'] .ob-fab-btn-chat {
-    display: grid;
-  }
-
-  .pt-layout[data-mobile-view='chat'] .pt-page {
-    display: none;
-  }
-
-  .pt-layout[data-mobile-view='chat'] .ob-fab-btn-view-schedule {
-    display: block;
-  }
-
-  .pt-layout > .ob-buddy-card {
-    flex: 1;
-    margin: 0 var(--space-3) var(--space-3);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    /* Keep the message box clear of the floating "View goals" button. */
-    padding-bottom: 72px;
-  }
-
-  /* Leave room for the floating chat button under the last card. */
-  .pt-layout .pt-page {
-    padding-bottom: 88px;
-  }
 }
 
 .pt-page {
@@ -3528,43 +3397,7 @@ button.rv-row:focus-visible {
   }
 }
 
-/* ── Hide Buddy chat (F016) ── */
-
-.ob-buddy-hide {
-  margin-left: auto;
-}
-
-.chat-rail {
-  display: none;
-}
-
-@media (min-width: 761px) {
-  .dr-page[data-chat='hidden'],
-  .drt-page[data-chat='hidden'] {
-    grid-template-columns: minmax(0, 1fr) var(--sidebar-rail-width);
-  }
-
-  .dr-page[data-chat='hidden'] .ob-buddy-card,
-  .drt-page[data-chat='hidden'] .ob-buddy-card {
-    display: none;
-  }
-
-  .chat-rail {
-    grid-column: 2;
-    grid-row: 1 / -1;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    padding: var(--space-5) var(--space-2);
-    border-left: 1px solid var(--color-border);
-  }
-}
-
 @media (max-width: 760px) {
-  .ob-buddy-hide {
-    display: none;
-  }
-
   .drt-page > .page-header {
     flex-wrap: wrap;
   }

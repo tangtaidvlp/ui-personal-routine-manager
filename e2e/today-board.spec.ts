@@ -9,7 +9,7 @@ import { OVERNIGHT_TASKS_ENABLED } from '../src/config/featureFlags.ts'
  */
 
 test('today board: always live, hours + minutes with color, and the "More" menu', async ({ page }) => {
-  // 1600px: with the sidebar and chat open, the board toolbar is wide enough for every tool.
+  // 1600px: with the sidebar open, the board toolbar is wide enough for every tool.
   await page.setViewportSize({ width: 1600, height: 900 })
   await registerAndOnboard(page)
   const board = page.locator('.dr-canvas-card')

@@ -4,14 +4,13 @@ import PageHeader from '../../../components/layout/PageHeader.tsx'
 import { useShellContext } from '../../../components/layout/shellContext.ts'
 import { ApiError } from '../../../lib/api.ts'
 import BuddyNoticedSection from '../../buddy-noticed/components/BuddyNoticedSection.tsx'
-import BuddyChat, { SendIcon } from '../../buddy-chat/components/BuddyChat.tsx'
-import { goalProposalRenderer } from '../components/renderGoalProposal.tsx'
+import { useBuddyPage } from '../../buddy-chat/utils/buddyPageStore.ts'
+import { hasGoals, useBuddyChanges } from '../../buddy-chat/utils/buddyChanges.ts'
 import { fetchUserSettings, saveUserSettings } from '../../settings/api/userSettings.ts'
 import { useUserSettings } from '../../settings/hooks/useUserSettings.ts'
 import type { BuddyToneId } from '../../settings/types/settings.ts'
 import { DEFAULT_BUDDY_TONE } from '../../settings/utils/settingsSchema.ts'
 import { createGoal, deleteGoal, fetchGoals, updateGoal } from '../api/goals.ts'
-import { fetchPersonalTargetChatHistory, submitPersonalTargetChat } from '../api/personalTargetChat.ts'
 import BuddyTonePicker from '../components/BuddyTonePicker.tsx'
 import GoalForm from '../components/GoalForm.tsx'
 import type { Goal, GoalInput, GoalReview } from '../types/goal.ts'
@@ -22,13 +21,12 @@ type LoadStatus = 'loading' | 'ready' | 'error'
 type Editing = { kind: 'new' } | { kind: 'edit'; id: string } | null
 
 const ADD_BUTTON_ID = 'pt-add-goal'
-const GREETING = "Hi! Tell me what you'd like to work on, and I'll help you shape it into a goal."
 const editButtonId = (goalId: string) => `pt-edit-${goalId}`
 
 /**
  * Personal Target: the user's goals and Buddy's tone, which Buddy uses in every chat
- * (specs/.done.F013-personal-goals US1, specs/.done.F014-buddy-tone US1, contracts/ui.md), with Buddy's
- * goals chat beside them (F013 US4; on phones the page switches between goals and chat).
+ * (specs/.done.F013-personal-goals US1, specs/.done.F014-buddy-tone US1, contracts/ui.md). Goals Buddy proposes
+ * in the shell panel are confirmed there and reload this list (F013 US4).
  */
 function PersonalTargetPage() {
   const { user } = useShellContext()
@@ -39,13 +37,13 @@ function PersonalTargetPage() {
   const [status, setStatus] = useState<LoadStatus>('loading')
   const [reloadCount, setReloadCount] = useState(0)
   const [editing, setEditing] = useState<Editing>(null)
+  useBuddyPage({ kind: 'PERSONAL_TARGET' })
   const [pendingDelete, setPendingDelete] = useState<Goal | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const [isDeleting, startDeleting] = useTransition()
   const [tone, setTone] = useState<BuddyToneId>(DEFAULT_BUDDY_TONE)
   const [toneStatus, setToneStatus] = useState<LoadStatus>('loading')
   const [toneReloadCount, setToneReloadCount] = useState(0)
-  const [mobileView, setMobileView] = useState<'goals' | 'chat'>('goals')
   // After a form closes, focus goes back to the button that opened it.
   const focusAfterRenderRef = useRef<string | null>(null)
 
@@ -90,8 +88,8 @@ function PersonalTargetPage() {
     }
   }, [userId, toneReloadCount])
 
-  // A goal confirmed in Buddy chat (F013 US4): reload the list without the loading state, so an
-  // open form isn't closed. A failed reload shows the usual error with Retry.
+  // A goal confirmed in Buddy chat (F013 US4, published as GOALS by the panel): reload the list without
+  // the loading state, so an open form isn't closed. A failed reload shows the usual error with Retry.
   const refreshGoals = () => {
     if (!userId) return
     fetchGoals(userId)
@@ -102,6 +100,10 @@ function PersonalTargetPage() {
       })
       .catch(() => setStatus('error'))
   }
+
+  useBuddyChanges((changes) => {
+    if (hasGoals(changes)) refreshGoals()
+  })
 
   const handleToneChange = async (next: BuddyToneId) => {
     if (!userId) throw new Error('Not signed in')
@@ -163,7 +165,7 @@ function PersonalTargetPage() {
   const formOpen = editing !== null
 
   return (
-    <div className="pt-layout" data-mobile-view={mobileView}>
+    <div className="pt-layout">
       <div className="pt-main">
         <PageHeader>
           <h1>Personal Target</h1>
@@ -294,26 +296,6 @@ function PersonalTargetPage() {
           {userId && showBuddyNoticed && settingsStatus !== 'loading' ? <BuddyNoticedSection userId={userId} /> : null}
         </div>
       </div>
-
-      {userId ? (
-        <BuddyChat
-          title="Routine Buddy"
-          subtitle="Here to help with your goals"
-          initialMessage={GREETING}
-          placeholder='Try: "Help me set a sleep goal"'
-          loadHistory={(before?: number | null) => fetchPersonalTargetChatHistory(userId, before)}
-          onSend={(message: string) => submitPersonalTargetChat(userId, message)}
-          renderProposal={goalProposalRenderer(refreshGoals)}
-        />
-      ) : null}
-      <div className="ob-fab-group">
-        <button type="button" className="ob-fab-btn-chat" aria-label="Chat with Routine Buddy" onClick={() => setMobileView('chat')}>
-          <SendIcon />
-        </button>
-      </div>
-      <button type="button" className="ob-fab-btn-view-schedule" onClick={() => setMobileView('goals')}>
-        View goals
-      </button>
 
       <ConfirmDialog
         isOpen={pendingDelete !== null}
