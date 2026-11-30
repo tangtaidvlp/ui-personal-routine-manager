@@ -71,3 +71,15 @@ test('show "What Buddy noticed" setting hides the section and follows the user',
   await page.goto('#/personal-target')
   await expect(section).toBeVisible()
 })
+
+/** F023 US3: the "Morning check-in" switch in Profile is on by default and kept on the account. */
+test('morning check-in setting is on by default and stays off after a reload', async ({ page }) => {
+  await registerAndOnboard(page)
+  await page.goto('#/profile')
+  const toggle = page.getByRole('switch', { name: 'Morning check-in' })
+  await expect(toggle).toBeChecked()
+  await toggle.uncheck()
+  await expect(toggle).not.toBeChecked()
+  await page.reload()
+  await expect(toggle).not.toBeChecked()
+})

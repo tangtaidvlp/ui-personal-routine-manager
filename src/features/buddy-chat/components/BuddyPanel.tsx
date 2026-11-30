@@ -12,16 +12,23 @@ type BuddyPanelProps = {
   userId: string
   open: boolean
   onOpenChange: (open: boolean) => void
+  /** The panel was opened by Buddy's morning check-in, not by the user (F023). */
+  auto?: boolean
+  /** Phone width: the page behind is inert, so focus must move into the panel. */
+  isMobile?: boolean
 }
 
 /**
  * The one Buddy chat of the app (F022), in the shell on every page. Closed on load; the chat mounts on the
  * first open and stays mounted, so the thread, unsent text and scroll position survive close and navigation.
  */
-function BuddyPanel({ userId, open, onOpenChange }: BuddyPanelProps) {
+function BuddyPanel({ userId, open, onOpenChange, auto = false, isMobile = false }: BuddyPanelProps) {
   const panelRef = useRef<HTMLElement>(null)
   const launcherRef = useRef<HTMLButtonElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const openingRef = useRef({ auto, isMobile })
+  openingRef.current = { auto, isMobile }
   const everOpened = useRef(open)
   const wasOpen = useRef(open)
   const savedScroll = useRef(0)
@@ -39,7 +46,9 @@ function BuddyPanel({ userId, open, onOpenChange }: BuddyPanelProps) {
     if (open && !wasOpen.current) {
       const log = thread()
       if (log) log.scrollTop = savedScroll.current
-      inputRef.current?.focus()
+      // An automatic open never steals focus from the page; on a phone the page is inert, so focus goes to Close.
+      if (!openingRef.current.auto) inputRef.current?.focus()
+      else if (openingRef.current.isMobile) closeRef.current?.focus()
     } else if (!open && wasOpen.current) {
       launcherRef.current?.focus()
     }
@@ -76,7 +85,7 @@ function BuddyPanel({ userId, open, onOpenChange }: BuddyPanelProps) {
             <SparkIcon size={16} />
           </div>
           <p className="ob-buddy-title">Buddy</p>
-          <button type="button" className={`ui-icon-btn is-plain ${styles.close}`} aria-label="Close Buddy" onClick={close}>
+          <button ref={closeRef} type="button" className={`ui-icon-btn is-plain ${styles.close}`} aria-label="Close Buddy" onClick={close}>
             <XIcon size={18} />
           </button>
         </div>

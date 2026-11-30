@@ -6,6 +6,7 @@ import { fetchBuddyHistory, sendBuddyMessage } from '../api/buddyChat.ts'
 import { SendIcon } from '../../../components/icons/index.ts'
 import { currentBuddyPage } from '../utils/buddyPageStore.ts'
 import { publishBuddyChanges } from '../utils/buddyChanges.ts'
+import { appendIfNew, useBuddyMessages } from '../utils/buddyMessages.ts'
 
 // Load older history when the thread is scrolled to within this many px of the top.
 const LOAD_OLDER_THRESHOLD_PX = 40
@@ -51,6 +52,9 @@ function BuddyChat({ userId, greeting, renderProposal, inputRef: externalInputRe
   const mountedRef = useRef(true)
   // scrollHeight before an older page is prepended, so the reading position can be kept.
   const prependAnchorRef = useRef<number | null>(null)
+
+  // Buddy's own message (the morning check-in) joins the thread; a history page that has it too adds no copy.
+  useBuddyMessages((message) => setMessages((current) => appendIfNew(current, message)))
 
   const lastMessageId = messages[messages.length - 1]?.id
 

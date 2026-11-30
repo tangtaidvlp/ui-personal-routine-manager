@@ -28,8 +28,11 @@ export async function signIn(page: Page, user: TestUser) {
   await expect(page).not.toHaveURL(/#\/auth/)
 }
 
-/** Registers a fresh user, signs in and finishes onboarding; ends on #/today. */
-export async function registerAndOnboard(page: Page): Promise<TestUser> {
+/**
+ * Registers a fresh user, signs in and finishes onboarding; ends on #/today.
+ * Buddy's first check-in (F023) opens the panel by itself; it is closed again unless `keepCheckIn` is set.
+ */
+export async function registerAndOnboard(page: Page, options: { keepCheckIn?: boolean } = {}): Promise<TestUser> {
   const user = newTestUser()
   await page.goto('#/auth')
   await page.locator('.auth-toggle').getByRole('button', { name: 'SIGN UP' }).click()
@@ -43,8 +46,14 @@ export async function registerAndOnboard(page: Page): Promise<TestUser> {
   await signIn(page, user)
   await expect(page).toHaveURL(/#\/onboarding/)
   await dismissWalkthrough(page)
+  const checkIn = page.waitForResponse((response) => response.url().includes('/buddy/check-in'))
   await page.getByRole('button', { name: 'Ready to roll' }).click()
   await expect(page).toHaveURL(/#\/today/)
+  const posted = ((await (await checkIn).json()) as { posted?: boolean }).posted === true
+  if (posted && !options.keepCheckIn) {
+    await page.getByRole('button', { name: 'Close Buddy' }).click()
+    await expect(page.locator('#buddy-panel')).toBeHidden()
+  }
   return user
 }
 

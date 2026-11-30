@@ -22,7 +22,7 @@ let theme: ThemeStore
 let notice: Notice
 
 const view = (settings: Partial<UserSettingsView['settings']> = {}, customized: string[] = []): UserSettingsView => ({
-  settings: { theme: 'system', boardZoom: 1, buddyTone: 'BALANCED', showBuddyNoticed: true, ...settings },
+  settings: { theme: 'system', boardZoom: 1, buddyTone: 'BALANCED', showBuddyNoticed: true, morningCheckIn: true, ...settings },
   customized,
 })
 
@@ -206,6 +206,34 @@ describe('saving', () => {
 
     await store.resetUserSettings()
     expect(store.getUserSettingsSnapshot().showBuddyNoticed).toBe(true)
+  })
+
+  it('morningCheckIn applies at once and is saved', async () => {
+    expect(store.getUserSettingsSnapshot().morningCheckIn).toBe(true)
+    const done = store.setMorningCheckIn(false)
+    expect(store.getUserSettingsSnapshot().morningCheckIn).toBe(false)
+    await done
+    expect(api.saveUserSettings).toHaveBeenCalledWith('u1', { morningCheckIn: false })
+  })
+
+  it('morningCheckIn goes back and shows the notice when the save fails', async () => {
+    api.saveUserSettings.mockRejectedValue(new Error('500'))
+    const failed = vi.fn()
+    notice.onSettingsSaveFailed(failed)
+
+    await store.setMorningCheckIn(false)
+
+    expect(store.getUserSettingsSnapshot().morningCheckIn).toBe(true)
+    expect(failed).toHaveBeenCalledTimes(1)
+  })
+
+  it('loads morningCheckIn from the account and resets it on sign-out', async () => {
+    api.fetchUserSettings.mockResolvedValue(view({ morningCheckIn: false }, ['morningCheckIn']))
+    await store.loadUserSettings('u1')
+    expect(store.getUserSettingsSnapshot().morningCheckIn).toBe(false)
+
+    await store.resetUserSettings()
+    expect(store.getUserSettingsSnapshot().morningCheckIn).toBe(true)
   })
 
   it('sends a pending zoom save immediately on sign-out (U2)', async () => {

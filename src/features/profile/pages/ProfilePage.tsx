@@ -3,7 +3,7 @@ import PageHeader from '../../../components/layout/PageHeader.tsx'
 import { useShellContext } from '../../../components/layout/shellContext.ts'
 import ThemeControl from '../../../components/ThemeControl.tsx'
 import { MinusIcon, PlusIcon } from '../../../components/icons/index.ts'
-import { setShowBuddyNoticed, useBoardZoom, useUserSettings } from '../../settings/hooks/useUserSettings.ts'
+import { setMorningCheckIn, setShowBuddyNoticed, useBoardZoom, useUserSettings } from '../../settings/hooks/useUserSettings.ts'
 import { fetchUserProfile } from '../api/profile.ts'
 import { FREE_PLAN, type UserProfile } from '../types/profile.ts'
 
@@ -18,7 +18,7 @@ function ProfilePage() {
   const userId = user?.id
   const [load, setLoad] = useState<LoadState>({ status: 'loading' })
   const zoom = useBoardZoom()
-  const { showBuddyNoticed } = useUserSettings()
+  const { showBuddyNoticed, morningCheckIn } = useUserSettings()
 
   useEffect(() => {
     if (!userId) {
@@ -104,6 +104,17 @@ function ProfilePage() {
               className="pf-switch"
               checked={showBuddyNoticed}
               onChange={(event) => void setShowBuddyNoticed(event.target.checked)}
+            />
+          </div>
+          <div className="pf-pref-row">
+            <label className="pf-pref-label" htmlFor="pf-checkin-switch">Morning check-in</label>
+            <input
+              id="pf-checkin-switch"
+              type="checkbox"
+              role="switch"
+              className="pf-switch"
+              checked={morningCheckIn}
+              onChange={(event) => void setMorningCheckIn(event.target.checked)}
             />
           </div>
         </section>
