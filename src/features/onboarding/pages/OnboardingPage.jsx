@@ -3,7 +3,7 @@ import { ApiError } from '../../../lib/api.ts'
 import { completeOnboarding } from '../api/completeOnboarding.ts'
 import DefaultRoutineEditor from '../../default-routine/components/DefaultRoutineEditor.tsx'
 import BuddyChat from '../../buddy-chat/components/BuddyChat.tsx'
-import { SendIcon, SparkIcon } from '../../../components/icons/index.ts'
+import { BuddyIcon, SendIcon } from '../../../components/icons/index.ts'
 import { goalProposalRenderer } from '../../personal-target/components/renderGoalProposal.tsx'
 import { useWalkthrough } from '../../walkthrough/hooks/useWalkthrough.ts'
 import IntroSlides from '../../walkthrough/components/IntroSlides.tsx'
@@ -96,7 +96,7 @@ function OnboardingPage({ user, onComplete }) {
           <aside className="ob-buddy-card" aria-label="Buddy" data-tour="routine-buddy">
             <div className="ob-buddy-head">
               <div className="ob-buddy-icon">
-                <SparkIcon size={16} />
+                <BuddyIcon size={24} />
               </div>
               <div>
                 <p className="ob-buddy-title">Routine Buddy</p>

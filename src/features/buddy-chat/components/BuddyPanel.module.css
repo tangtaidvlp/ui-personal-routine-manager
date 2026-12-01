@@ -7,20 +7,33 @@
   align-items: center;
   gap: var(--space-2);
   min-width: 44px;
-  min-height: 44px;
-  padding: 0 var(--space-4);
+  min-height: 52px;
+  padding: 0 var(--space-5) 0 var(--space-4);
   border: none;
   border-radius: var(--radius-pill);
-  background: var(--color-accent);
+  background: linear-gradient(100deg, var(--color-ai-start) 10%, var(--color-ai-end));
   color: var(--color-text-on-accent);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
   cursor: pointer;
-  box-shadow: var(--shadow-md);
+  /* Light rim inside, violet glow outside. */
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--color-text-on-accent) 30%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-text-on-accent) 35%, transparent),
+    0 10px 24px color-mix(in srgb, var(--color-ai-end) 40%, transparent);
+  transition: filter 0.15s, transform 0.15s;
+}
+
+.launcher svg {
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--color-text-on-accent) 60%, transparent));
 }
 
 .launcher:hover {
-  background: var(--color-accent-hover);
+  filter: brightness(0.92);
+}
+
+.launcher:active {
+  transform: scale(0.97);
 }
 
 .panel {

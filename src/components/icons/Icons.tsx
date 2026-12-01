@@ -12,6 +12,17 @@ export function SparkIcon(props: IconProps) {
   )
 }
 
+/** Buddy: a large curved spark with two small ones (launcher and chat avatar). */
+export function BuddyIcon(props: IconProps) {
+  return (
+    <Icon variant="fill" {...props}>
+      <path d="M10 5Q11 12 18 13Q11 14 10 21Q9 14 2 13Q9 12 10 5Z" />
+      <path d="M18.5 2Q19 5 22 5.5Q19 6 18.5 9Q18 6 15 5.5Q18 5 18.5 2Z" />
+      <path d="M19.5 16.5Q19.8 18.7 22 19Q19.8 19.3 19.5 21.5Q19.2 19.3 17 19Q19.2 18.7 19.5 16.5Z" />
+    </Icon>
+  )
+}
+
 /** Spark with a small companion star (intro slide 4: "Let Routine Buddy do the work"). */
 export function SparklesIcon(props: IconProps) {
   return (
