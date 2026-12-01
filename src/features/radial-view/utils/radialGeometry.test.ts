@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { annulusPath, angleAt, angleDelta, arcPath, assignLanes, findNowAndNext, laneBand, minutesToAngle, parseStartMinutes, pointAt } from './radialGeometry.ts'
+import { annulusPath, angleAt, angleDelta, arcPath, assignLanes, findNowAndNext, laneBand, minutesToAngle, parseStartMinutes, pointAt, startForTurn } from './radialGeometry.ts'
 
 describe('parseStartMinutes', () => {
   it('accepts H:mm, HH:mm and HH:mm:ss', () => {
@@ -180,5 +180,23 @@ describe('annulusPath', () => {
   it('is empty for no sweep and a full ring for 360°', () => {
     expect(annulusPath(0, 0, 10, 20, 0, 0)).toBe('')
     expect(annulusPath(0, 0, 10, 20, 0, 360).match(/Z/g)).toHaveLength(2)
+  })
+})
+
+// B016: a drag past 24:00 wrapped to 00:xx, so Push mode read it as a 23-hour move up and sent the tasks after it to 00:00.
+describe('startForTurn', () => {
+  it('moves by the turn in 5-minute steps', () => {
+    expect(startForTurn(600, 60, 15)).toBe(660) // 15° = 1 hour
+    expect(startForTurn(600, 60, -7.6)).toBe(570)
+  })
+
+  it('keeps a task within the day', () => {
+    expect(startForTurn(1380, 30, 30)).toBe(1410)
+    expect(startForTurn(30, 30, -30)).toBe(0)
+  })
+
+  it('never wraps a task that crosses midnight round to the morning', () => {
+    // Sleep 23:15 + 7h dragged two hours on: stops at the last start, 23:55.
+    expect(startForTurn(1395, 420, 30)).toBe(1435)
   })
 })

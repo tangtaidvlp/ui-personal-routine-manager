@@ -7,8 +7,6 @@ type BoardNoticeProps = {
   /** null = nothing shown (the live region stays in the page). */
   message: string | null
   tone: 'error' | 'info'
-  /** Where on the screen it shows; default `bottom`. */
-  placement?: 'bottom' | 'center'
   /** `strong` = white text on the accent colour. Default is the plain surface look. */
   variant?: 'default' | 'strong'
   /** Opt-in: dismiss after this long without hover or focus inside; the timer restarts when that ends. */
@@ -17,7 +15,7 @@ type BoardNoticeProps = {
 }
 
 /** A message for the board: errors (`role="alert"`) and hints (`role="status"`), gone after 5 s (T002 R7). */
-function BoardNotice({ message, tone, placement = 'bottom', variant = 'default', autoHideMs, onDismiss }: BoardNoticeProps) {
+function BoardNotice({ message, tone, variant = 'default', autoHideMs, onDismiss }: BoardNoticeProps) {
   const dismissRef = useRef(onDismiss)
   dismissRef.current = onDismiss
   const [hovered, setHovered] = useState(false)
@@ -32,7 +30,7 @@ function BoardNotice({ message, tone, placement = 'bottom', variant = 'default',
   }, [message, autoHideMs, engaged])
 
   return (
-    <div role={tone === 'error' ? 'alert' : 'status'} className="ui-notice-region" data-placement={placement}>
+    <div role={tone === 'error' ? 'alert' : 'status'} className="ui-notice-region">
       {message !== null ? (
         <div
           className="ui-notice"
