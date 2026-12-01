@@ -215,6 +215,7 @@
   /* Layers */
   --z-sidebar: 40;
   --z-backdrop: 35;
+  --z-buddy: 60;
   --z-modal: 100;
   --z-tour: 200;
 }

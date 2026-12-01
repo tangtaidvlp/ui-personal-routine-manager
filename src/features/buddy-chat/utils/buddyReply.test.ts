@@ -13,12 +13,12 @@ const update = {
 
 describe('parseBuddyReply', () => {
   it('reads a plain reply', () => {
-    expect(parseBuddyReply({ reply: 'Done!' })).toEqual({ reply: 'Done!', goalProposal: null })
-    expect(parseBuddyReply({ reply: 'Done!', goalProposal: null })).toEqual({ reply: 'Done!', goalProposal: null })
+    expect(parseBuddyReply({ reply: 'Done!' })).toEqual({ reply: 'Done!', goalProposal: null, changes: [] })
+    expect(parseBuddyReply({ reply: 'Done!', goalProposal: null })).toEqual({ reply: 'Done!', goalProposal: null, changes: [] })
   })
 
   it('reads an ADD proposal', () => {
-    expect(parseBuddyReply({ reply: 'Confirm below.', goalProposal: add })).toEqual({ reply: 'Confirm below.', goalProposal: add })
+    expect(parseBuddyReply({ reply: 'Confirm below.', goalProposal: add })).toEqual({ reply: 'Confirm below.', goalProposal: add, changes: [] })
   })
 
   it('reads an UPDATE proposal with the current goal', () => {
@@ -38,8 +38,28 @@ describe('parseBuddyReply', () => {
       [],
     ]
     for (const goalProposal of malformed) {
-      expect(parseBuddyReply({ reply: 'ok', goalProposal })).toEqual({ reply: 'ok', goalProposal: null })
+      expect(parseBuddyReply({ reply: 'ok', goalProposal })).toEqual({ reply: 'ok', goalProposal: null, changes: [] })
     }
+  })
+
+  it('reads changes and drops malformed items', () => {
+    const changes = [
+      { scope: 'DAY', date: '2026-12-04' },
+      { scope: 'ROUTINE', routineType: 'WEEKEND' },
+      { scope: 'REFLECTION', date: '2026-12-03' },
+      { scope: 'DAY' },
+      { scope: 'ROUTINE', routineType: 'OTHER' },
+      { scope: 'GOALS' },
+      { scope: 'NOPE', date: 'x' },
+      null,
+      'DAY',
+    ]
+    expect(parseBuddyReply({ reply: 'ok', changes }).changes).toEqual([
+      { scope: 'DAY', date: '2026-12-04' },
+      { scope: 'ROUTINE', routineType: 'WEEKEND' },
+      { scope: 'REFLECTION', date: '2026-12-03' },
+    ])
+    expect(parseBuddyReply({ reply: 'ok', changes: 'DAY' }).changes).toEqual([])
   })
 
   it('fails when the reply text is missing, as the chat APIs did before', () => {

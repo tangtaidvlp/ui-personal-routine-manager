@@ -4,10 +4,6 @@ export const BOARD_VIEW_KEY = 'milos.boardView'
 export const BOARD_VIEWS = ['vertical', 'radial'] as const
 export type BoardView = (typeof BOARD_VIEWS)[number]
 
-export const CHAT_PANEL_KEY = 'milos.chatPanel'
-export const CHAT_PANEL_STATES = ['shown', 'hidden'] as const
-export type ChatPanelState = (typeof CHAT_PANEL_STATES)[number]
-
 /** Missing, unknown or unreadable value → `fallback`. */
 export function readDevicePreference<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
   try {

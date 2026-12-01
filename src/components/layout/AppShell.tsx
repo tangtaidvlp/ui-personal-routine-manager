@@ -1,7 +1,8 @@
-import { useContext, useEffect, useRef } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import AuthContext from '../../context/AuthContext.ts'
 import { useWalkthrough } from '../../features/walkthrough/hooks/useWalkthrough.ts'
+import BuddyPanel from '../../features/buddy-chat/components/BuddyPanel.tsx'
 import IntroSlides from '../../features/walkthrough/components/IntroSlides.tsx'
 import Sidebar from './Sidebar.tsx'
 import type { ShellOutletContext } from './shellContext.ts'
@@ -21,6 +22,8 @@ function AppShell({ onLogout }: AppShellProps) {
   const walkthrough = useWalkthrough()
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const overlayOpen = isMobile && isMobileOpen
+  // Buddy starts closed; its open state lives here so the panel keeps it across pages.
+  const [buddyOpen, setBuddyOpen] = useState(false)
   const wasOverlayOpen = useRef(false)
 
   // Escape closes the overlay.
@@ -51,7 +54,7 @@ function AppShell({ onLogout }: AppShellProps) {
   }
 
   return (
-    <div className="app-shell" data-sidebar={sidebarState}>
+    <div className="app-shell" data-sidebar={sidebarState} data-buddy={buddyOpen ? 'open' : 'closed'}>
       <Sidebar
         user={user}
         isCollapsed={isCollapsed}
@@ -65,9 +68,10 @@ function AppShell({ onLogout }: AppShellProps) {
         }}
       />
       {overlayOpen ? <div className="app-shell-backdrop" onClick={closeMobile} aria-hidden="true" /> : null}
-      <main className="app-shell-main" inert={overlayOpen || undefined}>
+      <main className="app-shell-main" inert={overlayOpen || (isMobile && buddyOpen) || undefined}>
         <Outlet context={outletContext} />
       </main>
+      {user?.id ? <BuddyPanel key={user.id} userId={user.id} open={buddyOpen} onOpenChange={setBuddyOpen} /> : null}
       <IntroSlides state={walkthrough.state} dispatch={walkthrough.dispatch} />
     </div>
   )

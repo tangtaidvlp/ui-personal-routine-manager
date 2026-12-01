@@ -1,3 +1,5 @@
+import type { BuddyChange } from './buddyPage.ts'
+
 /** A goal Buddy suggests in chat; saved only when the user confirms (contracts/buddy-chat-goal-proposal.md). */
 export type GoalProposal = {
   action: 'ADD' | 'UPDATE'
@@ -9,8 +11,9 @@ export type GoalProposal = {
   current: { goal: string; howToHelp: string | null } | null
 }
 
-/** One Buddy chat reply, with an optional goal proposal. */
+/** One Buddy chat reply, with an optional goal proposal and what it changed. */
 export type BuddyReply = {
   reply: string
   goalProposal: GoalProposal | null
+  changes: BuddyChange[]
 }

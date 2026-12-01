@@ -95,35 +95,6 @@ test('Default routine circle view', async ({ page }) => {
   await expect(dialog).toBeVisible()
 })
 
-test('Hide Buddy chat', async ({ page }) => {
-  await page.setViewportSize({ width: 1366, height: 768 })
-  await registerAndOnboard(page)
-  const input = page.getByPlaceholder(/^Try:/)
-  await expect(input).toBeVisible()
-  await input.fill('unsent draft')
-
-  await page.getByRole('button', { name: 'Hide Buddy chat' }).click()
-  await expect(input).toBeHidden()
-  const show = page.getByRole('button', { name: 'Show Buddy chat' })
-  await expect(show).toBeFocused()
-
-  // Still hidden after a reload, and focus is not stolen on load.
-  await page.reload()
-  await expect(page.getByRole('button', { name: 'Show Buddy chat' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Show Buddy chat' })).not.toBeFocused()
-
-  await page.getByRole('button', { name: 'Show Buddy chat' }).click()
-  await expect(input).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Hide Buddy chat' })).toBeFocused()
-
-  // The chat stays mounted while hidden, so unsent text survives a hide/show cycle.
-  await input.fill('second draft')
-  await page.getByRole('button', { name: 'Hide Buddy chat' }).click()
-  await expect(input).toBeHidden()
-  await page.getByRole('button', { name: 'Show Buddy chat' }).click()
-  await expect(input).toHaveValue('second draft')
-})
-
 /* F019: the Circle follows the Timeline's drag rules (Push mode, Overlay, 3-task limit). */
 
 async function addCircleTask(page: Page, name: string, start: string, overlay = false) {

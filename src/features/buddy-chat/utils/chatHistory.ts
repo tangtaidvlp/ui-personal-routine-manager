@@ -9,16 +9,13 @@ export type ChatItem = {
   seq?: number
 }
 
-// Onboarding sends `Onboarding: [<text>]` to the shared default-routine conversation.
-const ONBOARDING_WRAPPER = /^Onboarding: \[([\s\S]*)\]$/
-
-/** Map stored messages to chat bubbles, showing what the user actually typed. */
+/** Map stored messages to chat bubbles. */
 export function toChatItems(messages: ChatHistoryMessage[]): ChatItem[] {
   return messages.map((m) => ({
     id: `h-${m.seq}`,
     seq: m.seq,
     role: m.role === 'assistant' ? 'bot' : 'user',
-    text: m.role === 'user' ? m.content.replace(ONBOARDING_WRAPPER, '$1') : m.content,
+    text: m.content,
     isError: false,
   }))
 }

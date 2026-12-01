@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { hasDay, hasReflection, useBuddyChanges } from '../../buddy-chat/utils/buddyChanges.ts'
 import type { BoardTask } from '../../board/types/board.ts'
 import {
   createReflectionTasks,
@@ -6,7 +7,6 @@ import {
   ensureReflection,
   fetchReflection,
   requestReflectionFeedback,
-  submitReflectionChat,
   updateReflectionTasks,
 } from '../api/reflection.ts'
 import type { ReflectionTask, ReflectionView } from '../types/reflection.ts'
@@ -110,15 +110,13 @@ export function useReflectionMode(userId: string | undefined, date: string, isFu
 
   const requestFeedback = async () => setReflection(await requestReflectionFeedback(userId as string, date))
 
-  const sendChat = async (message: string) => {
-    if (!reflection?.exists) {
-      setReflection(await ensureReflection(userId as string, date))
-    }
-    return submitReflectionChat(userId as string, date, message)
-  }
+  // F022: a Buddy reply that changed this reflection, or its day's plan, reloads the comparison.
+  useBuddyChanges((changes) => {
+    if (hasReflection(changes, date) || hasDay(changes, date)) void refresh()
+  })
 
   return {
     reflectionOn, reflection, error, inReflection, reflectionReady,
-    toggle, start, refresh, taskById, submitTask, persistTasks, deleteTask, requestFeedback, sendChat,
+    toggle, start, refresh, taskById, submitTask, persistTasks, deleteTask, requestFeedback,
   }
 }

@@ -53,7 +53,8 @@ test('undo and redo my own edits', async ({ page }) => {
   await expect(walkTime).toContainText('09:00')
 
   // Typing in the Buddy input keeps the browser's own undo: the board stays as it is.
-  const buddyInput = page.getByPlaceholder('Try: "Mark my workout as done"')
+  await page.getByRole('button', { name: 'Open Buddy' }).click()
+  const buddyInput = page.getByRole('textbox', { name: 'Message Buddy' })
   await buddyInput.fill('hello')
   await page.keyboard.press('ControlOrMeta+z')
   await expect(walk).toBeVisible()

@@ -12,6 +12,14 @@
   grid-template-columns: var(--sidebar-rail-width) minmax(0, 1fr);
 }
 
+.app-shell[data-buddy='open'] {
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--chat-panel-width);
+}
+
+.app-shell[data-buddy='open'][data-sidebar='collapsed'] {
+  grid-template-columns: var(--sidebar-rail-width) minmax(0, 1fr) var(--chat-panel-width);
+}
+
 .app-shell-main {
   min-width: 0;
   display: flex;
@@ -301,7 +309,9 @@
 
 @media (max-width: 760px) {
   .app-shell,
-  .app-shell[data-sidebar='collapsed'] {
+  .app-shell[data-sidebar='collapsed'],
+  .app-shell[data-buddy='open'],
+  .app-shell[data-buddy='open'][data-sidebar='collapsed'] {
     grid-template-columns: minmax(0, 1fr);
   }
 

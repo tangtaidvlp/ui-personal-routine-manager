@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { ApiError } from '../../../lib/api.ts'
-import { completeOnboarding, submitOnboardingChat } from '../api/completeOnboarding.ts'
+import { completeOnboarding } from '../api/completeOnboarding.ts'
 import DefaultRoutineEditor from '../../default-routine/components/DefaultRoutineEditor.tsx'
-import { SCHEDULE_TABS } from '../../default-routine/hooks/useDefaultRoutines.ts'
-import { fetchDefaultRoutineChatHistory } from '../../default-routine/api/defaultRoutineChat.ts'
-import BuddyChat, { SendIcon } from '../../buddy-chat/components/BuddyChat.tsx'
+import BuddyChat from '../../buddy-chat/components/BuddyChat.tsx'
+import { SendIcon, SparkIcon } from '../../../components/icons/index.ts'
 import { goalProposalRenderer } from '../../personal-target/components/renderGoalProposal.tsx'
 import { useWalkthrough } from '../../walkthrough/hooks/useWalkthrough.ts'
 import IntroSlides from '../../walkthrough/components/IntroSlides.tsx'
@@ -92,30 +91,21 @@ function OnboardingPage({ user, onComplete }) {
           </div>
         ) : null
       }
-      renderAside={({ scheduleMode, routines, sendToBuddy }) =>
-        // One chat per routine: the server keeps a separate conversation per routine (research R5).
-        // Keyed by routine id so the stored history (F004) loads once the routine is known.
-        SCHEDULE_TABS.map((tab) => {
-          const routineId = routines[tab]?.id
-          return (
-          <BuddyChat
-            key={`${tab}-${routineId ?? 'none'}`}
-            loadHistory={routineId && user?.id ? (before) => fetchDefaultRoutineChatHistory(user.id, routineId, before) : undefined}
-            title="Routine Buddy"
-            tourId={tab === scheduleMode ? 'routine-buddy' : undefined}
-            isHidden={tab !== scheduleMode}
-            subtitle="Here to help you plan"
-            initialMessage={BUDDY_GREETING}
-            placeholder='Try: "I work from 9 to 5"'
-            onSend={(message) => sendToBuddy(tab, () => submitOnboardingChat(user.id, routines[tab], message))}
-            renderProposal={renderProposal}
-            onAfterSend={({ hasGoalProposal }) => {
-              // A goal proposal (F013) waits for the user in the chat.
-              if (!hasGoalProposal) setMobileView('board')
-            }}
-          />
-          )
-        })
+      renderAside={() =>
+        user?.id ? (
+          <aside className="ob-buddy-card" aria-label="Buddy" data-tour="routine-buddy">
+            <div className="ob-buddy-head">
+              <div className="ob-buddy-icon">
+                <SparkIcon size={16} />
+              </div>
+              <div>
+                <p className="ob-buddy-title">Routine Buddy</p>
+                <p className="ob-buddy-subtitle">Here to help you plan</p>
+              </div>
+            </div>
+            <BuddyChat userId={user.id} greeting={BUDDY_GREETING} renderProposal={renderProposal} />
+          </aside>
+        ) : null
       }
       extraFabs={
         <button

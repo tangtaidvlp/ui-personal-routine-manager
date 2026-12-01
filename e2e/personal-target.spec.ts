@@ -68,19 +68,20 @@ test('personal target: choose Buddy tone and keep it after a reload', async ({ p
   await expect(tone.getByRole('radio', { name: /Balanced/ })).not.toBeChecked()
 })
 
-/** F013 US4: chat with Buddy about goals on the page; the conversation is kept (quickstart E1). */
+/** F013 US4 / F022: chat with Buddy about goals from the Buddy panel; the conversation is kept (quickstart E1). */
 test('personal target: chat with Buddy and keep the conversation', async ({ page }) => {
   await registerAndOnboard(page)
 
   await page.locator('.app-sidebar').getByRole('link', { name: 'Personal Target' }).click()
-  const input = page.getByPlaceholder('Try: "Help me set a sleep goal"')
-  await input.fill('help me set a sleep goal')
+  await page.getByRole('button', { name: 'Open Buddy' }).click()
+  await page.getByRole('textbox', { name: 'Message Buddy' }).fill('help me set a sleep goal')
   await page.getByRole('button', { name: 'Send message' }).click()
   // The test backend uses the mock AI, which echoes the message.
-  await expect(page.getByText(/Mock goals response .*help me set a sleep goal/)).toBeVisible()
+  await expect(page.getByText(/Mock Buddy .*help me set a sleep goal/)).toBeVisible()
 
   await page.reload()
-  await expect(page.getByText(/Mock goals response .*help me set a sleep goal/)).toBeVisible()
+  await page.getByRole('button', { name: 'Open Buddy' }).click()
+  await expect(page.getByText(/Mock Buddy .*help me set a sleep goal/)).toBeVisible()
   await expect(page.getByRole('region', { name: 'Your goals' })).toBeVisible()
 })
 

@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as api from '../api/reflection.ts'
 import type { ReflectionView } from '../types/reflection.ts'
+import { publishBuddyChanges } from '../../buddy-chat/utils/buddyChanges.ts'
 import { useReflectionMode } from './useReflectionMode.ts'
 
 vi.mock('../api/reflection.ts')
@@ -124,15 +125,15 @@ describe('useReflectionMode', () => {
     expect(mocked.deleteReflectionTasks).toHaveBeenCalledWith('u1', '2026-03-01', ['a1'])
   })
 
-  it('sendChat creates the reflection first when there is none', async () => {
-    mocked.ensureReflection.mockResolvedValueOnce(view('2026-03-01', false))
-    mocked.submitReflectionChat.mockResolvedValue({ text: 'ok' } as never)
+  it('reloads when Buddy changed this reflection or its day, and ignores other dates', async () => {
     const { result } = setup()
     act(() => result.current.toggle())
-    await waitFor(() => expect(result.current.reflection?.exists).toBe(false))
-    mocked.ensureReflection.mockClear()
-    await act(() => result.current.sendChat('hi'))
-    expect(mocked.ensureReflection).toHaveBeenCalledTimes(1)
-    expect(mocked.submitReflectionChat).toHaveBeenCalledWith('u1', '2026-03-01', 'hi')
+    await waitFor(() => expect(result.current.reflectionReady).toBe(true))
+    act(() => publishBuddyChanges([{ scope: 'REFLECTION', date: '2026-03-01' }]))
+    await waitFor(() => expect(mocked.fetchReflection).toHaveBeenCalledTimes(1))
+    act(() => publishBuddyChanges([{ scope: 'DAY', date: '2026-03-01' }]))
+    await waitFor(() => expect(mocked.fetchReflection).toHaveBeenCalledTimes(2))
+    act(() => publishBuddyChanges([{ scope: 'DAY', date: '2026-03-02' }, { scope: 'GOALS' }]))
+    expect(mocked.fetchReflection).toHaveBeenCalledTimes(2)
   })
 })

@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from 'react'
 import EditingBoard from '../../board/components/EditingBoard.tsx'
 import RadialBoard from '../../radial-view/components/RadialBoard.tsx'
-import type { BoardView, ChatPanelState } from '../../../lib/devicePreference.ts'
+import type { BoardView } from '../../../lib/devicePreference.ts'
 import ConfirmDialog from '../../../components/ConfirmDialog.tsx'
 import TaskEditModal, { type TaskFormValue } from '../../board/components/TaskEditModal.tsx'
+import { useBuddyPage } from '../../buddy-chat/utils/buddyPageStore.ts'
 import UndoNotices from '../../undo/components/UndoNotices.tsx'
 import UndoRedoButtons from '../../undo/components/UndoRedoButtons.tsx'
 import { useUndoShortcuts } from '../../undo/hooks/useUndoShortcuts.ts'
@@ -47,7 +48,7 @@ type DefaultRoutineEditorProps = {
   renderHeader: (switcher: ReactNode) => ReactNode
   /** Extra banners under the routine error (onboarding: the "complete onboarding" error). */
   banner?: ReactNode
-  /** Right-hand panel (onboarding: one BuddyChat per tab). Omitted on the Default Routine page. */
+  /** Right-hand panel (onboarding: the Buddy chat). Omitted on the Default Routine page, where Buddy is the shell panel. */
   renderAside?: (routines: DefaultRoutinesState) => ReactNode
   /** Extra floating buttons next to the add-task FAB (onboarding: open chat on mobile). */
   extraFabs?: ReactNode
@@ -55,8 +56,6 @@ type DefaultRoutineEditorProps = {
   mobileView?: 'board' | 'chat'
   /** F016: 'radial' shows the 24-hour circle instead of the timeline. Onboarding never passes it. */
   view?: BoardView
-  /** F016: Buddy chat shown/hidden, set as `data-chat` on the root (Default routine page only). */
-  chatPanel?: ChatPanelState
   /** Anything else rendered inside the page root (footers, tour, slides). */
   children?: ReactNode
 }
@@ -75,7 +74,6 @@ function DefaultRoutineEditor({
   extraFabs,
   mobileView = 'board',
   view = 'vertical',
-  chatPanel,
   children,
 }: DefaultRoutineEditorProps) {
   const routines = useDefaultRoutines(userId)
@@ -97,6 +95,9 @@ function DefaultRoutineEditor({
     openEditTaskModal,
     closeTaskModal,
   } = routines
+
+  // F022: Buddy is told which routine is on screen (`OTHER` until it has loaded).
+  useBuddyPage(activeRoutine?.id ? { kind: 'DEFAULT_ROUTINE', routineId: activeRoutine.id } : { kind: 'OTHER' })
 
   // F012: Copy Weekday to Weekend, after a confirm.
   const [copyConfirmOpen, setCopyConfirmOpen] = useState(false)
@@ -141,7 +142,7 @@ function DefaultRoutineEditor({
   )
 
   return (
-    <div className={className} data-mobile-view={mobileView} data-board-view={view} data-chat={chatPanel}>
+    <div className={className} data-mobile-view={mobileView} data-board-view={view}>
       {renderHeader(switcher)}
 
       {routineError && (
