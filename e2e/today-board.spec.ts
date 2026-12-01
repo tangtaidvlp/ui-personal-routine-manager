@@ -309,9 +309,11 @@ test('today board: Push mode squeezes the gaps before 24:00, then says there is 
   const taskA = board.locator('.ob-board-task').filter({ hasText: 'Late A' })
   await taskA.scrollIntoViewIfNeeded()
   const box = (await taskA.boundingBox())!
-  await page.mouse.move(box.x + box.width / 2, box.y + 10)
+  // Grab it near its left edge: the centred "Push mode is on" notice sits over the middle of the task.
+  const grabX = box.x + 60
+  await page.mouse.move(grabX, box.y + 10)
   await page.mouse.down()
-  await page.mouse.move(box.x + box.width / 2, box.y + 10 + 200, { steps: 10 })
+  await page.mouse.move(grabX, box.y + 10 + 200, { steps: 10 })
   await expect(page.getByText('No space left to push. The day ends at 24:00.')).toBeVisible()
   await page.mouse.up()
 
