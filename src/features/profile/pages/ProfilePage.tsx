@@ -3,7 +3,7 @@ import PageHeader from '../../../components/layout/PageHeader.tsx'
 import { useShellContext } from '../../../components/layout/shellContext.ts'
 import ThemeControl from '../../../components/ThemeControl.tsx'
 import { MinusIcon, PlusIcon } from '../../../components/icons/index.ts'
-import { useBoardZoom } from '../../settings/hooks/useUserSettings.ts'
+import { setShowBuddyNoticed, useBoardZoom, useUserSettings } from '../../settings/hooks/useUserSettings.ts'
 import { fetchUserProfile } from '../api/profile.ts'
 import { FREE_PLAN, type UserProfile } from '../types/profile.ts'
 
@@ -18,6 +18,7 @@ function ProfilePage() {
   const userId = user?.id
   const [load, setLoad] = useState<LoadState>({ status: 'loading' })
   const zoom = useBoardZoom()
+  const { showBuddyNoticed } = useUserSettings()
 
   useEffect(() => {
     if (!userId) {
@@ -93,6 +94,17 @@ function ProfilePage() {
                 <PlusIcon size={16} />
               </button>
             </div>
+          </div>
+          <div className="pf-pref-row">
+            <label className="pf-pref-label" htmlFor="pf-noticed-switch">Show &quot;What Buddy noticed&quot;</label>
+            <input
+              id="pf-noticed-switch"
+              type="checkbox"
+              role="switch"
+              className="pf-switch"
+              checked={showBuddyNoticed}
+              onChange={(event) => void setShowBuddyNoticed(event.target.checked)}
+            />
           </div>
         </section>
       </div>

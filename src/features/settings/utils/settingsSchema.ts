@@ -49,12 +49,18 @@ export function normalizeBuddyTone(value: unknown): BuddyToneId {
   return (BUDDY_TONE_IDS as readonly string[]).includes(upper) ? (upper as BuddyToneId) : DEFAULT_BUDDY_TONE
 }
 
+/** Anything but a boolean means the default, on (F021). */
+export function normalizeShowBuddyNoticed(value: unknown): boolean {
+  return typeof value === 'boolean' ? value : true
+}
+
 type SettingDefinitions = { [K in SettingKey]: { defaultValue: UserSettings[K]; normalize: (raw: unknown) => UserSettings[K] } }
 
 const SETTING_DEFINITIONS: SettingDefinitions = {
   theme: { defaultValue: 'system', normalize: themeFromApi },
   boardZoom: { defaultValue: 1, normalize: normalizeZoom },
   buddyTone: { defaultValue: DEFAULT_BUDDY_TONE, normalize: normalizeBuddyTone },
+  showBuddyNoticed: { defaultValue: true, normalize: normalizeShowBuddyNoticed },
 }
 
 const SETTING_KEYS = Object.keys(SETTING_DEFINITIONS) as SettingKey[]
@@ -63,6 +69,7 @@ export const DEFAULT_SETTINGS: UserSettings = Object.freeze({
   theme: SETTING_DEFINITIONS.theme.defaultValue,
   boardZoom: SETTING_DEFINITIONS.boardZoom.defaultValue,
   buddyTone: SETTING_DEFINITIONS.buddyTone.defaultValue,
+  showBuddyNoticed: SETTING_DEFINITIONS.showBuddyNoticed.defaultValue,
 })
 
 /** API `settings` object → UserSettings: known keys only, defaults for missing or bad values. */
