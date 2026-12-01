@@ -39,22 +39,25 @@ test('today board: always live, hours + minutes with color, and the "More" menu'
   await expect(dialog).toBeHidden()
   await expect(board.locator('.ob-board-task').filter({ hasText: 'Deep work' }).filter({ hasText: '1h 30m' })).toBeVisible()
 
-  // Narrow toolbar: "+ Add task", "Reflection" and "More" stay; the rest folds into "More".
+  // Narrow toolbar: "+ Add task", "Reflection", Push mode and Reset day (icon-only) and "More" stay;
+  // zoom folds into "More".
   await page.setViewportSize({ width: 800, height: 900 })
   const more = toolbar.getByRole('button', { name: 'More' })
   await expect(more).toBeVisible()
   await expect(toolbar.getByRole('button', { name: '+ Add task' })).toBeVisible()
   await expect(toolbar.getByRole('button', { name: 'Reflection', exact: true })).toBeVisible()
   await expect(toolbar.locator('.ob-board-tools-inline')).toBeHidden()
+  const pushIcon = toolbar.locator('.ob-board-tools-compact').getByRole('button', { name: 'Push mode' })
+  await expect(pushIcon).toBeVisible()
+  await expect(toolbar.locator('.ob-board-tools-compact').getByRole('button', { name: 'Reset day' })).toBeVisible()
+  await pushIcon.click()
+  await expect(pushIcon).toHaveAttribute('aria-pressed', 'true')
 
   await more.click()
   await expect(more).toHaveAttribute('aria-expanded', 'true')
   const panel = toolbar.locator('.ob-board-more-panel')
-  await panel.getByRole('button', { name: 'Push mode' }).click()
-  await expect(panel).toBeHidden()
-
-  await more.click()
-  await expect(panel.getByRole('button', { name: /Push mode/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(panel.getByRole('button', { name: 'Zoom in' })).toBeVisible()
+  await expect(panel.getByRole('button', { name: /Push mode|Reset day/ })).toHaveCount(0)
   await page.keyboard.press('Escape')
   await expect(panel).toBeHidden()
   await expect(more).toBeFocused()
