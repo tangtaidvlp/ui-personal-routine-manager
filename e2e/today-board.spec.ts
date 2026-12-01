@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { registerAndOnboard } from './helpers.ts'
+import { registerAndOnboard, trackAppConfig } from './helpers.ts'
 import { OVERNIGHT_TASKS_ENABLED } from '../src/config/featureFlags.ts'
 
 /**
@@ -11,6 +11,7 @@ import { OVERNIGHT_TASKS_ENABLED } from '../src/config/featureFlags.ts'
 test('today board: always live, hours + minutes with color, and the "More" menu', async ({ page }) => {
   // 1600px: with the sidebar open, the board toolbar is wide enough for every tool.
   await page.setViewportSize({ width: 1600, height: 900 })
+  const config = trackAppConfig(page)
   await registerAndOnboard(page)
   const board = page.locator('.dr-canvas-card')
   const toolbar = board.locator('.ob-board-toolbar')
@@ -44,7 +45,10 @@ test('today board: always live, hours + minutes with color, and the "More" menu'
   const more = toolbar.getByRole('button', { name: 'More' })
   await expect(more).toBeVisible()
   await expect(toolbar.getByRole('button', { name: '+ Add task' })).toBeVisible()
-  await expect(toolbar.getByRole('button', { name: 'Reflection', exact: true })).toBeVisible()
+  // F024: the Reflection switch follows the app setting.
+  const reflectionSwitch = toolbar.getByRole('button', { name: 'Reflection', exact: true })
+  if (await config.reflectionEnabled()) await expect(reflectionSwitch).toBeVisible()
+  else await expect(reflectionSwitch).toHaveCount(0)
   await expect(toolbar.locator('.ob-board-tools-inline')).toBeHidden()
 
   await more.click()
