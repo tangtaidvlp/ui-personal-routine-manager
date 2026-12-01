@@ -3356,6 +3356,11 @@
   box-sizing: border-box;
 }
 
+/* Stacked under the circle: the list uses the card's full width. */
+.rv-chart.is-stacked .rv-list {
+  max-width: none;
+}
+
 button.rv-row {
   cursor: pointer;
 }
