@@ -107,7 +107,7 @@ function BoardToolbar({
       title="When on, moving or resizing a task pushes the other tasks"
     >
       <PushDownIcon size={16} aria-hidden="true" />
-      {compact ? null : pushMode ? '✓ Push mode' : 'Push mode'}
+      {compact ? null : 'Push mode'}
     </button>
   )
   const resetButton = (compact: boolean) =>

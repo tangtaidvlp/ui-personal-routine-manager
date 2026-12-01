@@ -742,6 +742,18 @@
   flex-shrink: 0;
 }
 
+/* Phones: tighter toolbar so clock, Live, undo/redo, Push, Reset and More fit one row at 390px. */
+@media (max-width: 760px) {
+  .ob-board-toolbar {
+    padding-inline: var(--space-3);
+    gap: var(--space-2);
+  }
+
+  .ob-board-toolbar [aria-hidden='true'][class*='divider'] {
+    display: none;
+  }
+}
+
 .ob-board-tools-inline {
   display: flex;
   align-items: center;

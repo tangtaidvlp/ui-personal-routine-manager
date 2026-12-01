@@ -25,11 +25,16 @@
   background: var(--color-border);
 }
 
-/* Push mode on: strong accent (white on --color-accent is >= 4.5:1 in both themes). */
-button.pushOn {
-  background: var(--color-accent);
+/* Push mode on: strong accent (white on --color-accent is >= 4.5:1 in both themes). Hover only darkens
+   the background: the doubled selector outranks the generic .ui-btn / .ui-btn-ghost hover rules. */
+button.pushOn,
+button.pushOn:hover:not(:disabled) {
   border-color: var(--color-accent);
   color: var(--color-text-on-accent);
+}
+
+button.pushOn {
+  background: var(--color-accent);
 }
 
 button.pushOn:hover:not(:disabled) {
