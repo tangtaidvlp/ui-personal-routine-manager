@@ -309,7 +309,8 @@ a {
 .ui-notice-region {
   position: fixed;
   right: var(--space-4);
-  bottom: var(--space-4);
+  /* Clear of the screen edge and the dock/home bar: about a tenth of the screen up. */
+  bottom: max(64px, 10vh, calc(env(safe-area-inset-bottom, 0px) + var(--space-4)));
   left: var(--space-4);
   z-index: var(--z-modal);
   display: flex;
