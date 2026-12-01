@@ -226,3 +226,24 @@ export function ResetIcon(props: IconProps) {
     </Icon>
   )
 }
+
+/** Timeline view: stacked bars of different length and offset (Timeline | Circle switch). */
+export function TimelineIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4 6h9" />
+      <path d="M8 12h12" />
+      <path d="M6 18h8" />
+    </Icon>
+  )
+}
+
+/** Circle view: a ring with a quarter wedge (Timeline | Circle switch). */
+export function CircleViewIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 3v9h9" />
+    </Icon>
+  )
+}
