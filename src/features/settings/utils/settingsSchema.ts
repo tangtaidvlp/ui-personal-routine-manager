@@ -54,6 +54,11 @@ export function normalizeShowBuddyNoticed(value: unknown): boolean {
   return typeof value === 'boolean' ? value : true
 }
 
+/** Anything but a boolean means the default, on (F023). */
+export function normalizeMorningCheckIn(value: unknown): boolean {
+  return typeof value === 'boolean' ? value : true
+}
+
 type SettingDefinitions = { [K in SettingKey]: { defaultValue: UserSettings[K]; normalize: (raw: unknown) => UserSettings[K] } }
 
 const SETTING_DEFINITIONS: SettingDefinitions = {
@@ -61,6 +66,7 @@ const SETTING_DEFINITIONS: SettingDefinitions = {
   boardZoom: { defaultValue: 1, normalize: normalizeZoom },
   buddyTone: { defaultValue: DEFAULT_BUDDY_TONE, normalize: normalizeBuddyTone },
   showBuddyNoticed: { defaultValue: true, normalize: normalizeShowBuddyNoticed },
+  morningCheckIn: { defaultValue: true, normalize: normalizeMorningCheckIn },
 }
 
 const SETTING_KEYS = Object.keys(SETTING_DEFINITIONS) as SettingKey[]
@@ -70,6 +76,7 @@ export const DEFAULT_SETTINGS: UserSettings = Object.freeze({
   boardZoom: SETTING_DEFINITIONS.boardZoom.defaultValue,
   buddyTone: SETTING_DEFINITIONS.buddyTone.defaultValue,
   showBuddyNoticed: SETTING_DEFINITIONS.showBuddyNoticed.defaultValue,
+  morningCheckIn: SETTING_DEFINITIONS.morningCheckIn.defaultValue,
 })
 
 /** API `settings` object → UserSettings: known keys only, defaults for missing or bad values. */

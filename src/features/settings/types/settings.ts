@@ -14,6 +14,8 @@ export type UserSettings = {
   buddyTone: BuddyToneId
   /** Show "What Buddy noticed" on the Personal Target page (F021). */
   showBuddyNoticed: boolean
+  /** Buddy greets the user once a day when the app opens (F023). */
+  morningCheckIn: boolean
 }
 
 export type SettingKey = keyof UserSettings

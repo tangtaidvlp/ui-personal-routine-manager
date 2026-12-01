@@ -2,6 +2,8 @@ import { useContext, useEffect, useRef, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import AuthContext from '../../context/AuthContext.ts'
 import { useWalkthrough } from '../../features/walkthrough/hooks/useWalkthrough.ts'
+import { useMorningCheckIn } from '../../features/buddy-chat/hooks/useMorningCheckIn.ts'
+import { publishBuddyMessage } from '../../features/buddy-chat/utils/buddyMessages.ts'
 import BuddyPanel from '../../features/buddy-chat/components/BuddyPanel.tsx'
 import IntroSlides from '../../features/walkthrough/components/IntroSlides.tsx'
 import Sidebar from './Sidebar.tsx'
@@ -24,6 +26,17 @@ function AppShell({ onLogout }: AppShellProps) {
   const overlayOpen = isMobile && isMobileOpen
   // Buddy starts closed; its open state lives here so the panel keeps it across pages.
   const [buddyOpen, setBuddyOpen] = useState(false)
+  // True while the panel is open because the morning check-in opened it (F023).
+  const [buddyAuto, setBuddyAuto] = useState(false)
+  const setBuddyOpenByUser = (open: boolean) => {
+    setBuddyAuto(false)
+    setBuddyOpen(open)
+  }
+  useMorningCheckIn(user?.id, (message) => {
+    publishBuddyMessage(message)
+    setBuddyAuto(true)
+    setBuddyOpen(true)
+  })
   const wasOverlayOpen = useRef(false)
 
   // Escape closes the overlay.
@@ -71,7 +84,16 @@ function AppShell({ onLogout }: AppShellProps) {
       <main className="app-shell-main" inert={overlayOpen || (isMobile && buddyOpen) || undefined}>
         <Outlet context={outletContext} />
       </main>
-      {user?.id ? <BuddyPanel key={user.id} userId={user.id} open={buddyOpen} onOpenChange={setBuddyOpen} /> : null}
+      {user?.id ? (
+        <BuddyPanel
+          key={user.id}
+          userId={user.id}
+          open={buddyOpen}
+          onOpenChange={setBuddyOpenByUser}
+          auto={buddyAuto}
+          isMobile={isMobile}
+        />
+      ) : null}
       <IntroSlides state={walkthrough.state} dispatch={walkthrough.dispatch} />
     </div>
   )

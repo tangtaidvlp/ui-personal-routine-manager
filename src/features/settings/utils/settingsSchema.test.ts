@@ -50,16 +50,16 @@ describe('normalizeSettings', () => {
 
   it('maps API values and ignores unknown keys', () => {
     const result = normalizeSettings({ theme: 'DARK', boardZoom: 1.5, fontSize: 14 })
-    expect(result).toEqual({ theme: 'dark', boardZoom: 1.5, buddyTone: 'BALANCED', showBuddyNoticed: true })
+    expect(result).toEqual({ theme: 'dark', boardZoom: 1.5, buddyTone: 'BALANCED', showBuddyNoticed: true, morningCheckIn: true })
     expect(result).not.toHaveProperty('fontSize')
   })
 
   it('falls back per key on bad values', () => {
-    expect(normalizeSettings({ boardZoom: 'banana', theme: 'LIGHT' })).toEqual({ theme: 'light', boardZoom: 1, buddyTone: 'BALANCED', showBuddyNoticed: true })
+    expect(normalizeSettings({ boardZoom: 'banana', theme: 'LIGHT' })).toEqual({ theme: 'light', boardZoom: 1, buddyTone: 'BALANCED', showBuddyNoticed: true, morningCheckIn: true })
   })
 
   it('default settings are System and 100%', () => {
-    expect(DEFAULT_SETTINGS).toEqual({ theme: 'system', boardZoom: 1, buddyTone: 'BALANCED', showBuddyNoticed: true })
+    expect(DEFAULT_SETTINGS).toEqual({ theme: 'system', boardZoom: 1, buddyTone: 'BALANCED', showBuddyNoticed: true, morningCheckIn: true })
   })
 })
 
@@ -98,5 +98,13 @@ describe('normalizeShowBuddyNoticed (F021)', () => {
   it('is read from the settings payload', () => {
     expect(normalizeSettings({ showBuddyNoticed: false }).showBuddyNoticed).toBe(false)
     expect(normalizeSettings({}).showBuddyNoticed).toBe(true)
+  })
+})
+
+describe('morningCheckIn', () => {
+  it('is on by default and for a non-boolean, off when saved off', () => {
+    expect(normalizeSettings({}).morningCheckIn).toBe(true)
+    expect(normalizeSettings({ morningCheckIn: 'no' }).morningCheckIn).toBe(true)
+    expect(normalizeSettings({ morningCheckIn: false }).morningCheckIn).toBe(false)
   })
 })

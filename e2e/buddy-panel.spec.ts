@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { dismissWalkthrough, newTestUser, registerAndOnboard, signIn, signOut } from './helpers.ts'
+import { newTestUser, registerAndOnboard, signOut, signUpAndOnboard } from './helpers.ts'
 
 /**
  * F022 (specs/F022-unified-buddy-chat): one Buddy panel in the shell, one conversation across pages,
@@ -56,18 +56,7 @@ test('one conversation follows the user across pages; the panel keeps its state'
   // Sign out with the panel open; a new user sees a closed panel and none of these messages.
   await signOut(page)
   const other = newTestUser()
-  await page.goto('#/auth')
-  await page.locator('.auth-toggle').getByRole('button', { name: 'SIGN UP' }).click()
-  const form = page.locator('.signup-section')
-  await form.getByPlaceholder('Full Name').fill(other.name)
-  await form.getByPlaceholder('Email Address').fill(other.email)
-  await form.getByPlaceholder('Create Password').fill(other.password)
-  await form.getByRole('button', { name: 'Create Account' }).click()
-  await expect(page.getByText(/registered successfully/i)).toBeVisible()
-  await signIn(page, other)
-  await dismissWalkthrough(page)
-  await page.getByRole('button', { name: 'Ready to roll' }).click()
-  await expect(page).toHaveURL(/#\/today/)
+  await signUpAndOnboard(page, other)
   await expect(page.locator('#buddy-panel')).toBeHidden()
   await openBuddy(page).click()
   await expect(messageBox(page)).toBeFocused()

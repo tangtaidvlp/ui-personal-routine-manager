@@ -28,6 +28,7 @@ export type UserSettingsSnapshot = {
   userId: string | null
   boardZoom: number
   showBuddyNoticed: boolean
+  morningCheckIn: boolean
   customized: readonly string[]
 }
 
@@ -36,6 +37,7 @@ const ZOOM_SAVE_DELAY_MS = 500
 const listeners = new Set<() => void>()
 let state: UserSettingsSnapshot = { status: 'idle', userId: null, boardZoom: DEFAULT_SETTINGS.boardZoom,
   showBuddyNoticed: DEFAULT_SETTINGS.showBuddyNoticed,
+  morningCheckIn: DEFAULT_SETTINGS.morningCheckIn,
   customized: [],
 }
 let loadToken = 0
@@ -118,6 +120,7 @@ export async function loadUserSettings(userId: string): Promise<void> {
     customized: view.customized,
     boardZoom: touchedWhileLoading.has('boardZoom') ? state.boardZoom : view.settings.boardZoom,
     showBuddyNoticed: touchedWhileLoading.has('showBuddyNoticed') ? state.showBuddyNoticed : view.settings.showBuddyNoticed,
+    morningCheckIn: touchedWhileLoading.has('morningCheckIn') ? state.morningCheckIn : view.settings.morningCheckIn,
   })
   if (!touchedWhileLoading.has('theme') && shouldMigrateDeviceTheme(deviceTheme, migrated, view.customized)) {
     setThemePreference(deviceTheme) // applies and saves it
@@ -138,6 +141,7 @@ export async function resetUserSettings(): Promise<void> {
     userId: null,
     boardZoom: DEFAULT_SETTINGS.boardZoom,
     showBuddyNoticed: DEFAULT_SETTINGS.showBuddyNoticed,
+    morningCheckIn: DEFAULT_SETTINGS.morningCheckIn,
     customized: [],
   })
 }
@@ -167,6 +171,21 @@ export async function setShowBuddyNoticed(value: boolean): Promise<void> {
     await saveUserSettings(userId, { showBuddyNoticed: value })
   } catch {
     if (state.userId === userId && state.showBuddyNoticed === value) setState({ showBuddyNoticed: previous })
+    notifySettingsSaveFailed()
+  }
+}
+
+/** Applies at once and saves; if the save fails the switch goes back and the save-failure notice shows. */
+export async function setMorningCheckIn(value: boolean): Promise<void> {
+  const userId = state.userId
+  const previous = state.morningCheckIn
+  markTouched('morningCheckIn')
+  setState({ morningCheckIn: value })
+  if (!userId) return
+  try {
+    await saveUserSettings(userId, { morningCheckIn: value })
+  } catch {
+    if (state.userId === userId && state.morningCheckIn === value) setState({ morningCheckIn: previous })
     notifySettingsSaveFailed()
   }
 }
