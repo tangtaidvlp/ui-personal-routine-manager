@@ -804,14 +804,16 @@
     display: none;
   }
 
-  /* Push mode and Reset day stay visible as icon-only buttons with a 44px hit target. */
+  /* Push mode and Reset day stay visible as icon-only buttons, same size as undo/redo. */
   .ob-board-tools-compact {
     display: flex;
+    gap: var(--space-1);
   }
 
   .ob-board-tools-compact .ui-icon-btn {
-    width: 44px;
-    height: 44px;
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
   }
 
   .ob-board-more {
@@ -1688,7 +1690,8 @@
   font-weight: var(--font-weight-semibold);
 }
 
-.dr-date-short {
+.dr-date-short,
+.dr-date-tiny {
   display: none;
 }
 
@@ -3423,6 +3426,10 @@ button.rv-row:focus-visible {
 
 @media (max-width: 360px) {
   .dr-page > .page-header { padding-inline: var(--space-2); }
+  .dr-page .dr-date-short { display: none; }
+  .dr-page .dr-date-tiny { display: inline; }
+  .dr-page .dr-date-heading { flex-shrink: 1; min-width: 0; }
+  .dr-page .dr-date-heading h1 { margin: 0; }
   .dr-page .dr-date-row { gap: var(--space-1); }
   .dr-page .dr-date-row .ui-btn { padding-inline: var(--space-2); }
 }

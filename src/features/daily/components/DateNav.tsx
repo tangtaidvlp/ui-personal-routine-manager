@@ -3,6 +3,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from '../../../components/icons/ind
 import { parseDateInputValue } from '../utils/dateInput.ts'
 
 const HEADING_DATE: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }
+const TINY_DATE: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' }
 const SHORT_DATE: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short' }
 
 type DateNavProps = {
@@ -40,9 +41,10 @@ function DateNav({ date, isToday, onShift, onPick, onToday }: DateNavProps) {
       </button>
       <div className="dr-date-heading">
         <h1>
-          <button type="button" className="dr-date-trigger" onClick={openDatePicker} aria-label="Pick a date">
+          <button type="button" className="dr-date-trigger" onClick={openDatePicker} aria-label="Pick a date" title={day.toLocaleDateString('en-GB', HEADING_DATE)}>
             <span className="dr-date-long">{day.toLocaleDateString('en-GB', HEADING_DATE)}</span>
             <span className="dr-date-short">{day.toLocaleDateString('en-GB', SHORT_DATE)}</span>
+            <span className="dr-date-tiny">{day.toLocaleDateString('en-GB', TINY_DATE)}</span>
           </button>
         </h1>
         <input
