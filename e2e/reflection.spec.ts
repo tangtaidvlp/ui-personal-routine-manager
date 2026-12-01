@@ -1,11 +1,19 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { registerAndOnboard } from './helpers.ts'
+import { registerAndOnboard, trackAppConfig } from './helpers.ts'
 
 /**
  * F007 daily reflection (specs/.done.F007-reflection/quickstart.md scenarios 1, 2, 4, 6 and 9–13):
  * the "Reflection" toggle, the single board below 1280px (with the task pop-up) and the
  * Plan | Reality boards side by side from 1280px.
  */
+
+// F024: these journeys need Reflection on; with the app switch off, reflection-off.spec.ts covers the app instead.
+async function onboardWhenReflectionOn(page: Page) {
+  const config = trackAppConfig(page)
+  const user = await registerAndOnboard(page)
+  test.skip(!(await config.reflectionEnabled()), 'Reflection is off (F024)')
+  return user
+}
 
 const NARROW = { width: 900, height: 800 }
 const WIDE = { width: 1400, height: 900 }
@@ -29,7 +37,7 @@ const strip = (page: Page) => page.getByRole('region', { name: 'Plan vs reality'
 
 test('narrow: the toggle swaps the board, copies the plan once and shows a status pop-up', async ({ page }) => {
   await page.setViewportSize(NARROW)
-  await registerAndOnboard(page)
+  await onboardWhenReflectionOn(page)
   const board = page.locator('.dr-canvas-card')
   const toggle = reflectionToggle(page)
 
@@ -86,7 +94,7 @@ test('narrow: the toggle swaps the board, copies the plan once and shows a statu
 
 test('wide: plan and reality side by side, both editable, scrolling together', async ({ page }) => {
   await page.setViewportSize(WIDE)
-  await registerAndOnboard(page)
+  await onboardWhenReflectionOn(page)
   await addTask(page, singleAdd(page), 'Morning walk', '07:00', 30)
 
   await reflectionToggle(page).click()
@@ -131,7 +139,7 @@ test('wide: plan and reality side by side, both editable, scrolling together', a
 
 test('future days cannot be reflected on', async ({ page }) => {
   await page.setViewportSize(NARROW)
-  await registerAndOnboard(page)
+  await onboardWhenReflectionOn(page)
   await reflectionToggle(page).click()
   await expect(page.locator('.dr-page')).toHaveAttribute('data-reflection', 'on')
 

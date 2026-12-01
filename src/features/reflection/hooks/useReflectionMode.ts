@@ -15,10 +15,11 @@ import type { ReflectionTask, ReflectionView } from '../types/reflection.ts'
  * F007 Reflection mode for the Today page. Kept across date changes; never active on future dates.
  * Browsing only reads (GET); a reflection is created by switching to Reality or by "Reflect on this day"
  * (no silent writes). Responses for an earlier user/date/mode are dropped, so fast switching never shows the wrong day.
- * `userId` is undefined until sign-in is known.
+ * `userId` is undefined until sign-in is known. `enabled` is the F024 app-wide switch: while false the mode never turns on.
  */
-export function useReflectionMode(userId: string | undefined, date: string, isFuture: boolean) {
-  const [reflectionOn, setReflectionOn] = useState(false)
+export function useReflectionMode(userId: string | undefined, date: string, isFuture: boolean, enabled: boolean) {
+  const [reflectionOnState, setReflectionOn] = useState(false)
+  const reflectionOn = enabled && reflectionOnState // F024: never on while the app switch is off
   const [reflection, setReflection] = useState<ReflectionView | null>(null)
   const [error, setError] = useState<string | null>(null)
   const inReflection = reflectionOn && !isFuture
@@ -75,7 +76,7 @@ export function useReflectionMode(userId: string | undefined, date: string, isFu
       setReflectionOn(false)
       return
     }
-    if (isFuture) {
+    if (isFuture || !enabled) {
       return
     }
     createOnEnterRef.current = true

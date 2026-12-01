@@ -69,3 +69,11 @@ export async function signOut(page: Page) {
   await page.getByRole('button', { name: 'Sign out' }).click()
   await expect(page).toHaveURL(/#\/auth/)
 }
+
+/** F024: call before sign-in; `reflectionEnabled()` then resolves from the app-config response the Today page loads. */
+export function trackAppConfig(page: Page) {
+  const response = page.waitForResponse((r) => r.url().endsWith('/api/v1/app-config'))
+  return {
+    reflectionEnabled: async () => ((await (await response).json()) as { reflectionEnabled: boolean }).reflectionEnabled,
+  }
+}
