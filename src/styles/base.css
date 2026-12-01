@@ -311,3 +311,18 @@ a {
   font-size: var(--font-size-sm);
   pointer-events: auto;
 }
+
+/* Strong variant: white on the accent colour (>= 4.5:1 in both themes). */
+.ui-notice[data-variant='strong'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+}
+
+.ui-notice[data-variant='strong'] .ui-icon-btn.is-plain {
+  color: inherit;
+}
+
+.ui-notice[data-variant='strong'] .ui-icon-btn.is-plain:hover:not(:disabled) {
+  background: color-mix(in srgb, currentColor 20%, transparent);
+}

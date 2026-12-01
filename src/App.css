@@ -748,6 +748,12 @@
   gap: var(--space-2);
 }
 
+.ob-board-tools-compact {
+  display: none;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .ob-board-more {
   display: none;
   position: relative;
@@ -798,6 +804,16 @@
     display: none;
   }
 
+  /* Push mode and Reset day stay visible as icon-only buttons with a 44px hit target. */
+  .ob-board-tools-compact {
+    display: flex;
+  }
+
+  .ob-board-tools-compact .ui-icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
   .ob-board-more {
     display: block;
   }
@@ -817,11 +833,6 @@
   min-width: 40px;
   text-align: center;
   user-select: none;
-}
-
-.ob-board-btn-secondary {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
 }
 
 .ob-board-scroll {

@@ -89,17 +89,6 @@ describe('useDailyPlan', () => {
     expect(onChanged).not.toHaveBeenCalled()
   })
 
-  it('cleanUp deletes every task, and does nothing on an empty day', async () => {
-    const { result, onChanged } = await setup()
-    await act(() => result.current.cleanUp())
-    expect(mocked.deleteDailyTasks).toHaveBeenCalledWith(['t1'])
-    expect(onChanged).toHaveBeenCalledTimes(1)
-    const empty = await setup(noId)
-    mocked.deleteDailyTasks.mockClear()
-    await act(() => empty.result.current.cleanUp())
-    expect(mocked.deleteDailyTasks).not.toHaveBeenCalled()
-  })
-
   it('resetDay reloads and notifies; a failure is remembered for that date', async () => {
     const { result, onChanged } = await setup()
     await act(() => result.current.resetDay())

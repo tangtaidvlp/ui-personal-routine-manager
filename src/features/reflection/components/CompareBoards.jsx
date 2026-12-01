@@ -32,7 +32,6 @@ import { useSyncedScroll } from '../hooks/useSyncedScroll.ts'
  *   onResetDay?: () => void,
  *   resetDisabled?: boolean,
  *   onAddReality: () => void,
- *   planActions?: import('react').ReactNode,
  *   toolbarActions?: import('react').ReactNode,
  *   view?: 'vertical' | 'radial',
  * }} props
@@ -46,7 +45,6 @@ function CompareBoards({
   onAddReality,
   onResetDay,
   resetDisabled = false,
-  planActions = null,
   toolbarActions = null,
   view = 'vertical',
 }) {
@@ -74,7 +72,6 @@ function CompareBoards({
           <header className="rf-compare-head">
             <h2 className="rf-compare-title">Plan</h2>
             <div className="rf-compare-actions">
-              {planActions}
               <button type="button" className="ui-btn ui-btn-ghost" onClick={onAddPlan}>
                 Add to plan
               </button>
