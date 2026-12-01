@@ -13,10 +13,10 @@ import {
   minutesToAngle,
   parseStartMinutes,
   pointAt,
+  startForTurn,
 } from '../utils/radialGeometry.ts'
 import { formatDuration } from '../utils/radialFormat.ts'
 import { labelEdgeX, layoutLabels, type LabelSide } from '../utils/radialLabels.ts'
-import { mayCrossMidnight } from '../../board/utils/overnight.ts'
 import { MoonIcon, SunIcon } from './DayNightIcons.tsx'
 import styles from './RadialDayChart.module.css'
 
@@ -76,20 +76,8 @@ const ARC_GAP = 1.5 // empty space at each end of a task piece, so touching task
 const MIN_SWEEP = 0.01 // a task too short for its corners is a small block of 2 x ARC_CORNER
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max))
-const SNAP_MINUTES = 5
 const CLICK_DISTANCE_PX = 4
-const snap = (minutes: number) => Math.round(minutes / SNAP_MINUTES) * SNAP_MINUTES
 
-/**
- * The start the pointer asks for, from the total turn since the grab. A task that may not cross midnight
- * stays within the day like on the Timeline (research R3); otherwise the turn wraps round midnight.
- */
-function minutesForTurn(original: number, duration: number, turned: number) {
-  const total = snap(original + (turned / 360) * MINUTES_PER_DAY)
-  return mayCrossMidnight(original, duration)
-    ? ((total % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY
-    : clamp(total, 0, MINUTES_PER_DAY - duration)
-}
 
 type DragState = {
   id: string
@@ -300,7 +288,7 @@ function RadialDayChart<T extends RadialTask>({
               setDrag({ ...drag, lastAngle: angle, turned })
               return
             }
-            const live = minutesForTurn(drag.original, task.durationMinutes, turned)
+            const live = startForTurn(drag.original, task.durationMinutes, turned)
             setDrag({ ...drag, lastAngle: angle, turned, live, moved })
             onDragMove?.(task, live)
           },

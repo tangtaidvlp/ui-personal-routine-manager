@@ -1,4 +1,5 @@
 /** Pure geometry for the radial 24h view (specs/F016). Angles are degrees: 0 = midnight at the top, clockwise. */
+import { mayCrossMidnight } from '../../board/utils/overnight.ts'
 
 export const MINUTES_PER_DAY = 1440
 
@@ -130,4 +131,18 @@ export function angleAt(cx: number, cy: number, x: number, y: number): number {
 export function angleDelta(from: number, to: number): number {
   const delta = (((to - from) % 360) + 540) % 360 - 180
   return delta === -180 ? 180 : delta
+}
+
+const SNAP_MINUTES = 5
+const MAX_START_MINUTES = 1435
+
+/**
+ * The start a drag asks for, from the total turn (degrees) since the grab, in 5-minute steps. It stays within
+ * the day like on the Timeline: it never wraps past 24:00, which Push mode would read as a 23-hour move (B016).
+ * A task that crosses midnight may start up to 23:55; any other must end by 24:00.
+ */
+export function startForTurn(original: number, duration: number, turned: number): number {
+  const start = Math.round((original + (turned / 360) * MINUTES_PER_DAY) / SNAP_MINUTES) * SNAP_MINUTES
+  const latest = mayCrossMidnight(original, duration) ? MAX_START_MINUTES : MINUTES_PER_DAY - duration
+  return Math.max(0, Math.min(start, latest))
 }

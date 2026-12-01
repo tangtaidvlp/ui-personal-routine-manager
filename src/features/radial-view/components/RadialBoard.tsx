@@ -78,7 +78,7 @@ function RadialBoard<T extends BoardTask>({
         />
       </div>
       {/* Outside the toolbar: its container query would trap the fixed notice inside it. */}
-      <BoardNotice message={session.notice} tone="error" placement="center" onDismiss={session.dismissNotice} />
+      <BoardNotice message={session.notice} tone="error" onDismiss={session.dismissNotice} />
     </section>
   )
 }
