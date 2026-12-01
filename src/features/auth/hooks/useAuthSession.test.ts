@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAuthSession } from './useAuthSession.ts'
 import * as authApi from '../api/auth.ts'
 import * as apiLib from '../../../lib/api.ts'
+import * as timeZone from '../../settings/hooks/useTimeZoneSync.ts'
 import * as settings from '../../settings/hooks/useUserSettings.ts'
 
 vi.mock('../api/auth.ts', async (importOriginal) => ({
@@ -22,6 +23,12 @@ vi.mock('../../../lib/api.ts', async (importOriginal) => ({
 vi.mock('../../settings/hooks/useUserSettings.ts', () => ({
   loadUserSettings: vi.fn().mockResolvedValue(undefined),
   resetUserSettings: vi.fn().mockResolvedValue(undefined),
+}))
+
+vi.mock('../../settings/hooks/useTimeZoneSync.ts', () => ({
+  syncTimeZone: vi.fn().mockResolvedValue(undefined),
+  resetTimeZoneSync: vi.fn(),
+  useTimeZoneSync: vi.fn(),
 }))
 
 const TOKEN = (() => {
@@ -46,6 +53,7 @@ describe('useAuthSession', () => {
     expect(apiLib.setAccessToken).toHaveBeenCalledWith(TOKEN)
     expect(settings.loadUserSettings).toHaveBeenCalledWith('u1')
     expect(authApi.fetchOnboardingStatus).toHaveBeenCalledWith('u1')
+    expect(timeZone.syncTimeZone).toHaveBeenCalledWith('u1')
 
     vi.mocked(authApi.refresh).mockRejectedValue(new Error('no cookie'))
     vi.mocked(authApi.login).mockResolvedValue({ accessToken: TOKEN, user: { id: 'u1', email: 'a@b.c', name: 'Ann' } })
@@ -102,6 +110,7 @@ describe('useAuthSession', () => {
     await waitFor(() => expect(result.current.isLoggedIn).toBe(true))
     await act(() => result.current.signOut())
     expect(order).toEqual(['reset', 'logout'])
+    expect(timeZone.resetTimeZoneSync).toHaveBeenCalled()
     expect(result.current.user).toBeNull()
     expect(result.current.isLoggedIn).toBe(false)
     expect(apiLib.setAccessToken).toHaveBeenLastCalledWith(null)
@@ -135,6 +144,7 @@ describe('useAuthSession', () => {
     expect(result.current.isOnboardCompleted).toBe(true)
     expect(apiLib.setAccessToken).toHaveBeenLastCalledWith(null)
     expect(authApi.logout).not.toHaveBeenCalled()
+    expect(timeZone.resetTimeZoneSync).toHaveBeenCalled()
 
     unmount()
     expect(apiLib.setUnauthorizedHandler).toHaveBeenLastCalledWith(null)
