@@ -8,6 +8,8 @@ import BuddyPanel from '../../features/buddy-chat/components/BuddyPanel.tsx'
 import IntroSlides from '../../features/walkthrough/components/IntroSlides.tsx'
 import Sidebar from './Sidebar.tsx'
 import type { ShellOutletContext } from './shellContext.ts'
+import { readBuddyOpen, writeBuddyOpen } from './buddyPreference.ts'
+import { safeLocalStorage } from './sidebarPreference.ts'
 import { useSidebar } from './useSidebar.ts'
 import './AppShell.css'
 
@@ -24,13 +26,22 @@ function AppShell({ onLogout }: AppShellProps) {
   const walkthrough = useWalkthrough()
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const overlayOpen = isMobile && isMobileOpen
-  // Buddy starts closed; its open state lives here so the panel keeps it across pages.
-  const [buddyOpen, setBuddyOpen] = useState(false)
+  // Wide screens open Buddy by default and remember the choice; phones start closed. The state lives here so the
+  // panel keeps it across pages.
+  const [buddyOpen, setBuddyOpen] = useState(() => !isMobile && readBuddyOpen(safeLocalStorage()))
+  const wasMobile = useRef(isMobile)
+  useEffect(() => {
+    if (wasMobile.current === isMobile) return
+    wasMobile.current = isMobile
+    setBuddyAuto(false)
+    setBuddyOpen(!isMobile && readBuddyOpen(safeLocalStorage()))
+  }, [isMobile])
   // True while the panel is open because the morning check-in opened it (F023).
   const [buddyAuto, setBuddyAuto] = useState(false)
   const setBuddyOpenByUser = (open: boolean) => {
     setBuddyAuto(false)
     setBuddyOpen(open)
+    if (!isMobile) writeBuddyOpen(safeLocalStorage(), open)
   }
   useMorningCheckIn(user?.id, (message) => {
     publishBuddyMessage(message)

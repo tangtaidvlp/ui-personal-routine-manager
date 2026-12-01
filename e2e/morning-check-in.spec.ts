@@ -23,8 +23,8 @@ test('a new user is welcomed by Buddy once; a reload does not repeat it', async 
   await expect(log(page).getByText(/Mock Buddy .*hello/)).toBeVisible()
 
   await page.reload()
-  await expect(page.locator('#buddy-panel')).toBeHidden()
-  await page.getByRole('button', { name: 'Open Buddy' }).click()
+  // Open by default on a wide screen.
+  await expect(page.locator('#buddy-panel')).toBeVisible()
   await expect(log(page).getByText(/Mock Buddy .*hello/)).toBeVisible()
   // greeting + check-in + the reply: still one check-in
   await expect(log(page).locator('.ob-message.bot')).toHaveCount(3)

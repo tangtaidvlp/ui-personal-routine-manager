@@ -10,7 +10,7 @@ import { newTestUser, registerAndOnboard, signOut, signUpAndOnboard } from './he
  */
 
 const openBuddy = (page: Page) => page.getByRole('button', { name: 'Open Buddy' })
-const closeBuddy = (page: Page) => page.getByRole('button', { name: 'Close Buddy' })
+const hideBuddy = (page: Page) => page.getByRole('button', { name: 'Hide Buddy' })
 const messageBox = (page: Page) => page.getByRole('textbox', { name: 'Message Buddy' })
 const sidebarLink = (page: Page, name: string) => page.locator('.app-sidebar').getByRole('link', { name })
 
@@ -23,12 +23,11 @@ const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
 test('one conversation follows the user across pages; the panel keeps its state', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await registerAndOnboard(page)
+  await registerAndOnboard(page, { keepCheckIn: true })
 
-  // Closed after load; opening moves focus to the message box.
-  await expect(page.locator('#buddy-panel')).toBeHidden()
-  await openBuddy(page).click()
-  await expect(messageBox(page)).toBeFocused()
+  // Open by default on a wide screen, without taking focus.
+  await expect(page.locator('#buddy-panel')).toBeVisible()
+  await expect(messageBox(page)).not.toBeFocused()
 
   await send(page, 'hello')
   await expect(page.getByRole('log', { name: 'Buddy conversation' }).getByText(/Mock Buddy .*hello/)).toBeVisible()
@@ -45,15 +44,15 @@ test('one conversation follows the user across pages; the panel keeps its state'
   // The per-page chats are gone (SC-004).
   await expect(page.getByRole('button', { name: /Chat with Routine Buddy|Show Buddy chat|Hide Buddy chat/ })).toHaveCount(0)
 
-  // Close returns focus to the launcher; reload starts closed and loads the stored messages on open.
-  await closeBuddy(page).click()
+  // Hide returns focus to the launcher; the choice survives a reload; opening again keeps the stored messages.
+  await hideBuddy(page).click()
   await expect(openBuddy(page)).toBeFocused()
   await page.reload()
   await expect(page.locator('#buddy-panel')).toBeHidden()
   await openBuddy(page).click()
   await expect(page.getByRole('log').getByText(/Mock Buddy .*hello/)).toBeVisible()
 
-  // Sign out with the panel open; a new user sees a closed panel and none of these messages.
+  // Sign out with the panel open; a new user on this device still sees the hidden panel and none of these messages.
   await signOut(page)
   const other = newTestUser()
   await signUpAndOnboard(page, other)

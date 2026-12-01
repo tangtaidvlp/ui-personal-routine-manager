@@ -1248,6 +1248,13 @@
   }
 }
 
+/* The Buddy launcher (56px, 20px gap to the edge) takes the right-most spot; the group sits to its left. */
+@media (max-width: 760px) {
+  .app-shell .ob-fab-group {
+    right: calc(86px + env(safe-area-inset-right));
+  }
+}
+
 @media (max-width: 760px) {
   .ob-add-task-btn,
   .dr-add-task-btn {

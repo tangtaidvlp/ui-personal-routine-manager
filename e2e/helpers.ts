@@ -56,8 +56,10 @@ export async function signUpAndOnboard(page: Page, user: TestUser, options: { ke
   await page.getByRole('button', { name: 'Ready to roll' }).click()
   await expect(page).toHaveURL(/#\/today/)
   const posted = ((await (await checkIn).json()) as { posted?: boolean }).posted === true
-  if (posted && !options.keepCheckIn) {
-    await page.getByRole('button', { name: 'Close Buddy' }).click()
+  // Wide screens open Buddy by default (F024); a phone only opens it for the check-in. Tests start with it hidden.
+  const wide = (page.viewportSize()?.width ?? 1280) > 760
+  if ((wide || posted) && !options.keepCheckIn) {
+    await page.getByRole('button', { name: /^(Hide|Close) Buddy$/ }).click()
     await expect(page.locator('#buddy-panel')).toBeHidden()
   }
 }
