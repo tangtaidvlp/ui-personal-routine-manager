@@ -21,6 +21,7 @@ export {
   SendIcon,
   SparkIcon,
   SparklesIcon,
+  BuddyIcon,
   SunIcon,
   TimelineIcon,
   TargetIcon,

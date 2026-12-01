@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { PanelRightIcon, SparkIcon, XIcon } from '../../../components/icons/index.ts'
+import { BuddyIcon, PanelRightIcon, XIcon } from '../../../components/icons/index.ts'
 import { goalProposalRenderer } from '../../personal-target/components/renderGoalProposal.tsx'
 import { publishBuddyChanges } from '../utils/buddyChanges.ts'
 import BuddyChat from './BuddyChat.tsx'
@@ -66,7 +66,7 @@ function BuddyPanel({ userId, open, onOpenChange, auto = false, isMobile = false
           aria-controls="buddy-panel"
           onClick={() => onOpenChange(true)}
         >
-          <SparkIcon size={18} />
+          <BuddyIcon size={26} />
           <span>Open Buddy</span>
         </button>
       )}
@@ -82,7 +82,7 @@ function BuddyPanel({ userId, open, onOpenChange, auto = false, isMobile = false
       >
         <div className="ob-buddy-head">
           <div className="ob-buddy-icon">
-            <SparkIcon size={16} />
+            <BuddyIcon size={24} />
           </div>
           <p className="ob-buddy-title">Buddy</p>
           {isMobile ? (

@@ -31,6 +31,9 @@ const AA_PAIRS: [string, string][] = [
   ['--color-accent-text', '--color-accent-soft'],
   ['--color-danger', '--color-bg-surface'],
   ['--color-text-on-highlight', '--color-highlight'],
+  // Buddy launcher: white text over both ends of the gradient.
+  ['--color-text-on-accent', '--color-ai-start'],
+  ['--color-text-on-accent', '--color-ai-end'],
   // Task-card backgrounds come from the backend palette (specs/F005); their contrast is checked by
   // TaskPaletteContrastTest in ms-personal-routine-manager.
 ]
