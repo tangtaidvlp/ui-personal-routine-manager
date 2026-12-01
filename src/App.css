@@ -748,6 +748,12 @@
   gap: var(--space-2);
 }
 
+.ob-board-tools-compact {
+  display: none;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .ob-board-more {
   display: none;
   position: relative;
@@ -796,6 +802,16 @@
 @container (max-width: 850px) {
   .ob-board-tools-inline {
     display: none;
+  }
+
+  /* Push mode and Reset day stay visible as icon-only buttons with a 44px hit target. */
+  .ob-board-tools-compact {
+    display: flex;
+  }
+
+  .ob-board-tools-compact .ui-icon-btn {
+    width: 44px;
+    height: 44px;
   }
 
   .ob-board-more {

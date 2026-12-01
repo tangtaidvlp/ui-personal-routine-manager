@@ -24,3 +24,20 @@
   height: 24px;
   background: var(--color-border);
 }
+
+/* Push mode on: strong accent (white on --color-accent is >= 4.5:1 in both themes). */
+button.pushOn {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-text-on-accent);
+}
+
+button.pushOn:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
+/* Icon-only Reset day (narrow toolbar). */
+button.resetIcon {
+  color: var(--color-danger);
+}

@@ -74,7 +74,6 @@ function DailyRoutinePage() {
   }
   const openResetConfirm = () => setResetConfirmOpen(true)
 
-  const hasTasks = (plan.routine?.tasks ?? []).length > 0
   const layout = reflectionReady && isWide ? 'compare' : 'single'
   const realityRoutine = reflectionReady && reflectionView
     ? { id: reflectionView.id ?? undefined, date: selectedDate, tasks: reflectionView.tasks as BoardTask[], // a reflection description may be null; boards read it as optional text
@@ -104,11 +103,6 @@ function DailyRoutinePage() {
   const modalActions = actionsFor(modalTarget)
 
   const reflectionToggle = <ReflectionToggle on={inReflection} disabled={isFuture} onToggle={toggleReflection} />
-  const cleanUpButton = (
-    <button type="button" className="ui-btn ui-btn-danger-text" onClick={plan.cleanUp} disabled={!hasTasks}>
-      Clean up
-    </button>
-  )
   const selectedDay = parseDateInputValue(selectedDate)
   const routineLabel = routineTypeLabel(routineTypeForDate(selectedDay))
   const addTargetOnFab = reflectionReady ? 'reality' : 'plan'
@@ -160,7 +154,6 @@ function DailyRoutinePage() {
               realityHandlers={realityHandlers}
               onAddPlan={() => openCreateTaskModal('plan', nextDefaultDraftTask())}
               onAddReality={() => openCreateTaskModal('reality', nextDefaultDraftTask())}
-              planActions={cleanUpButton}
               toolbarActions={reflectionToggle}
               onResetDay={openResetConfirm}
               resetDisabled={isPast}
@@ -176,7 +169,6 @@ function DailyRoutinePage() {
               {...(reflectionReady ? realityHandlers : inReflection ? {} : planHandlers)}
               label={reflectionReady ? 'Reality' : 'Day plan'}
               showCompletion={!inReflection}
-              toolbarMenuActions={inReflection ? null : cleanUpButton}
               // Reset day acts on the plan, so it isn't offered while the single board shows Reality.
               onResetDay={inReflection ? undefined : openResetConfirm}
               resetDisabled={isPast}

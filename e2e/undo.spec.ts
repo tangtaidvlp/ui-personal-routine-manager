@@ -75,27 +75,6 @@ test('undo and redo my own edits', async ({ page }) => {
   await expect(taskIn(routine, 'Undo default')).toBeVisible()
 })
 
-test('undo Clean up', async ({ page }) => {
-  await page.setViewportSize({ width: 1600, height: 900 })
-  await registerAndOnboard(page)
-  const board = page.locator('.dr-canvas-card')
-
-  await addTask(page, board, 'Clean first', '09:00')
-  await addTask(page, board, 'Clean second', '11:00')
-  await taskIn(board, 'Clean first').getByRole('button', { name: 'Mark as done' }).click()
-  await expect(taskIn(board, 'Clean first').getByRole('button', { name: 'Mark as incomplete' })).toBeVisible()
-
-  await board.getByRole('button', { name: 'Clean up' }).click()
-  await expect(board.locator('.ob-board-task')).toHaveCount(0)
-
-  await board.getByRole('button', { name: 'Undo', exact: true }).click()
-  await expect(taskIn(board, 'Clean first')).toBeVisible()
-  await expect(taskIn(board, 'Clean second')).toBeVisible()
-  await expect(taskIn(board, 'Clean first').getByRole('button', { name: 'Mark as incomplete' })).toBeVisible()
-  await expect(taskIn(board, 'Clean second').getByRole('button', { name: 'Mark as done' })).toBeVisible()
-  await expect(page.getByText('Undone: Clean up')).toBeVisible()
-})
-
 // FR-009: the buttons fit a 320px screen.
 test('undo buttons fit a 320px screen', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 })
