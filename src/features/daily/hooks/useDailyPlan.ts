@@ -136,14 +136,6 @@ export function useDailyPlan(userId: string | undefined, date: string, { onChang
       { notify: false },
     )
 
-  const cleanUp = async () => {
-    const taskIds = (shownRef.current?.tasks ?? []).map((task) => task.id).filter(Boolean) as string[]
-    if (taskIds.length === 0) {
-      return
-    }
-    await change(() => deleteDailyTasks(taskIds), { label: 'Clean up' })
-  }
-
   // F012: replace the plan with a fresh copy of the default routine; the reflection is not touched.
   const resetDay = async () => {
     setIsResetting(true)
@@ -169,5 +161,5 @@ export function useDailyPlan(userId: string | undefined, date: string, { onChang
     blocked: savingCount > 0,
   })
 
-  return { routine, loadError, isResetting, resetFailure, refresh, history, submitTask, persistTasks, deleteTask, toggleComplete, cleanUp, resetDay }
+  return { routine, loadError, isResetting, resetFailure, refresh, history, submitTask, persistTasks, deleteTask, toggleComplete, resetDay }
 }

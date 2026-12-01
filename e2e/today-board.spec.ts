@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { registerAndOnboard } from './helpers.ts'
+import { registerAndOnboard, trackAppConfig } from './helpers.ts'
 import { OVERNIGHT_TASKS_ENABLED } from '../src/config/featureFlags.ts'
 
 /**
@@ -11,6 +11,7 @@ import { OVERNIGHT_TASKS_ENABLED } from '../src/config/featureFlags.ts'
 test('today board: always live, hours + minutes with color, and the "More" menu', async ({ page }) => {
   // 1600px: with the sidebar open, the board toolbar is wide enough for every tool.
   await page.setViewportSize({ width: 1600, height: 900 })
+  const config = trackAppConfig(page)
   await registerAndOnboard(page)
   const board = page.locator('.dr-canvas-card')
   const toolbar = board.locator('.ob-board-toolbar')
@@ -39,22 +40,28 @@ test('today board: always live, hours + minutes with color, and the "More" menu'
   await expect(dialog).toBeHidden()
   await expect(board.locator('.ob-board-task').filter({ hasText: 'Deep work' }).filter({ hasText: '1h 30m' })).toBeVisible()
 
-  // Narrow toolbar: "+ Add task", "Reflection" and "More" stay; the rest folds into "More".
+  // Narrow toolbar: "+ Add task", "Reflection", Push mode and Reset day (icon-only) and "More" stay;
+  // zoom folds into "More".
   await page.setViewportSize({ width: 800, height: 900 })
   const more = toolbar.getByRole('button', { name: 'More' })
   await expect(more).toBeVisible()
   await expect(toolbar.getByRole('button', { name: '+ Add task' })).toBeVisible()
-  await expect(toolbar.getByRole('button', { name: 'Reflection', exact: true })).toBeVisible()
+  // F024: the Reflection switch follows the app setting.
+  const reflectionSwitch = toolbar.getByRole('button', { name: 'Reflection', exact: true })
+  if (await config.reflectionEnabled()) await expect(reflectionSwitch).toBeVisible()
+  else await expect(reflectionSwitch).toHaveCount(0)
   await expect(toolbar.locator('.ob-board-tools-inline')).toBeHidden()
+  const pushIcon = toolbar.locator('.ob-board-tools-compact').getByRole('button', { name: 'Push mode' })
+  await expect(pushIcon).toBeVisible()
+  await expect(toolbar.locator('.ob-board-tools-compact').getByRole('button', { name: 'Reset day' })).toBeVisible()
+  await pushIcon.click()
+  await expect(pushIcon).toHaveAttribute('aria-pressed', 'true')
 
   await more.click()
   await expect(more).toHaveAttribute('aria-expanded', 'true')
   const panel = toolbar.locator('.ob-board-more-panel')
-  await panel.getByRole('button', { name: 'Push mode' }).click()
-  await expect(panel).toBeHidden()
-
-  await more.click()
-  await expect(panel.getByRole('button', { name: /Push mode/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(panel.getByRole('button', { name: 'Zoom in' })).toBeVisible()
+  await expect(panel.getByRole('button', { name: /Push mode|Reset day/ })).toHaveCount(0)
   await page.keyboard.press('Escape')
   await expect(panel).toBeHidden()
   await expect(more).toBeFocused()
@@ -302,9 +309,11 @@ test('today board: Push mode squeezes the gaps before 24:00, then says there is 
   const taskA = board.locator('.ob-board-task').filter({ hasText: 'Late A' })
   await taskA.scrollIntoViewIfNeeded()
   const box = (await taskA.boundingBox())!
-  await page.mouse.move(box.x + box.width / 2, box.y + 10)
+  // Grab it near its left edge: the centred "Push mode is on" notice sits over the middle of the task.
+  const grabX = box.x + 60
+  await page.mouse.move(grabX, box.y + 10)
   await page.mouse.down()
-  await page.mouse.move(box.x + box.width / 2, box.y + 10 + 200, { steps: 10 })
+  await page.mouse.move(grabX, box.y + 10 + 200, { steps: 10 })
   await expect(page.getByText('No space left to push. The day ends at 24:00.')).toBeVisible()
   await page.mouse.up()
 

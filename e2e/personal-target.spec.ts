@@ -79,8 +79,8 @@ test('personal target: chat with Buddy and keep the conversation', async ({ page
   // The test backend uses the mock AI, which echoes the message.
   await expect(page.getByText(/Mock Buddy .*help me set a sleep goal/)).toBeVisible()
 
+  // Opening the panel stored "open", so it is already open after the reload.
   await page.reload()
-  await page.getByRole('button', { name: 'Open Buddy' }).click()
   await expect(page.getByText(/Mock Buddy .*help me set a sleep goal/)).toBeVisible()
   await expect(page.getByRole('region', { name: 'Your goals' })).toBeVisible()
 })

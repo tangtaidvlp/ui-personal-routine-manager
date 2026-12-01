@@ -470,9 +470,9 @@ function RadialDayChart<T extends RadialTask>({
                 <>
                   <span className="rv-centre-note">
                     {current
-                      ? `until ${formatTime(current.start + current.duration)} · ${formatDuration(minutesLeft)} left`
+                      ? `Until ${formatTime(current.start + current.duration)} · ${formatDuration(minutesLeft)} left`
                       : next
-                        ? `next: ${next.task.name} at ${formatTime(next.start)}`
+                        ? `Next: ${next.task.name} at ${formatTime(next.start)}`
                         : null}
                   </span>
                 </>

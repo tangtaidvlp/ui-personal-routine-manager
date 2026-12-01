@@ -231,6 +231,31 @@ a {
   cursor: pointer;
 }
 
+.bvs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+/* Phones: icon only. The label stays for screen readers; hit target is 44px. */
+@media (max-width: 430px) {
+  .bvs-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .bvs-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+}
+
 .ui-segmented-btn.active,
 .ui-segmented-btn[aria-selected='true'] {
   background: var(--color-bg-surface);
@@ -284,7 +309,8 @@ a {
 .ui-notice-region {
   position: fixed;
   right: var(--space-4);
-  bottom: var(--space-4);
+  /* Clear of the screen edge and the dock/home bar: about a tenth of the screen up. */
+  bottom: max(64px, 10vh, calc(env(safe-area-inset-bottom, 0px) + var(--space-4)));
   left: var(--space-4);
   z-index: var(--z-modal);
   display: flex;
@@ -310,4 +336,19 @@ a {
   color: var(--color-text-primary);
   font-size: var(--font-size-sm);
   pointer-events: auto;
+}
+
+/* Strong variant: white on the accent colour (>= 4.5:1 in both themes). */
+.ui-notice[data-variant='strong'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+}
+
+.ui-notice[data-variant='strong'] .ui-icon-btn.is-plain {
+  color: inherit;
+}
+
+.ui-notice[data-variant='strong'] .ui-icon-btn.is-plain:hover:not(:disabled) {
+  background: color-mix(in srgb, currentColor 20%, transparent);
 }

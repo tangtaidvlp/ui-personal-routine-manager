@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { SparkIcon, XIcon } from '../../../components/icons/index.ts'
+import { PanelRightIcon, SparkIcon, XIcon } from '../../../components/icons/index.ts'
 import { goalProposalRenderer } from '../../personal-target/components/renderGoalProposal.tsx'
 import { publishBuddyChanges } from '../utils/buddyChanges.ts'
 import BuddyChat from './BuddyChat.tsx'
@@ -19,7 +19,7 @@ type BuddyPanelProps = {
 }
 
 /**
- * The one Buddy chat of the app (F022), in the shell on every page. Closed on load; the chat mounts on the
+ * The one Buddy chat of the app (F022), in the shell on every page. Open on load on wide screens, closed on phones; the chat mounts on the
  * first open and stays mounted, so the thread, unsent text and scroll position survive close and navigation.
  */
 function BuddyPanel({ userId, open, onOpenChange, auto = false, isMobile = false }: BuddyPanelProps) {
@@ -85,9 +85,23 @@ function BuddyPanel({ userId, open, onOpenChange, auto = false, isMobile = false
             <SparkIcon size={16} />
           </div>
           <p className="ob-buddy-title">Buddy</p>
-          <button ref={closeRef} type="button" className={`ui-icon-btn is-plain ${styles.close}`} aria-label="Close Buddy" onClick={close}>
-            <XIcon size={18} />
-          </button>
+          {isMobile ? (
+            <button ref={closeRef} type="button" className={`ui-icon-btn is-plain ${styles.close}`} aria-label="Close Buddy" onClick={close}>
+              <XIcon size={18} />
+            </button>
+          ) : (
+            <button
+              type="button"
+              className={`ui-icon-btn is-plain ${styles.close}`}
+              aria-label="Hide Buddy"
+              title="Hide Buddy"
+              aria-expanded={true}
+              aria-controls="buddy-panel"
+              onClick={close}
+            >
+              <PanelRightIcon size={18} />
+            </button>
+          )}
         </div>
         {everOpened.current ? (
           <BuddyChat userId={userId} greeting={GREETING} renderProposal={renderProposal} inputRef={inputRef} />

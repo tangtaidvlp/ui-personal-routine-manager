@@ -205,3 +205,45 @@ export function RedoIcon(props: IconProps) {
     </Icon>
   )
 }
+
+/** Push mode (board toolbar): arrows pushing down onto a line. */
+export function PushDownIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 3v12" />
+      <path d="m7 10 5 5 5-5" />
+      <path d="M5 21h14" />
+    </Icon>
+  )
+}
+
+/** Reset day (board toolbar): counter-clockwise arrow. */
+export function ResetIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+      <path d="M3 3v5h5" />
+    </Icon>
+  )
+}
+
+/** Timeline view: stacked bars of different length and offset (Timeline | Circle switch). */
+export function TimelineIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4 6h9" />
+      <path d="M8 12h12" />
+      <path d="M6 18h8" />
+    </Icon>
+  )
+}
+
+/** Circle view: a ring with a quarter wedge (Timeline | Circle switch). */
+export function CircleViewIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 3v9h9" />
+    </Icon>
+  )
+}

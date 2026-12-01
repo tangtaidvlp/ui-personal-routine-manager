@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import styles from './BoardToolbar.module.css'
-import { MinusIcon, PlusIcon } from '../../../components/icons/index.ts'
+import { MinusIcon, PlusIcon, PushDownIcon, ResetIcon } from '../../../components/icons/index.ts'
 import { useBoardZoom } from '../../settings/hooks/useUserSettings.ts'
 import ToolbarMoreMenu from './ToolbarMoreMenu.tsx'
 import BoardNotice from './BoardNotice.tsx'
@@ -60,6 +60,7 @@ function BoardToolbar({
     onTogglePushMode()
   }
 
+  // Zoom and `menuActions`: inline when wide, in "More" when narrow.
   const secondaryTools = (inMenu: boolean) => (
     <>
       {showZoom && (
@@ -87,28 +88,43 @@ function BoardToolbar({
           </button>
         </div>
       )}
-      <button
-        type="button"
-        className={['ui-btn', 'ui-btn-ghost', pushMode ? 'is-active' : ''].filter(Boolean).join(' ')}
-        onClick={togglePushMode}
-        aria-pressed={pushMode}
-        title="When on, moving or resizing a task pushes the other tasks"
-      >
-        {pushMode ? '✓ Push mode' : 'Push mode'}
-      </button>
-      {onResetDay && (
-        <button
-          type="button"
-          className="ui-btn ui-btn-ghost ob-board-btn-secondary"
-          onClick={onResetDay}
-          disabled={resetDisabled}
-        >
-          Reset day
-        </button>
-      )}
       {menuActions}
     </>
   )
+
+  // Wide: icon + text. Narrow: icon only, always visible next to the other toolbar buttons (never in "More").
+  const pushButton = (compact: boolean) => (
+    <button
+      type="button"
+      className={[
+        'ui-btn',
+        compact ? 'ui-icon-btn' : 'ui-btn-ghost',
+        pushMode ? styles.pushOn : '',
+      ].filter(Boolean).join(' ')}
+      onClick={togglePushMode}
+      aria-pressed={pushMode}
+      aria-label={compact ? 'Push mode' : undefined}
+      title="When on, moving or resizing a task pushes the other tasks"
+    >
+      <PushDownIcon size={16} aria-hidden="true" />
+      {compact ? null : 'Push mode'}
+    </button>
+  )
+  const resetButton = (compact: boolean) =>
+    onResetDay ? (
+      <button
+        type="button"
+        className={compact ? `ui-icon-btn ${styles.resetIcon}` : 'ui-btn ui-btn-danger-text'}
+        onClick={onResetDay}
+        disabled={resetDisabled}
+        aria-label={compact ? 'Reset day' : undefined}
+        title={compact ? 'Reset day' : undefined}
+      >
+        <ResetIcon size={16} aria-hidden="true" />
+        {compact ? null : 'Reset day'}
+      </button>
+    ) : null
+  const hasMenu = showZoom || menuActions !== null
 
   return (
     <>
@@ -121,8 +137,16 @@ function BoardToolbar({
       )}
       {start}
       <div className={styles.controls}>
-        <div className="ob-board-tools-inline">{secondaryTools(false)}</div>
-        <ToolbarMoreMenu>{secondaryTools(true)}</ToolbarMoreMenu>
+        <div className="ob-board-tools-inline">
+          {secondaryTools(false)}
+          {pushButton(false)}
+          {resetButton(false)}
+        </div>
+        <div className="ob-board-tools-compact">
+          {pushButton(true)}
+          {resetButton(true)}
+        </div>
+        {hasMenu ? <ToolbarMoreMenu>{secondaryTools(true)}</ToolbarMoreMenu> : null}
         {actions ? (
           <>
             <span className={styles.divider} aria-hidden="true" />
@@ -134,6 +158,8 @@ function BoardToolbar({
     {/* Outside the toolbar: its container query would trap the fixed notice inside it. */}
     <BoardNotice
       tone="info"
+      variant="strong"
+      autoHideMs={5000}
       message={showPushNotice ? 'Push mode is on: moving or resizing a task pushes the other tasks.' : null}
       onDismiss={() => setShowPushNotice(false)}
     />

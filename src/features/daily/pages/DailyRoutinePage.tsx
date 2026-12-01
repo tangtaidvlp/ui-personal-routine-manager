@@ -20,6 +20,7 @@ import { itemForActualTask } from '../../reflection/utils/comparisonLookup.ts'
 import { useMediaQuery } from '../../../hooks/useMediaQuery.ts'
 import { FUTURE_REFLECTION_HINT } from '../../reflection/utils/reflectionAvailability.ts'
 import { useReflectionMode } from '../../reflection/hooks/useReflectionMode.ts'
+import { useAppConfig } from '../../app-config/hooks/useAppConfig.ts'
 import { useSelectedDate } from '../hooks/useSelectedDate.ts'
 import UndoNotices from '../../undo/components/UndoNotices.tsx'
 import UndoRedoButtons from '../../undo/components/UndoRedoButtons.tsx'
@@ -41,7 +42,8 @@ type TaskModalState = { mode: 'create' | 'edit'; draft: TaskDraft | BoardTask; t
 function DailyRoutinePage() {
   const userId = useShellContext().user?.id as string // pages render only for a signed-in user
   const { selectedDate, isToday, isPast, isFuture, setDate, shift, goToday } = useSelectedDate()
-  const reflection = useReflectionMode(userId, selectedDate, isFuture)
+  const { reflectionEnabled } = useAppConfig() // F024: Reflection can be switched off app-wide
+  const reflection = useReflectionMode(userId, selectedDate, isFuture, reflectionEnabled)
   const { inReflection, reflectionReady } = reflection
   useBuddyPage(inReflection ? { kind: 'REFLECTION', date: selectedDate } : { kind: 'TODAY', date: selectedDate })
   const reflectionView = reflection.reflection
@@ -74,7 +76,6 @@ function DailyRoutinePage() {
   }
   const openResetConfirm = () => setResetConfirmOpen(true)
 
-  const hasTasks = (plan.routine?.tasks ?? []).length > 0
   const layout = reflectionReady && isWide ? 'compare' : 'single'
   const realityRoutine = reflectionReady && reflectionView
     ? { id: reflectionView.id ?? undefined, date: selectedDate, tasks: reflectionView.tasks as BoardTask[], // a reflection description may be null; boards read it as optional text
@@ -103,12 +104,9 @@ function DailyRoutinePage() {
   const modalTarget = taskModalState?.target ?? 'plan'
   const modalActions = actionsFor(modalTarget)
 
-  const reflectionToggle = <ReflectionToggle on={inReflection} disabled={isFuture} onToggle={toggleReflection} />
-  const cleanUpButton = (
-    <button type="button" className="ui-btn ui-btn-danger-text" onClick={plan.cleanUp} disabled={!hasTasks}>
-      Clean up
-    </button>
-  )
+  const reflectionToggle = reflectionEnabled
+    ? <ReflectionToggle on={inReflection} disabled={isFuture} onToggle={toggleReflection} />
+    : null
   const selectedDay = parseDateInputValue(selectedDate)
   const routineLabel = routineTypeLabel(routineTypeForDate(selectedDay))
   const addTargetOnFab = reflectionReady ? 'reality' : 'plan'
@@ -160,7 +158,6 @@ function DailyRoutinePage() {
               realityHandlers={realityHandlers}
               onAddPlan={() => openCreateTaskModal('plan', nextDefaultDraftTask())}
               onAddReality={() => openCreateTaskModal('reality', nextDefaultDraftTask())}
-              planActions={cleanUpButton}
               toolbarActions={reflectionToggle}
               onResetDay={openResetConfirm}
               resetDisabled={isPast}
@@ -176,7 +173,6 @@ function DailyRoutinePage() {
               {...(reflectionReady ? realityHandlers : inReflection ? {} : planHandlers)}
               label={reflectionReady ? 'Reality' : 'Day plan'}
               showCompletion={!inReflection}
-              toolbarMenuActions={inReflection ? null : cleanUpButton}
               // Reset day acts on the plan, so it isn't offered while the single board shows Reality.
               onResetDay={inReflection ? undefined : openResetConfirm}
               resetDisabled={isPast}

@@ -29,11 +29,20 @@ beforeEach(() => {
   mocked.ensureReflection.mockImplementation(async (_user, date) => view(date))
 })
 
-function setup(isFuture = false) {
-  return renderHook(({ date }) => useReflectionMode('u1', date, isFuture), { initialProps: { date: '2026-03-01' } })
+function setup(isFuture = false, enabled = true) {
+  return renderHook(({ date }) => useReflectionMode('u1', date, isFuture, enabled), { initialProps: { date: '2026-03-01' } })
 }
 
 describe('useReflectionMode', () => {
+  it('never enters reflection or fetches while disabled (F024)', () => {
+    const { result } = setup(false, false)
+    act(() => result.current.toggle())
+    expect(result.current.inReflection).toBe(false)
+    expect(result.current.reflectionOn).toBe(false)
+    expect(mocked.fetchReflection).not.toHaveBeenCalled()
+    expect(mocked.ensureReflection).not.toHaveBeenCalled()
+  })
+
   it('does nothing until the mode is on', () => {
     setup()
     expect(mocked.fetchReflection).not.toHaveBeenCalled()

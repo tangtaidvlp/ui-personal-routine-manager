@@ -742,8 +742,26 @@
   flex-shrink: 0;
 }
 
+/* Phones: tighter toolbar so clock, Live, undo/redo, Push, Reset and More fit one row at 390px. */
+@media (max-width: 760px) {
+  .ob-board-toolbar {
+    padding-inline: var(--space-3);
+    gap: var(--space-2);
+  }
+
+  .ob-board-toolbar [aria-hidden='true'][class*='divider'] {
+    display: none;
+  }
+}
+
 .ob-board-tools-inline {
   display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ob-board-tools-compact {
+  display: none;
   align-items: center;
   gap: var(--space-2);
 }
@@ -798,6 +816,18 @@
     display: none;
   }
 
+  /* Push mode and Reset day stay visible as icon-only buttons, same size as undo/redo. */
+  .ob-board-tools-compact {
+    display: flex;
+    gap: var(--space-1);
+  }
+
+  .ob-board-tools-compact .ui-icon-btn {
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
+  }
+
   .ob-board-more {
     display: block;
   }
@@ -817,11 +847,6 @@
   min-width: 40px;
   text-align: center;
   user-select: none;
-}
-
-.ob-board-btn-secondary {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
 }
 
 .ob-board-scroll {
@@ -1220,6 +1245,13 @@
 @media (min-width: 761px) {
   .ob-fab-btn {
     display: none;
+  }
+}
+
+/* The Buddy launcher (56px, 20px gap to the edge) takes the right-most spot; the group sits to its left. */
+@media (max-width: 760px) {
+  .app-shell .ob-fab-group {
+    right: calc(86px + env(safe-area-inset-right));
   }
 }
 
@@ -1677,7 +1709,8 @@
   font-weight: var(--font-weight-semibold);
 }
 
-.dr-date-short {
+.dr-date-short,
+.dr-date-tiny {
   display: none;
 }
 
@@ -3274,7 +3307,8 @@
 
 .rv-centre-note {
   font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
 }
 
 .rv-dot {
@@ -3320,6 +3354,11 @@
 .rv-list .rv-row {
   width: 100%;
   box-sizing: border-box;
+}
+
+/* Stacked under the circle: the list uses the card's full width. */
+.rv-chart.is-stacked .rv-list {
+  max-width: none;
 }
 
 button.rv-row {
@@ -3386,15 +3425,38 @@ button.rv-row:focus-visible {
   color: var(--color-text-secondary);
 }
 
-/* Narrow screens: the Timeline | Circle switch drops below the date row instead of squeezing it. */
-@media (max-width: 760px) {
-  .dr-page > .page-header {
-    flex-wrap: wrap;
-  }
+/* Today header: one grid so the burger shares a row with the label, the date row starts at the left edge,
+   and the Timeline | Circle switch stays on the date row, right-aligned, at every width. */
+.dr-page > .page-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'menu crumb crumb'
+    'date date actions'
+    'hint hint hint';
+  align-items: center;
+  column-gap: var(--space-2);
+}
 
-  .dr-page > .page-header .page-header-start {
-    flex-basis: 100%;
-  }
+.dr-page > .page-header .page-header-start,
+.dr-page > .page-header .page-header-title {
+  display: contents;
+}
+
+.dr-page > .page-header .page-header-menu { grid-area: menu; margin-right: var(--space-1); }
+.dr-page > .page-header .dr-breadcrumb { grid-area: crumb; }
+.dr-page > .page-header .dr-date-row { grid-area: date; flex-wrap: nowrap; min-width: 0; }
+.dr-page > .page-header .page-header-actions { grid-area: actions; flex-wrap: nowrap; }
+.dr-page > .page-header .rf-mode-hint { grid-area: hint; }
+
+@media (max-width: 360px) {
+  .dr-page > .page-header { padding-inline: var(--space-2); }
+  .dr-page .dr-date-short { display: none; }
+  .dr-page .dr-date-tiny { display: inline; }
+  .dr-page .dr-date-heading { flex-shrink: 1; min-width: 0; }
+  .dr-page .dr-date-heading h1 { margin: 0; }
+  .dr-page .dr-date-row { gap: var(--space-1); }
+  .dr-page .dr-date-row .ui-btn { padding-inline: var(--space-2); }
 }
 
 @media (max-width: 760px) {

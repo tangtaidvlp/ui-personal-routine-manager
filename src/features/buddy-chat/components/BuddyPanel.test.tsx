@@ -96,7 +96,7 @@ describe('BuddyPanel', () => {
     await userEvent.type(input, 'hi{Enter}')
     await screen.findByText('Hello back')
     await userEvent.type(input, 'unsent')
-    await userEvent.click(screen.getByRole('button', { name: 'Close Buddy' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Hide Buddy' }))
     expect(screen.getByRole('button', { name: 'Open Buddy' })).toHaveFocus()
     expect(input).not.toBeVisible()
     await openPanel()
