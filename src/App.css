@@ -3307,7 +3307,8 @@
 
 .rv-centre-note {
   font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
 }
 
 .rv-dot {
