@@ -819,11 +819,6 @@
   user-select: none;
 }
 
-.ob-board-btn-secondary {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-}
-
 .ob-board-scroll {
   position: relative;
   /* Keeps the task layer, now-line etc. (z-index 2–5) below the toolbar's "More" panel (F010). */

@@ -99,7 +99,7 @@ function BoardToolbar({
       {onResetDay && (
         <button
           type="button"
-          className="ui-btn ui-btn-ghost ob-board-btn-secondary"
+          className="ui-btn ui-btn-danger-text"
           onClick={onResetDay}
           disabled={resetDisabled}
         >
