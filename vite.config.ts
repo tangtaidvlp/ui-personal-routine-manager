@@ -17,7 +17,7 @@ export default defineConfig({
     // check rejects a LAN origin (http://<ip>:5173) with 403.
     proxy: {
       '/api': {
-        target: 'http://localhost:8080',
+        target: 'https://localhost',
         configure: (proxy) => proxy.on('proxyReq', (req) => req.removeHeader('origin')),
       },
     },
