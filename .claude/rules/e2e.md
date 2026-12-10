@@ -1,0 +1,26 @@
+---
+paths:
+  - "e2e/**"
+---
+
+# E2E (Playwright)
+
+- Headless Chromium. Every run registers a fresh user.
+- Helpers (`e2e/helpers.ts`): `registerAndOnboard`, `signUpAndOnboard`, `signIn`, `signOut`, `dismissWalkthrough`, `trackAppConfig`.
+- `registerAndOnboard` waits for the F023 check-in response and closes the auto-opened Buddy panel unless `{ keepCheckIn: true }`.
+- `trackAppConfig(page)` before sign-in; `reflectionEnabled()` then resolves from the app-config response Today loads.
+
+## Backend per journey
+- `buddy-panel`, `morning-check-in`, `reflection`: mock AI, `SPRING_AI_ACTIVE=false`.
+- Reflection is off by default (F024), so `reflection-off` runs and `reflection` skips. Only to test reflection itself, start the backend with `APP_REFLECTION_ENABLED=true`; then `reflection-off` skips.
+- `today-board`: the overnight two-part test skips while `OVERNIGHT_TASKS_ENABLED` is off; the time-zone test uses `Pacific/Kiritimati` (F020).
+
+## Journeys
+- `personal-target`: add/edit/limit/delete goals; Buddy tone; Buddy chat kept after reload; Buddy refuses an unrealistic goal and its suggestion saves; F021 "What Buddy noticed" empty state.
+- `buddy-panel` (F022): one panel and conversation across pages; a Buddy change shows on the board and undoes in one step; axe WCAG 2.2 AA at 1440/320 px in both themes.
+- `radial-view`: Circle view on Today and Default routine; F019 Push mode, swap, 3-task limit.
+- `morning-check-in` (F023): Buddy welcomes a new user once; 390 px full screen with focus on Close.
+- `settings-persistence`: settings survive reload, incl. F021 `showBuddyNoticed` and F023 `morningCheckIn`.
+- `today-board`: live clock, task dialog, "More" menu.
+- `undo` (F018): keys and buttons, delete restored, Cmd+Z in the Buddy input keeps the board, reload clears; Default routine; fits 320px.
+- `profile`, `reflection`, `reflection-off`.
