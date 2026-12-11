@@ -3,7 +3,11 @@ import { act, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../../lib/api.ts'
 import type { BoardTask } from '../../board/types/board.ts'
+import { recordAppEvent } from '../../app-events/api/appEvents.ts'
+import { BUDDY_CHANGES_LABEL } from '../types/undo.ts'
 import { clearUndoHistory, recordUndoStep, useUndoRedo } from './useUndoRedo.ts'
+
+vi.mock('../../app-events/api/appEvents.ts')
 
 const task = (id: string | undefined, patch: Partial<BoardTask> = {}): BoardTask => ({
   id, name: `Task ${id}`, startTime: '09:00', durationMinutes: 30, ...patch,
@@ -11,12 +15,13 @@ const task = (id: string | undefined, patch: Partial<BoardTask> = {}): BoardTask
 const routine = (...tasks: BoardTask[]) => ({ id: 'r1', tasks })
 
 afterEach(() => {
+  vi.mocked(recordAppEvent).mockClear()
   act(() => clearUndoHistory())
 })
 
 function setup(key: string | null = 'k1', { blocked = false, apply = vi.fn().mockResolvedValue([]) } = {}) {
   const reload = vi.fn().mockResolvedValue(undefined)
-  const hook = renderHook(() => useUndoRedo(key, { apply, reload, blocked }))
+  const hook = renderHook(() => useUndoRedo(key, { apply, reload, blocked, userId: 'u1' }))
   return { ...hook, apply, reload }
 }
 
@@ -113,5 +118,28 @@ describe('clearUndoHistory', () => {
     record('k1', routine(), routine(task('a')))
     act(() => clearUndoHistory())
     expect(result.current.canUndo).toBe(false)
+  })
+})
+
+describe('BUDDY_UNDONE event', () => {
+  const setupStep = (label?: string) => {
+    const hook = setup()
+    record('k1', routine(), routine(task('a')), label)
+    return hook
+  }
+
+  it('is sent once when a Buddy step is undone, not when it is redone', async () => {
+    const { result } = setupStep(BUDDY_CHANGES_LABEL)
+    await act(() => result.current.undo())
+    expect(recordAppEvent).toHaveBeenCalledTimes(1)
+    expect(recordAppEvent).toHaveBeenCalledWith('u1', 'BUDDY_UNDONE')
+    await act(() => result.current.redo())
+    expect(recordAppEvent).toHaveBeenCalledTimes(1)
+  })
+
+  it('is not sent for the user\'s own step', async () => {
+    const { result } = setupStep()
+    await act(() => result.current.undo())
+    expect(recordAppEvent).not.toHaveBeenCalled()
   })
 })

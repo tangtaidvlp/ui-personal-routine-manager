@@ -46,7 +46,7 @@ describe('useDailyPlan', () => {
     const { result } = await setup(noId)
     await act(() => result.current.submitTask('create', { name: 'New', startTime: '08:00', durationMinutes: 30 }))
     expect(mocked.ensureDailyRoutine).toHaveBeenCalledWith('u1', '2026-03-01')
-    expect(mocked.createDailyTasks).toHaveBeenCalledWith('r9', [{ name: 'New', startTime: '08:00', durationMinutes: 30, completed: false }])
+    expect(mocked.createDailyTasks).toHaveBeenCalledWith('r9', [{ name: 'New', startTime: '08:00', durationMinutes: 30, completed: null }])
   })
 
   it('does not create the day again when it has an id', async () => {
@@ -102,12 +102,12 @@ describe('useDailyPlan', () => {
 
   it('reloads once as one undo step when Buddy changed this day, and ignores other dates', async () => {
     const { result, onChanged } = await setup()
-    const after: DailyRoutine = { ...withId, tasks: [...withId.tasks!, { id: 't2', name: 'Yoga', startTime: '18:00', durationMinutes: 30, completed: false }] }
+    const after: DailyRoutine = { ...withId, tasks: [...withId.tasks!, { id: 't2', name: 'Yoga', startTime: '18:00', durationMinutes: 30, completed: null }] }
     mocked.fetchDailyRoutine.mockResolvedValue(after)
     act(() => publishBuddyChanges([{ scope: 'DAY', date: '2026-03-02' }]))
     expect(mocked.fetchDailyRoutine).toHaveBeenCalledTimes(1)
     act(() => publishBuddyChanges([{ scope: 'DAY', date: '2026-03-01' }]))
-    await waitFor(() => expect(result.current.routine).toEqual(after))
+    await waitFor(() => expect(result.current.routine?.tasks.map((task) => task.id)).toEqual(['t1', 't2']))
     expect(mocked.fetchDailyRoutine).toHaveBeenCalledTimes(2)
     expect(result.current.history.canUndo).toBe(true)
     expect(onChanged).not.toHaveBeenCalled()

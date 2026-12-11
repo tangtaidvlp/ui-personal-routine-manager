@@ -1,3 +1,6 @@
+/** Label of the undo step a Buddy reply creates. */
+export const BUDDY_CHANGES_LABEL = "Buddy's changes"
+
 /** One task as the server returned it. `completed` is set for daily tasks only. Never holds `endTime`. */
 export type TaskSnapshot = {
   id: string

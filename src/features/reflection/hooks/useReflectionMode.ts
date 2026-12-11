@@ -1,3 +1,4 @@
+import { recordAppEvent } from '../../app-events/api/appEvents.ts'
 import { useEffect, useRef, useState } from 'react'
 import { hasDay, hasReflection, useBuddyChanges } from '../../buddy-chat/utils/buddyChanges.ts'
 import type { BoardTask } from '../../board/types/board.ts'
@@ -90,12 +91,14 @@ export function useReflectionMode(userId: string | undefined, date: string, isFu
       ? await createReflectionTasks(userId as string, date, [task])
       : await updateReflectionTasks(userId as string, date, [{ ...task, color: task.color ?? taskById(task.id)?.color }])
     setReflection(view)
+    recordAppEvent(userId as string, 'REFLECTION_WRITTEN')
     return view
   }
 
   const persistTasks = async (updatedTasks: BoardTask | BoardTask[]) => {
     const tasks: ReflectionTask[] = Array.isArray(updatedTasks) ? updatedTasks : [updatedTasks]
     setReflection(await updateReflectionTasks(userId as string, date, tasks))
+    recordAppEvent(userId as string, 'REFLECTION_WRITTEN')
   }
 
   const deleteTask = async (task: BoardTask) => {

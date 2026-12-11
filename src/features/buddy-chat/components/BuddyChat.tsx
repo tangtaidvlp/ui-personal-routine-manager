@@ -3,6 +3,7 @@ import ReactMarkdown from 'react-markdown'
 import { nextCursor, prependOlder, toChatItems, type ChatItem } from '../utils/chatHistory.ts'
 import type { GoalProposal } from '../types/buddyReply.ts'
 import { fetchBuddyHistory, sendBuddyMessage } from '../api/buddyChat.ts'
+import { recordAppEvent } from '../../app-events/api/appEvents.ts'
 import { SendIcon } from '../../../components/icons/index.ts'
 import { currentBuddyPage } from '../utils/buddyPageStore.ts'
 import { publishBuddyChanges } from '../utils/buddyChanges.ts'
@@ -141,6 +142,7 @@ function BuddyChat({ userId, greeting, renderProposal, inputRef: externalInputRe
       const { reply, goalProposal, changes } = await sendBuddyMessage(userId, message, currentBuddyPage())
       setMessages((current) => [...current, { ...createChatMessage('bot', reply), goalProposal }])
       publishBuddyChanges(changes)
+      recordAppEvent(userId, 'BUDDY_MESSAGE')
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to send message'
       setMessages((current) => [...current, createChatMessage('bot', errorMessage, true)])

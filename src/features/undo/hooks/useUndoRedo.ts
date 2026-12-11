@@ -1,5 +1,7 @@
+import { recordAppEvent } from '../../app-events/api/appEvents.ts'
 import { useRef, useState, useSyncExternalStore } from 'react'
 import type { BoardTask } from '../../board/types/board.ts'
+import { BUDDY_CHANGES_LABEL } from '../types/undo.ts'
 import type { RoutineHistory, TaskChanges, TaskSnapshot, UndoDirection, UndoRedoControls } from '../types/undo.ts'
 import {
   afterRedo,
@@ -68,11 +70,13 @@ type Options = {
   reload: () => Promise<unknown>
   /** Another change of this routine is saving. */
   blocked: boolean
+  /** Who undoes; undoing Buddy's changes is reported for analytics. */
+  userId?: string
 }
 
 const PAST_TENSE: Record<UndoDirection, string> = { undo: 'Undone', redo: 'Redone' }
 
-export function useUndoRedo(key: string | null, { apply, reload, blocked }: Options): UndoRedoControls {
+export function useUndoRedo(key: string | null, { apply, reload, blocked, userId }: Options): UndoRedoControls {
   const history = useSyncExternalStore(subscribe, () => getHistory(key))
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
@@ -94,6 +98,7 @@ export function useUndoRedo(key: string | null, { apply, reload, blocked }: Opti
       const commit = direction === 'undo' ? afterUndo : afterRedo
       setHistory(key, commit(getHistory(key), step, createdIds))
       setNotice(`${PAST_TENSE[direction]}: ${step.label}`)
+      if (direction === 'undo' && step.label === BUDDY_CHANGES_LABEL && userId) recordAppEvent(userId, 'BUDDY_UNDONE')
     } catch (failure) {
       setError(failureMessage(direction, failure))
     }

@@ -1,3 +1,4 @@
+import { recordAppEvent } from '../../features/app-events/api/appEvents.ts'
 import { useContext, useEffect, useRef, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import AuthContext from '../../context/AuthContext.ts'
@@ -43,6 +44,14 @@ function AppShell({ onLogout }: AppShellProps) {
     setBuddyOpen(open)
     if (!isMobile) writeBuddyOpen(safeLocalStorage(), open)
   }
+  const userId = user?.id
+  useEffect(() => {
+    if (!userId) return
+    recordAppEvent(userId, 'APP_OPENED')
+    const onVisible = () => document.visibilityState === 'visible' && recordAppEvent(userId, 'APP_OPENED')
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [userId])
   useMorningCheckIn(user?.id, (message) => {
     publishBuddyMessage(message)
     setBuddyAuto(true)

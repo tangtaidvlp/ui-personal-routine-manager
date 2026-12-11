@@ -8,7 +8,8 @@ Rationale: `specs/.done.F018-undo-action/`.
 ## Scope
 - Undo/Redo for the plan on Today (off while reflection mode is on, Compare included) and the Weekday/Weekend routines (Default routine page and onboarding).
 - `change()` in `useDailyPlan` / `useDefaultRoutines` counts saves in flight (Undo/Redo disabled meanwhile) and ends with a recorded reload: `recordUndoStep(key, routineShownBefore, reloaded, label?)` keeps only the tasks that changed (before/after).
-- Recorded: dialog save, drag (Timeline, Circle, Push mode), delete, done check, Clean up, Reset day, Copy Weekday to Weekend, Buddy (`sendToBuddy`: one reply = one step; no change = no step).
+- Recorded: dialog save, drag (Timeline, Circle, Push mode), delete, done check, Clean up, Reset day, Copy Weekday to Weekend, Buddy (label `BUDDY_CHANGES_LABEL`: one reply = one step; no change = no step).
+- Undoing a Buddy step (not redo) sends the `BUDDY_UNDONE` app event (F025).
 - Not recorded: first loads, the reload after an undo/redo, a day with no saved plan (`submitTask` shows the `ensureDailyRoutine` copy first, so only the new task is a step).
 
 ## History

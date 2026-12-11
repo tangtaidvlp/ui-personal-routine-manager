@@ -259,48 +259,6 @@
   flex-wrap: wrap;
 }
 
-/* ── Analytics placeholder ── */
-
-.analytics-page {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-6);
-  overflow-y: auto;
-}
-
-.analytics-placeholder {
-  max-width: 420px;
-  padding: var(--space-8) var(--space-7);
-  text-align: center;
-}
-
-.analytics-placeholder-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 56px;
-  height: 56px;
-  margin-bottom: var(--space-4);
-  border-radius: 50%;
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-}
-
-.analytics-placeholder h2 {
-  margin: 0 0 var(--space-2);
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-}
-
-.analytics-placeholder p {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-}
-
 /* ── Narrow screens: sidebar becomes an overlay opened from the burger (US4, FR-007) ── */
 
 .app-shell-backdrop {
