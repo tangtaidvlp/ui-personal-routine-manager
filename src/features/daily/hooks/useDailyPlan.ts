@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { hasDay, useBuddyChanges } from '../../buddy-chat/utils/buddyChanges.ts'
 import type { BoardTask } from '../../board/types/board.ts'
 import { recordUndoStep, useUndoRedo } from '../../undo/hooks/useUndoRedo.ts'
+import { BUDDY_CHANGES_LABEL } from '../../undo/types/undo.ts'
 import { undoKey } from '../../undo/utils/undoHistory.ts'
 import {
   applyDailyTaskChanges,
@@ -13,6 +14,7 @@ import {
   updateDailyTasks,
 } from '../api/dailyRoutineTasks.ts'
 import type { DailyRoutine } from '../types/dailyRoutine.ts'
+import { nextCompleted, shownDone } from '../utils/taskDone.ts'
 
 type Options = {
   /** Called after a plan change that reloads the plan (not after "mark as done" or Buddy). */
@@ -83,7 +85,7 @@ export function useDailyPlan(userId: string | undefined, date: string, { onChang
     }
   }
 
-  const completedOf = (id: string | undefined) => shownRef.current?.tasks?.find((current) => current.id === id)?.completed ?? false
+  const completedOf = (id: string | undefined) => shownRef.current?.tasks?.find((current) => current.id === id)?.completed ?? null
 
   const submitTask = (mode: 'create' | 'edit', task: BoardTask) =>
     change(async () => {
@@ -98,7 +100,7 @@ export function useDailyPlan(userId: string | undefined, date: string, { onChang
       }
 
       if (mode === 'create') {
-        return createDailyTasks(routineId as string, [{ ...task, completed: false }])
+        return createDailyTasks(routineId as string, [{ ...task, completed: null }])
       }
       return updateDailyTasks([{ ...task, completed: completedOf(task.id) }])
     })
@@ -130,7 +132,7 @@ export function useDailyPlan(userId: string | undefined, date: string, { onChang
             description: task.description,
             startTime: task.startTime,
             durationMinutes: task.durationMinutes,
-            completed: !task.completed,
+            completed: nextCompleted({ ...task, completed: task.completed ?? null }, date, new Date()),
           },
         ]),
       { notify: false },
@@ -152,14 +154,19 @@ export function useDailyPlan(userId: string | undefined, date: string, { onChang
 
   // F022: a Buddy reply that changed this day is one undo step (F018). The reflection reloads itself.
   useBuddyChanges((changes) => {
-    if (hasDay(changes, date)) void refresh({ label: "Buddy's changes" })
+    if (hasDay(changes, date)) void refresh({ label: BUDDY_CHANGES_LABEL })
   })
 
   const history = useUndoRedo(historyKey, {
     apply: (changes) => applyDailyTaskChanges(userId as string, date, changes),
     reload: () => refresh(),
     blocked: savingCount > 0,
+    userId,
   })
 
-  return { routine, loadError, isResetting, resetFailure, refresh, history, submitTask, persistTasks, deleteTask, toggleComplete, resetDay }
+  // Boards get the shown value; saves read the stored one (completedOf).
+  const now = new Date()
+  const shownRoutine = routine && { ...routine, tasks: routine.tasks.map((task) => ({ ...task, completed: shownDone(task, date, now) })) }
+
+  return { routine: shownRoutine, loadError, isResetting, resetFailure, refresh, history, submitTask, persistTasks, deleteTask, toggleComplete, resetDay }
 }

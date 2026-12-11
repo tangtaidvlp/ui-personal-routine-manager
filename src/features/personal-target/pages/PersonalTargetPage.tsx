@@ -3,13 +3,12 @@ import ConfirmDialog from '../../../components/ConfirmDialog.tsx'
 import PageHeader from '../../../components/layout/PageHeader.tsx'
 import { useShellContext } from '../../../components/layout/shellContext.ts'
 import { ApiError } from '../../../lib/api.ts'
-import BuddyNoticedSection from '../../buddy-noticed/components/BuddyNoticedSection.tsx'
 import { useBuddyPage } from '../../buddy-chat/utils/buddyPageStore.ts'
 import { hasGoals, useBuddyChanges } from '../../buddy-chat/utils/buddyChanges.ts'
 import { fetchUserSettings, saveUserSettings } from '../../settings/api/userSettings.ts'
-import { useUserSettings } from '../../settings/hooks/useUserSettings.ts'
 import type { BuddyToneId } from '../../settings/types/settings.ts'
 import { DEFAULT_BUDDY_TONE } from '../../settings/utils/settingsSchema.ts'
+import { recordAppEvent } from '../../app-events/api/appEvents.ts'
 import { createGoal, deleteGoal, fetchGoals, updateGoal } from '../api/goals.ts'
 import BuddyTonePicker from '../components/BuddyTonePicker.tsx'
 import GoalForm from '../components/GoalForm.tsx'
@@ -31,7 +30,6 @@ const editButtonId = (goalId: string) => `pt-edit-${goalId}`
 function PersonalTargetPage() {
   const { user } = useShellContext()
   const userId = user?.id
-  const { status: settingsStatus, showBuddyNoticed } = useUserSettings()
   const [goals, setGoals] = useState<Goal[]>([])
   const [limit, setLimit] = useState(MAX_GOALS)
   const [status, setStatus] = useState<LoadStatus>('loading')
@@ -131,6 +129,7 @@ function PersonalTargetPage() {
     if (result.goal === null) return result.review
     const created = result.goal
     setGoals((current) => [...current, created])
+    recordAppEvent(userId, 'GOAL_EDITED')
     closeForm(ADD_BUTTON_ID)
     return null
   }
@@ -140,6 +139,7 @@ function PersonalTargetPage() {
     const result = await updateGoal(userId, goalId, input)
     if (result.goal === null) return result.review
     const updated = result.goal
+    recordAppEvent(userId, 'GOAL_EDITED')
     setGoals((current) => current.map((goal) => (goal.id === goalId ? updated : goal)))
     closeForm(editButtonId(goalId))
     return null
@@ -291,9 +291,6 @@ function PersonalTargetPage() {
             ) : null}
             {toneStatus === 'ready' ? <BuddyTonePicker value={tone} onChange={handleToneChange} /> : null}
           </section>
-
-          {/* No fetch while the setting is off or still loading. */}
-          {userId && showBuddyNoticed && settingsStatus !== 'loading' ? <BuddyNoticedSection userId={userId} /> : null}
         </div>
       </div>
 

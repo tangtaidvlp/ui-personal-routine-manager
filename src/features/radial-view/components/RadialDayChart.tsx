@@ -28,7 +28,7 @@ export type RadialTask = {
   startTime: string
   durationMinutes: number
   color?: string | null
-  completed?: boolean
+  completed?: boolean | null
 }
 
 type RadialDayChartProps<T extends RadialTask> = {

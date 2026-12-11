@@ -21,4 +21,4 @@ Rationale: `specs/.done.F013-personal-goals/`, F014 under `specs/.done.*`.
 ## Buddy tone (F014)
 - Second card: `BuddyTonePicker`, native radio cards from `utils/buddyTones.ts`; Balanced = default.
 - The tone is the account setting `buddyTone` (`settingsSchema.ts` → `normalizeBuddyTone`), but the page reads/saves it directly with `fetchUserSettings`/`saveUserSettings`, not the settings store: a failed save rolls back with an error, because Buddy reads the tone from the server.
-- Third card: `BuddyNoticedSection` (`features/buddy-noticed/`).
+- `BuddyNoticedSection` moved to the Analytics page (F025).

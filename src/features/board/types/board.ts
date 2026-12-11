@@ -13,7 +13,7 @@ export type BoardTask = {
   durationMinutes: number
   /** Palette id or #RRGGBB (specs/F005). */
   color?: string | null
-  completed?: boolean
+  completed?: boolean | null
   /** F017: may overlap other tasks. Read from the server; sent only by the task dialog. */
   overlay?: boolean
 }

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { routineTypesIn, useBuddyChanges } from '../../buddy-chat/utils/buddyChanges.ts'
+import { recordAppEvent } from '../../app-events/api/appEvents.ts'
+import { BUDDY_CHANGES_LABEL } from '../../undo/types/undo.ts'
 import { recordUndoStep, useUndoRedo } from '../../undo/hooks/useUndoRedo.ts'
 import { undoKey } from '../../undo/utils/undoHistory.ts'
 import { copyWeekdayToWeekend as requestCopyWeekdayToWeekend, fetchDefaultRoutine } from '../api/defaultRoutine.ts'
@@ -105,17 +107,23 @@ export function useDefaultRoutines(userId: string | undefined) {
     const tab = scheduleModeRef.current
     return change(tab, () =>
       mode === 'create' ? createDefaultTasks(shownRef.current[tab]?.id ?? '', [task]) : updateDefaultTasks([task]),
-    )
+    ).then((result) => {
+      if (userId) recordAppEvent(userId, 'ROUTINE_EDITED')
+      return result
+    })
   }
 
   const persistTaskChange = (tasks: RoutineTask | RoutineTask[]) =>
-    change(scheduleModeRef.current, () => updateDefaultTasks(Array.isArray(tasks) ? tasks : [tasks]))
+    change(scheduleModeRef.current, () => updateDefaultTasks(Array.isArray(tasks) ? tasks : [tasks])).then((result) => {
+      if (userId) recordAppEvent(userId, 'ROUTINE_EDITED')
+      return result
+    })
 
   // F022: a Buddy reply that changed a routine reloads that tab as one undo step (F018).
   useBuddyChanges((changes) => {
     for (const type of routineTypesIn(changes)) {
       const tab = SCHEDULE_TABS.find((candidate) => routineTypeForTab(candidate) === type)
-      if (tab) void refreshRoutine(tab, { record: { label: "Buddy's changes" } })
+      if (tab) void refreshRoutine(tab, { record: { label: BUDDY_CHANGES_LABEL } })
     }
   })
 
@@ -126,6 +134,7 @@ export function useDefaultRoutines(userId: string | undefined) {
     apply: (changes) => applyDefaultTaskChanges(userId as string, routineTypeForTab(scheduleMode), changes),
     reload: () => refreshRoutine(scheduleMode),
     blocked: savingCount > 0,
+    userId,
   })
 
   // Load both routines once per user.

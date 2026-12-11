@@ -14,5 +14,5 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
   { id: 'today', label: 'Today', path: '/today', icon: CalendarIcon },
   { id: 'default-routine', label: 'Default routine', path: '/default-routine', icon: RepeatIcon },
   { id: 'personal-target', label: 'Personal Target', path: '/personal-target', icon: TargetIcon },
-  { id: 'analytics', label: 'Analytics', path: '/analytics', icon: BarChartIcon, badge: 'Soon' },
+  { id: 'analytics', label: 'Analytics', path: '/analytics', icon: BarChartIcon },
 ]

@@ -2,6 +2,7 @@ import { useContext, useState, useTransition } from 'react'
 import { Link } from 'react-router-dom'
 import AuthContext from '../../../context/AuthContext.ts'
 import { ApiError } from '../../../lib/api.ts'
+import { recordAppEvent } from '../../app-events/api/appEvents.ts'
 import { createGoal, updateGoal } from '../api/goals.ts'
 import type { GoalReview } from '../types/goal.ts'
 import type { GoalProposal } from '../../buddy-chat/types/buddyReply.ts'
@@ -48,6 +49,7 @@ function GoalProposalCard({ proposal, onSaved }: GoalProposalCardProps) {
           return
         }
         setOutcome({ kind: 'saved' })
+        recordAppEvent(userId, 'GOAL_EDITED')
         onSaved?.()
       } catch (err) {
         // A network error or Buddy being unavailable (503) or a rate limit (429) may be retried; other refusals are final.

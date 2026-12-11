@@ -6,7 +6,8 @@ export type DailyTask = {
   endTime?: string
   description?: string
   durationMinutes: number
-  completed: boolean
+  /** null = untouched: shown done once the task has ended (F025). */
+  completed: boolean | null
   /** Palette id or #RRGGBB; server-assigned when omitted on create (specs/F005). */
   color?: string | null
   /** F017: may overlap other tasks; the server keeps the stored value when omitted. */
