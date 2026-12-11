@@ -44,14 +44,14 @@ test('show "What Buddy noticed" setting hides the section and follows the user',
   const section = page.getByRole('region', { name: 'What Buddy noticed' })
   const toggle = page.getByRole('switch', { name: 'Show "What Buddy noticed"' })
 
-  await page.goto('#/personal-target')
+  await page.goto('#/personal-setting')
   await expect(section).toBeVisible()
 
   await page.goto('#/profile')
   await expect(toggle).toBeChecked()
   await toggle.uncheck()
   await expect(toggle).not.toBeChecked()
-  await page.goto('#/personal-target')
+  await page.goto('#/personal-setting')
   await expect(page.getByRole('heading', { name: 'Your goals' })).toBeVisible()
   await expect(section).toHaveCount(0)
 
@@ -59,7 +59,7 @@ test('show "What Buddy noticed" setting hides the section and follows the user',
   const device = await browser.newContext()
   const other = await device.newPage()
   await signIn(other, user)
-  await other.goto('#/personal-target')
+  await other.goto('#/personal-setting')
   await expect(other.getByRole('heading', { name: 'Your goals' })).toBeVisible()
   await expect(other.getByRole('region', { name: 'What Buddy noticed' })).toHaveCount(0)
   await device.close()
@@ -68,7 +68,7 @@ test('show "What Buddy noticed" setting hides the section and follows the user',
   await page.goto('#/profile')
   await toggle.check()
   await expect(toggle).toBeChecked()
-  await page.goto('#/personal-target')
+  await page.goto('#/personal-setting')
   await expect(section).toBeVisible()
 })
 

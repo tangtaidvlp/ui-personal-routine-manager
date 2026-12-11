@@ -16,7 +16,7 @@ paths:
 - `today-board`: the overnight two-part test skips while `OVERNIGHT_TASKS_ENABLED` is off; the time-zone test uses `Pacific/Kiritimati` (F020).
 
 ## Journeys
-- `personal-target`: add/edit/limit/delete goals; Buddy tone; Buddy chat kept after reload; Buddy refuses an unrealistic goal and its suggestion saves; F021 "What Buddy noticed" empty state.
+- `personal-target` (page is "Personal Setting"): add/edit/limit/delete goals; Buddy tone; Buddy chat kept after reload; Buddy refuses an unrealistic goal and its suggestion saves; F021 "What Buddy noticed" empty state.
 - `buddy-panel` (F022): one panel and conversation across pages; a Buddy change shows on the board and undoes in one step; axe WCAG 2.2 AA at 1440/320 px in both themes.
 - `radial-view`: Circle view on Today and Default routine; F019 Push mode, swap, 3-task limit.
 - `morning-check-in` (F023): Buddy welcomes a new user once; 390 px full screen with focus on Close.

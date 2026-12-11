@@ -40,6 +40,7 @@ Timeline board, toolbar and task dialog, shared by Today, Default routine, Onboa
 - Normal mode, `overlay === false` (default for new tasks): never pushes. A move swaps with each task passed by half, else stops at the near edge of a newly touched task (back to its original slot if that still overlaps). A resize stops at the next task's start.
 - The dragged Overlay-off task is drawn at the pointer; the saved slot is the preview map's.
 - `overlay: true` keeps the T002 rules (side by side). Reality tasks have no field and keep T002 rules.
+- F026: tasks carry `categoryId` (null = uncategorised). `BoardProps.categories` (RadialBoard too) names it: small text after the time on the card. `TaskEditModal` takes `categories` and shows a "Category" radio group of pills (3-column grid, "No category" first, each tinted with its palette colour via `resolveTaskColor`) only when given; Reality passes none.
 - Drag and done-toggle saves don't send `overlay` (the backend keeps it when absent).
 
 ## Overnight tasks (F011)

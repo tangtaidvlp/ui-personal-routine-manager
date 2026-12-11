@@ -23,6 +23,7 @@ import { mayCrossMidnight } from '../utils/overnight.ts'
 import BoardNotice from './BoardNotice.tsx'
 import BoardToolbar from './BoardToolbar.tsx'
 import type { BoardProps, BoardTask } from '../types/board.ts'
+import { categoryName } from '../../task-category/utils/categoryName.ts'
 
 const MINUTES_PER_DAY = 1440
 const BASE_BOARD_HEIGHT_PX = 2400
@@ -71,6 +72,7 @@ type DragPointer = { pointerId: number; startClientY: number }
  */
 function EditingBoard<T extends BoardTask>({
   routine,
+  categories,
   liveClock = true,
   toolbarStart = null,
   toolbarActions = null,
@@ -456,6 +458,7 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
               return items.flatMap(({ task, index, start: taskStartTime, duration: taskDuration, storedStart: storedStartTime, storedDuration, segments }) => {
               const isDragging = drag !== null && drag.taskId === task.id
               const taskEndTime = taskStartTime + taskDuration
+              const category = categoryName(categories, task.categoryId)
 
               const isTogglingThis = isToggling.has(task.id)
               const isDone = onToggleComplete
@@ -506,6 +509,7 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
                     <span className="ob-board-task-name">{task.name}</span>
                     <span className="ob-board-task-time">
                       {formatTime(taskStartTime)} – {formatTime(taskEndTime)} · {showTaskDuration(taskDuration)}
+                      {category ? ` · ${category}` : ''}
                     </span>
                   </div>
 

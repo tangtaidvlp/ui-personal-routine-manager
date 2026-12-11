@@ -34,8 +34,8 @@ test('one conversation follows the user across pages; the panel keeps its state'
   await messageBox(page).fill('unsent text')
 
   // Another page: the panel stays open with the same messages and the unsent text.
-  await sidebarLink(page, 'Personal Target').click()
-  await expect(page).toHaveURL(/#\/personal-target/)
+  await sidebarLink(page, 'Personal Setting').click()
+  await expect(page).toHaveURL(/#\/personal-setting/)
   await expect(page.locator('#buddy-panel')).toBeVisible()
   await expect(page.getByRole('log').getByText('hello', { exact: true })).toBeVisible()
   await expect(page.getByRole('log').getByText(/Mock Buddy .*hello/)).toBeVisible()

@@ -24,6 +24,7 @@ const snap = (id: string, patch: Partial<TaskSnapshot> = {}): TaskSnapshot => ({
   durationMinutes: 30,
   color: null,
   overlay: false,
+  categoryId: null,
   ...patch,
 })
 
@@ -43,7 +44,7 @@ describe('toSnapshot', () => {
 
   it('normalises description, colour and overlay and drops endTime', () => {
     expect(toSnapshot({ id: 'a', name: 'x', description: '', startTime: '09:00', endTime: '09:30', durationMinutes: 30 })).toEqual({
-      id: 'a', name: 'x', description: null, startTime: '09:00', durationMinutes: 30, color: null, overlay: false,
+      id: 'a', name: 'x', description: null, startTime: '09:00', durationMinutes: 30, color: null, overlay: false, categoryId: null,
     })
     expect(toSnapshot({ id: 'a', name: 'x', startTime: '09:00', durationMinutes: 30 })?.description).toBeNull()
   })

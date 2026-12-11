@@ -140,6 +140,14 @@
   color: var(--color-text-secondary);
 }
 
+.seg {
+  background: var(--task-accent-light, var(--color-text-muted));
+}
+
+:root[data-theme='dark'] .seg {
+  background: var(--task-accent-dark, var(--color-text-muted));
+}
+
 .swatch {
   display: inline-block;
   width: 10px;

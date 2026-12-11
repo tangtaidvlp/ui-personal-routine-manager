@@ -29,11 +29,12 @@ export function toSnapshot(task: BoardTask): TaskSnapshot | null {
     durationMinutes: task.durationMinutes,
     color: task.color ?? null,
     overlay: task.overlay ?? false,
+    categoryId: task.categoryId ?? null,
     ...(typeof task.completed === 'boolean' ? { completed: task.completed } : {}),
   }
 }
 
-const FIELDS = ['name', 'description', 'startTime', 'durationMinutes', 'color', 'overlay', 'completed'] as const
+const FIELDS = ['name', 'description', 'startTime', 'durationMinutes', 'color', 'overlay', 'categoryId', 'completed'] as const
 type Field = (typeof FIELDS)[number]
 
 function changedFields(before: TaskSnapshot, after: TaskSnapshot): Field[] {

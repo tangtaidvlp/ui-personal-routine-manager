@@ -19,6 +19,8 @@ import { formatDuration } from '../utils/radialFormat.ts'
 import { labelEdgeX, layoutLabels, type LabelSide } from '../utils/radialLabels.ts'
 import { MoonIcon, SunIcon } from './DayNightIcons.tsx'
 import styles from './RadialDayChart.module.css'
+import type { TaskCategory } from '../../task-category/types/taskCategory.ts'
+import { categoryName } from '../../task-category/utils/categoryName.ts'
 
 /** What the chart reads from a routine, daily or reflection task. */
 export type RadialTask = {
@@ -29,10 +31,13 @@ export type RadialTask = {
   durationMinutes: number
   color?: string | null
   completed?: boolean | null
+  categoryId?: string | null
 }
 
 type RadialDayChartProps<T extends RadialTask> = {
   tasks: T[]
+  /** F026: names the category shown beside a task's time. */
+  categories?: TaskCategory[]
   /** Accessible name of the chart, e.g. "Plan". Shown in the clock centre when there is no live clock. */
   label: string
   /** Absent = view-only: labels are plain text and arcs are not clickable. */
@@ -100,6 +105,7 @@ const formatTime = (minutes: number) => {
 
 function RadialDayChart<T extends RadialTask>({
   tasks,
+  categories,
   label,
   onTaskClick,
   positionOf,
@@ -312,7 +318,8 @@ function RadialDayChart<T extends RadialTask>({
     const status = isNow ? 'Now' : done ? 'Done' : null
     const end = formatTime(item.start + item.duration)
     const duration = formatDuration(item.duration)
-    const speech = `${item.task.name}, ${formatTime(item.start)} to ${end}, ${duration}${status ? `, ${status.toLowerCase()}` : ''}`
+    const category = categoryName(categories, item.task.categoryId)
+    const speech = `${item.task.name}, ${formatTime(item.start)} to ${end}, ${duration}${category ? `, ${category}` : ''}${status ? `, ${status.toLowerCase()}` : ''}`
     const content = (
       <>
         <span className="rv-row-text">
@@ -321,7 +328,7 @@ function RadialDayChart<T extends RadialTask>({
             {/* The current task shows by its colour fill, so only Done gets a badge (screen readers still hear "now"). */}
             {status === 'Done' ? <span className="rv-badge">Done</span> : null}
           </span>
-          <span className="rv-time">{`${formatTime(item.start)} – ${end} · ${duration}`}</span>
+          <span className="rv-time">{`${formatTime(item.start)} – ${end} · ${duration}${category ? ` · ${category}` : ''}`}</span>
         </span>
       </>
     )

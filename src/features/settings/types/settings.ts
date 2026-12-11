@@ -10,9 +10,9 @@ export type UserSettings = {
   theme: ThemePreference
   /** Shared by every task board: 0.5–3.0 in 0.25 steps. */
   boardZoom: number
-  /** How Buddy talks (F014). Saved from the Personal Target page, not through the settings store. */
+  /** How Buddy talks (F014). Saved from the Personal Setting page, not through the settings store. */
   buddyTone: BuddyToneId
-  /** Show "What Buddy noticed" on the Personal Target page (F021). */
+  /** Show "What Buddy noticed" on the Personal Setting page (F021). */
   showBuddyNoticed: boolean
   /** Buddy greets the user once a day when the app opens (F023). */
   morningCheckIn: boolean

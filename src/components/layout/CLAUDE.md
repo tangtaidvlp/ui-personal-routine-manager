@@ -4,6 +4,7 @@ Rationale: `specs/.done.F002-ui-refactoring/`.
 
 - The shell routes are children of one layout route: `RequireOnboarded` wrapping `AppShell`. `AppShell` renders the sidebar, the page `<Outlet>`, the "Replay tour" slides and the Buddy panel.
 - Pages read `user`, `onLogout`, `isMobile`, etc. with `useShellContext()` and start with `<PageHeader>` (burger on narrow screens, title, actions). No Sign out in the header; it lives on Profile.
+- F026: the third nav entry is "Personal Setting" (`/personal-setting`, id `personal-setting`); the page lives in `features/personal-target`.
 - `/profile` is not in `NAV_ENTRIES`: the sidebar user block is a `NavLink` to it ("Open profile"); the collapsed rail shows the avatar as the same link. `/dashboard` redirects old bookmarks to `/today`.
 
 ## Sidebar

@@ -59,7 +59,7 @@ describe('useDailyPlan', () => {
   it('keeps the completed flag when a task is edited', async () => {
     const { result } = await setup()
     await act(() => result.current.submitTask('edit', { id: 't1', name: 'Run far', startTime: '07:00', durationMinutes: 45 }))
-    expect(mocked.updateDailyTasks).toHaveBeenCalledWith([{ id: 't1', name: 'Run far', startTime: '07:00', durationMinutes: 45, completed: true }])
+    expect(mocked.updateDailyTasks).toHaveBeenCalledWith([{ id: 't1', name: 'Run far', startTime: '07:00', durationMinutes: 45, completed: true, categoryId: null }])
   })
 
   it('keeps the completed flag on a drag, reloads the plan, then calls onChanged', async () => {
@@ -78,6 +78,15 @@ describe('useDailyPlan', () => {
     expect(mocked.updateDailyTasks).toHaveBeenCalledWith([expect.objectContaining({ id: 't1', completed: false })])
     expect(mocked.fetchDailyRoutine).toHaveBeenCalledTimes(2)
     expect(onChanged).not.toHaveBeenCalled()
+  })
+
+  it('keeps the stored category when the payload has none, and sends an explicit null', async () => {
+    const routine = { ...withId, tasks: [{ ...withId.tasks[0], categoryId: 'c1' }] }
+    const { result } = await setup(routine)
+    await act(() => result.current.toggleComplete({ id: 't1', name: 'Run', startTime: '07:00', durationMinutes: 30, completed: true }))
+    expect(mocked.updateDailyTasks).toHaveBeenLastCalledWith([expect.objectContaining({ id: 't1', categoryId: 'c1' })])
+    await act(() => result.current.submitTask('edit', { id: 't1', name: 'Run', startTime: '07:00', durationMinutes: 30, categoryId: null }))
+    expect(mocked.updateDailyTasks).toHaveBeenLastCalledWith([expect.objectContaining({ id: 't1', categoryId: null })])
   })
 
   it('deleteTask ignores a task without an id and logs a failed delete', async () => {

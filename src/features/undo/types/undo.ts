@@ -11,6 +11,8 @@ export type TaskSnapshot = {
   durationMinutes: number
   color: string | null
   overlay: boolean
+  /** Null = uncategorised (F026). */
+  categoryId: string | null
   completed?: boolean
 }
 

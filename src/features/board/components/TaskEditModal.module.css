@@ -105,3 +105,79 @@
     transition: none;
   }
 }
+
+/* Category pills (F026): a radio group; the native input stays focusable but hidden. */
+.categories {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.categories legend {
+  padding: 0;
+  margin-bottom: 6px;
+}
+
+.pills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.pill {
+  --pill-accent: var(--task-accent-light, var(--color-border-strong));
+  --pill-bg: var(--task-bg-light, var(--color-bg-subtle));
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--pill-bg);
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  min-width: 0;
+}
+
+:root[data-theme='dark'] .pill {
+  --pill-accent: var(--task-accent-dark, var(--color-border-strong));
+  --pill-bg: var(--task-bg-dark, var(--color-bg-subtle));
+}
+
+.pill:has(input:checked) {
+  border-color: var(--pill-accent);
+  font-weight: var(--font-weight-bold);
+}
+
+.pill:has(input:checked)::before {
+  content: '\2713';
+  margin-right: var(--space-1);
+  color: var(--pill-accent);
+}
+
+.pill:has(input:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.pills .pillInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pillText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

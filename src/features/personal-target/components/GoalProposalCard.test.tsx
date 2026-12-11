@@ -98,7 +98,7 @@ describe('GoalProposalCard', () => {
 
     expect(createGoal).toHaveBeenCalledWith('user-1', { goal: 'Be in bed by 11 PM', howToHelp: 'Nudge me at 10:30' })
     expect(await screen.findByText(/Saved to your goals\./)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'View goals' })).toHaveAttribute('href', '/personal-target')
+    expect(screen.getByRole('link', { name: 'View goals' })).toHaveAttribute('href', '/personal-setting')
     expect(screen.queryByRole('button', { name: 'Confirm' })).not.toBeInTheDocument()
   })
 

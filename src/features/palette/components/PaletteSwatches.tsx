@@ -7,6 +7,8 @@ export type PaletteSwatchesProps = {
   value: string | null
   onChange: (value: string) => void
   palette: PaletteEntry[] | null
+  /** Show the Custom swatch (default true). */
+  allowCustom?: boolean
 }
 
 // <input type="color"> needs a literal #rrggbb starting value; this is task data, not styling.
@@ -16,7 +18,7 @@ const CUSTOM_DEFAULT = '#2563EB'
  * Task colour picker (specs/F005): one swatch per backend palette entry, plus "Custom"
  * for an exact colour. Swatches use the same light/dark CSS variables as task cards.
  */
-function PaletteSwatches({ value, onChange, palette }: PaletteSwatchesProps) {
+function PaletteSwatches({ value, onChange, palette, allowCustom = true }: PaletteSwatchesProps) {
   const customValue = isCustomColor(value) ? value : null
   const entries = palette ?? []
 
@@ -50,6 +52,7 @@ function PaletteSwatches({ value, onChange, palette }: PaletteSwatchesProps) {
           />
         )
       })}
+      {allowCustom && (
       <label
         className={customValue ? 'ob-swatch ob-swatch-custom is-selected' : 'ob-swatch ob-swatch-custom'}
         title="Custom color"
@@ -64,6 +67,7 @@ function PaletteSwatches({ value, onChange, palette }: PaletteSwatchesProps) {
         />
         <span aria-hidden="true">+</span>
       </label>
+      )}
     </div>
   )
 }

@@ -73,7 +73,7 @@ function App() {
         >
           <Route path="/today" element={<DailyRoutinePage />} />
           <Route path="/default-routine" element={<DefaultRoutinePage />} />
-          <Route path="/personal-target" element={<PersonalTargetPage />} />
+          <Route path="/personal-setting" element={<PersonalTargetPage />} />
           <Route path="/analytics" element={<AnalyticsPage />} />
           <Route path="/profile" element={<ProfilePage />} />
         </Route>
