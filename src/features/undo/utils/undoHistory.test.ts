@@ -13,6 +13,7 @@ import {
   toSnapshot,
   undoKey,
   undoRequest,
+  withoutCategory,
   withStep,
 } from './undoHistory.ts'
 
@@ -201,5 +202,22 @@ describe('failureMessage', () => {
     expect(failureMessage('undo', new ApiError(0, 'offline'))).toBe("Couldn't undo. Try again.")
     expect(failureMessage('undo', new ApiError(500, 'boom'))).toBe("Couldn't undo. Try again.")
     expect(failureMessage('redo', new Error('x'))).toBe("Couldn't redo. Try again.")
+  })
+})
+
+describe('withoutCategory', () => {
+  const history: RoutineHistory = {
+    undo: [step('a', [{ before: snap('1', { categoryId: 'c1' }), after: snap('1', { categoryId: 'c2' }) }])],
+    redo: [step('b', [{ before: null, after: snap('2', { categoryId: 'c1' }) }, { before: snap('3'), after: null }])],
+  }
+
+  it('clears the category from every snapshot of both stacks', () => {
+    const next = withoutCategory(history, 'c1')
+    expect(next.undo[0].changes[0]).toEqual({ before: snap('1'), after: snap('1', { categoryId: 'c2' }) })
+    expect(next.redo[0].changes).toEqual([{ before: null, after: snap('2') }, { before: snap('3'), after: null }])
+  })
+
+  it('returns the same history when nothing uses the category', () => {
+    expect(withoutCategory(history, 'zzz')).toBe(history)
   })
 })

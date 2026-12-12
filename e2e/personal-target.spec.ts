@@ -107,11 +107,42 @@ test('personal setting: Buddy refuses an unrealistic goal and its suggestion can
   await expect(goals.getByText('1/3')).toBeVisible()
 })
 
-/** F021 US3: "What Buddy noticed" is on the page, with its empty state for a new user. */
-test('personal setting: What Buddy noticed shows its empty state', async ({ page }) => {
+/** F021 US3: "What Buddy noticed" (on Analytics since F025) shows its empty state for a new user. */
+test('analytics: What Buddy noticed shows its empty state', async ({ page }) => {
+  await registerAndOnboard(page)
+
+  await page.locator('.app-sidebar').getByRole('link', { name: 'Analytics' }).click()
+  const noticed = page.getByRole('region', { name: 'What Buddy noticed' })
+  await expect(noticed.getByText('Nothing noticed yet. Buddy looks at your last week once a day.')).toBeVisible()
+})
+
+/** F026: add a category, use it on a task, delete it; the task becomes uncategorised. */
+test('personal setting: a category is used on a task and its deletion clears it', async ({ page }) => {
   await registerAndOnboard(page)
 
   await page.locator('.app-sidebar').getByRole('link', { name: 'Personal Setting' }).click()
-  const noticed = page.getByRole('region', { name: 'What Buddy noticed' })
-  await expect(noticed.getByText('Nothing noticed yet. Buddy looks at your last week once a day.')).toBeVisible()
+  const categories = page.getByRole('region', { name: 'Task categories' })
+  await categories.getByRole('button', { name: 'Add category' }).click()
+  await categories.getByLabel('Name', { exact: true }).fill('Deep focus')
+  await categories.getByRole('button', { name: 'Save' }).click()
+  await expect(categories.getByRole('button', { name: 'Delete category: Deep focus' })).toBeVisible()
+
+  await page.locator('.app-sidebar').getByRole('link', { name: 'Today' }).click()
+  const board = page.locator('.dr-canvas-card')
+  await board.getByRole('button', { name: '+ Add task' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByPlaceholder('e.g. Morning walk').fill('Write report')
+  await dialog.getByRole('radio', { name: 'Deep focus' }).check({ force: true })
+  await dialog.locator('button[type="submit"]').click()
+  await expect(dialog).toBeHidden()
+  const card = board.locator('.ob-board-task').filter({ hasText: 'Write report' })
+  await expect(card).toContainText('Deep focus')
+
+  await page.locator('.app-sidebar').getByRole('link', { name: 'Personal Setting' }).click()
+  await categories.getByRole('button', { name: 'Delete category: Deep focus' }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click()
+  await expect(categories.getByRole('button', { name: 'Delete category: Deep focus' })).toHaveCount(0)
+
+  await page.locator('.app-sidebar').getByRole('link', { name: 'Today' }).click()
+  await expect(board.locator('.ob-board-task').filter({ hasText: 'Write report' })).not.toContainText('Deep focus')
 })

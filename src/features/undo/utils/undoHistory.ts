@@ -118,6 +118,22 @@ function remapHistory(history: RoutineHistory, ids: Map<string, string>): Routin
   return { undo: history.undo.map(remapStep), redo: history.redo.map(remapStep) }
 }
 
+/** A deleted category can't be sent back (the server answers "Unknown category"): clear it from every snapshot. */
+export function withoutCategory(history: RoutineHistory, categoryId: string): RoutineHistory {
+  let changed = false
+  const clear = (snapshot: TaskSnapshot | null): TaskSnapshot | null => {
+    if (snapshot?.categoryId !== categoryId) return snapshot
+    changed = true
+    return { ...snapshot, categoryId: null }
+  }
+  const clearStep = (step: UndoStep): UndoStep => ({
+    ...step,
+    changes: step.changes.map(({ before, after }) => ({ before: clear(before), after: clear(after) })),
+  })
+  const next = { undo: history.undo.map(clearStep), redo: history.redo.map(clearStep) }
+  return changed ? next : history
+}
+
 /** Old id to new id for the tasks the request created, in request order. */
 function createdIdMap(step: UndoStep, side: 'before' | 'after', createdIds: string[]): Map<string, string> {
   const oldIds = step.changes.flatMap(({ before, after }) => {

@@ -49,7 +49,7 @@ function DailyRoutinePage() {
   useBuddyPage(inReflection ? { kind: 'REFLECTION', date: selectedDate } : { kind: 'TODAY', date: selectedDate })
   const reflectionView = reflection.reflection
   // A plan change while reflecting also refreshes the comparison.
-  const { categories: loadedCategories, status: categoryStatus } = useTaskCategories(userId)
+  const { categories: loadedCategories, status: categoryStatus, reload: reloadCategories } = useTaskCategories(userId)
   // Only a loaded list is passed on: otherwise the dialog would offer just "No category" and a save would clear it.
   const categories = categoryStatus === 'ready' ? loadedCategories : undefined
   const plan = useDailyPlan(userId, selectedDate, { onChanged: reflection.refresh })
@@ -218,6 +218,8 @@ function DailyRoutinePage() {
         draftTask={taskModalState?.draft ?? null}
         showOverlay={modalTarget !== 'reality'}
         categories={modalTarget === 'reality' ? undefined : categories}
+        categoriesError={modalTarget !== 'reality' && categoryStatus === 'error'}
+        onRetryCategories={reloadCategories}
         onSubmitTask={(mode, task) => modalActions.submitTask(mode, task)}
         onClose={() => setTaskModalState(null)}
         // The plan's submit already reloaded it (and the reflection); the reality's reloads the reflection.
