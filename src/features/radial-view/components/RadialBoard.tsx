@@ -5,7 +5,7 @@ import { parseTime } from '../../board/utils/dragSession.ts'
 import BoardNotice from '../../board/components/BoardNotice.tsx'
 import BoardToolbar from '../../board/components/BoardToolbar.tsx'
 import type { BoardProps, BoardTask } from '../../board/types/board.ts'
-import DayCategoryBar from './DayCategoryBar.tsx'
+import DayCategoryBar from '../../board/components/DayCategoryBar.tsx'
 import RadialDayChart from './RadialDayChart.tsx'
 
 /**

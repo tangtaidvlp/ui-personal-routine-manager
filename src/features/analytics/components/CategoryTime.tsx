@@ -1,7 +1,7 @@
 import type { AnalyticsDay, CategoryTotal } from '../types/analytics.ts'
 import { usePalette } from '../../palette/hooks/usePalette.ts'
 import { resolveTaskColor } from '../../palette/utils/taskColor.ts'
-import { formatHours } from '../utils/categoryTime.ts'
+import { formatHours } from '../../../utils/formatHours.ts'
 import { dayLabel, dayMonth, weekday } from '../utils/dayLabel.ts'
 import styles from './Analytics.module.css'
 

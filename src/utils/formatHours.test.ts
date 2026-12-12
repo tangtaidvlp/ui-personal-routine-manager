@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatHours } from './categoryTime.ts'
+import { formatHours } from './formatHours.ts'
 
 describe('formatHours', () => {
   it('formats minutes with one decimal', () => {

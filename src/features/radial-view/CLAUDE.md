@@ -9,10 +9,6 @@ Rationale and design: `specs/.done.F016-radial-24h-view/` (`resources/*-elegant.
 - Clicking an arc or label calls the same `onRequestEditTask` as the timeline.
 - Pure logic: `utils/radialGeometry.ts` (angles, arcs, lanes, `findNowAndNext`), `utils/radialLabels.ts` (ring layout), `utils/radialFormat.ts`.
 
-## Day overview (F027)
-- `RadialBoard` renders `DayCategoryBar` as a sibling card above the board (the parents stack the board in a column): a storage-style bar of planned time per category, with hours written inside wide segments, free time and a legend.
-- Math in `utils/dayCategoryShare.ts` (planned time, not completed; unknown category = Uncategorised; scale = max(24 h, planned)). Colours as Analytics (`usePalette`).
-
 ## Drag (F019)
 - `RadialBoard` is a drop-in for `EditingBoard` (`BoardProps`). Dragging an arc moves the task in 5-min steps; no resize.
 - Same rules and messages as the Timeline via the shared `board/hooks/useTaskDrag.ts` + `board/utils/dragSession.ts` (see `features/board/CLAUDE.md`): Push mode with preview and 24:00 stop, Overlay swap/stop, 3-task limit, one `onPersistTaskChange` per drop.

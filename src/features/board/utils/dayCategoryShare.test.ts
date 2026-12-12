@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { BoardTask } from '../../board/types/board.ts'
+import type { BoardTask } from '../types/board.ts'
 import type { TaskCategory } from '../../task-category/types/taskCategory.ts'
 import { dayCategoryShare } from './dayCategoryShare.ts'
 

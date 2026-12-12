@@ -1,4 +1,4 @@
-import type { BoardTask } from '../../board/types/board.ts'
+import type { BoardTask } from '../types/board.ts'
 import type { TaskCategory } from '../../task-category/types/taskCategory.ts'
 
 const DAY_MINUTES = 1440
