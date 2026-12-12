@@ -68,9 +68,9 @@ function AnalyticsPage() {
             ) : null}
             {data.finishedDays < days ? <p className={styles.muted}>Based on {data.finishedDays} finished days</p> : null}
             <StatCards data={data} days={days} />
+            <CategoryTime totals={data.categoryTotals ?? []} days={data.days} />
             <DayBars days={data.days} />
             <Highlights data={data} />
-            <CategoryTime totals={data.categoryTotals ?? []} days={data.days} />
           </>
         ) : null}
 
