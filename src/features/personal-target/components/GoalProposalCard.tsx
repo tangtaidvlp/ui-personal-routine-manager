@@ -103,7 +103,7 @@ function GoalProposalCard({ proposal, onSaved }: GoalProposalCardProps) {
       <p className="pt-proposal-status" role="status">
         {outcome.kind === 'saved' ? (
           <>
-            Saved to your goals. <Link to="/personal-target">View goals</Link>
+            Saved to your goals. <Link to="/personal-setting">View goals</Link>
           </>
         ) : null}
         {outcome.kind === 'dismissed' ? 'Not saved.' : null}

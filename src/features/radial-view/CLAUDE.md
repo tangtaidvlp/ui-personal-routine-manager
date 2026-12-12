@@ -5,6 +5,7 @@ Rationale and design: `specs/.done.F016-radial-24h-view/` (`resources/*-elegant.
 ## Chart (`RadialDayChart`, hand-written SVG 24h clock)
 - Tasks are rounded arcs on a track; hour numbers outside. With a live clock: a now hand and a centre with time and current task.
 - Labels sit on a ring around the clock with pastel leader lines under the hour numbers (bar, name, time · duration, Now/Done badge); below a 100px radius they list under the clock instead.
+- F026: a task's category name follows its time in the label (`categories` prop, from `BoardProps`) and the spoken label.
 - Clicking an arc or label calls the same `onRequestEditTask` as the timeline.
 - Pure logic: `utils/radialGeometry.ts` (angles, arcs, lanes, `findNowAndNext`), `utils/radialLabels.ts` (ring layout), `utils/radialFormat.ts`.
 

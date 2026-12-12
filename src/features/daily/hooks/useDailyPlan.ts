@@ -86,6 +86,9 @@ export function useDailyPlan(userId: string | undefined, date: string, { onChang
   }
 
   const completedOf = (id: string | undefined) => shownRef.current?.tasks?.find((current) => current.id === id)?.completed ?? null
+  // The update endpoint always applies categoryId (null clears it), so a payload without one keeps the stored value.
+  const categoryOf = (task: BoardTask) =>
+    'categoryId' in task ? (task.categoryId ?? null) : (shownRef.current?.tasks?.find((current) => current.id === task.id)?.categoryId ?? null)
 
   const submitTask = (mode: 'create' | 'edit', task: BoardTask) =>
     change(async () => {
@@ -102,13 +105,13 @@ export function useDailyPlan(userId: string | undefined, date: string, { onChang
       if (mode === 'create') {
         return createDailyTasks(routineId as string, [{ ...task, completed: null }])
       }
-      return updateDailyTasks([{ ...task, completed: completedOf(task.id) }])
+      return updateDailyTasks([{ ...task, completed: completedOf(task.id), categoryId: categoryOf(task) }])
     })
 
   const persistTasks = (updatedTasks: BoardTask | BoardTask[]) => {
     const tasks = Array.isArray(updatedTasks) ? updatedTasks : [updatedTasks]
     // Preserve existing completed status for each task
-    return change(() => updateDailyTasks(tasks.map((task) => ({ ...task, completed: completedOf(task.id) }))))
+    return change(() => updateDailyTasks(tasks.map((task) => ({ ...task, completed: completedOf(task.id), categoryId: categoryOf(task) }))))
   }
 
   const deleteTask = async (task: BoardTask) => {
@@ -132,6 +135,7 @@ export function useDailyPlan(userId: string | undefined, date: string, { onChang
             description: task.description,
             startTime: task.startTime,
             durationMinutes: task.durationMinutes,
+            categoryId: categoryOf(task),
             completed: nextCompleted({ ...task, completed: task.completed ?? null }, date, new Date()),
           },
         ]),

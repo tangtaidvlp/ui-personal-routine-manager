@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test'
 import { registerAndOnboard } from './helpers.ts'
 
-/** F013 US1: keep up to 3 goals on the Personal Target page (quickstart A1–A4). */
-test('personal target: add, edit, limit and delete goals', async ({ page }) => {
+/** F013 US1: keep up to 3 goals on the Personal Setting page (quickstart A1–A4). */
+test('personal setting: add, edit, limit and delete goals', async ({ page }) => {
   await registerAndOnboard(page)
 
-  await page.locator('.app-sidebar').getByRole('link', { name: 'Personal Target' }).click()
-  await expect(page).toHaveURL(/#\/personal-target/)
+  await page.locator('.app-sidebar').getByRole('link', { name: 'Personal Setting' }).click()
+  await expect(page).toHaveURL(/#\/personal-setting/)
   const goals = page.getByRole('region', { name: 'Your goals' })
   await expect(goals.getByText("You haven't set any goals yet.")).toBeVisible()
 
@@ -52,10 +52,10 @@ test('personal target: add, edit, limit and delete goals', async ({ page }) => {
 })
 
 /** F014 US1: choose Buddy's tone; it is saved to the account (quickstart A1–A2). */
-test('personal target: choose Buddy tone and keep it after a reload', async ({ page }) => {
+test('personal setting: choose Buddy tone and keep it after a reload', async ({ page }) => {
   await registerAndOnboard(page)
 
-  await page.locator('.app-sidebar').getByRole('link', { name: 'Personal Target' }).click()
+  await page.locator('.app-sidebar').getByRole('link', { name: 'Personal Setting' }).click()
   const tone = page.getByRole('region', { name: 'Buddy tone' })
   await expect(tone.getByRole('radio')).toHaveCount(6)
   await expect(tone.getByRole('radio', { name: /Balanced/ })).toBeChecked()
@@ -69,10 +69,10 @@ test('personal target: choose Buddy tone and keep it after a reload', async ({ p
 })
 
 /** F013 US4 / F022: chat with Buddy about goals from the Buddy panel; the conversation is kept (quickstart E1). */
-test('personal target: chat with Buddy and keep the conversation', async ({ page }) => {
+test('personal setting: chat with Buddy and keep the conversation', async ({ page }) => {
   await registerAndOnboard(page)
 
-  await page.locator('.app-sidebar').getByRole('link', { name: 'Personal Target' }).click()
+  await page.locator('.app-sidebar').getByRole('link', { name: 'Personal Setting' }).click()
   await page.getByRole('button', { name: 'Open Buddy' }).click()
   await page.getByRole('textbox', { name: 'Message Buddy' }).fill('help me set a sleep goal')
   await page.getByRole('button', { name: 'Send message' }).click()
@@ -86,10 +86,10 @@ test('personal target: chat with Buddy and keep the conversation', async ({ page
 })
 
 /** F013 US5: Buddy checks a goal on save; a refused goal isn't saved (quickstart F1–F2). */
-test('personal target: Buddy refuses an unrealistic goal and its suggestion can be saved', async ({ page }) => {
+test('personal setting: Buddy refuses an unrealistic goal and its suggestion can be saved', async ({ page }) => {
   await registerAndOnboard(page)
 
-  await page.locator('.app-sidebar').getByRole('link', { name: 'Personal Target' }).click()
+  await page.locator('.app-sidebar').getByRole('link', { name: 'Personal Setting' }).click()
   const goals = page.getByRole('region', { name: 'Your goals' })
   await goals.getByRole('button', { name: 'Add goal' }).click()
   // The test backend's mock reviewer refuses text containing "impossible".
@@ -107,11 +107,42 @@ test('personal target: Buddy refuses an unrealistic goal and its suggestion can 
   await expect(goals.getByText('1/3')).toBeVisible()
 })
 
-/** F021 US3: "What Buddy noticed" is on the page, with its empty state for a new user. */
-test('personal target: What Buddy noticed shows its empty state', async ({ page }) => {
+/** F021 US3: "What Buddy noticed" (on Analytics since F025) shows its empty state for a new user. */
+test('analytics: What Buddy noticed shows its empty state', async ({ page }) => {
   await registerAndOnboard(page)
 
-  await page.locator('.app-sidebar').getByRole('link', { name: 'Personal Target' }).click()
+  await page.locator('.app-sidebar').getByRole('link', { name: 'Analytics' }).click()
   const noticed = page.getByRole('region', { name: 'What Buddy noticed' })
   await expect(noticed.getByText('Nothing noticed yet. Buddy looks at your last week once a day.')).toBeVisible()
+})
+
+/** F026: add a category, use it on a task, delete it; the task becomes uncategorised. */
+test('personal setting: a category is used on a task and its deletion clears it', async ({ page }) => {
+  await registerAndOnboard(page)
+
+  await page.locator('.app-sidebar').getByRole('link', { name: 'Personal Setting' }).click()
+  const categories = page.getByRole('region', { name: 'Task categories' })
+  await categories.getByRole('button', { name: 'Add category' }).click()
+  await categories.getByLabel('Name', { exact: true }).fill('Deep focus')
+  await categories.getByRole('button', { name: 'Save' }).click()
+  await expect(categories.getByRole('button', { name: 'Delete category: Deep focus' })).toBeVisible()
+
+  await page.locator('.app-sidebar').getByRole('link', { name: 'Today' }).click()
+  const board = page.locator('.dr-canvas-card')
+  await board.getByRole('button', { name: '+ Add task' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByPlaceholder('e.g. Morning walk').fill('Write report')
+  await dialog.getByRole('radio', { name: 'Deep focus' }).check({ force: true })
+  await dialog.locator('button[type="submit"]').click()
+  await expect(dialog).toBeHidden()
+  const card = board.locator('.ob-board-task').filter({ hasText: 'Write report' })
+  await expect(card).toContainText('Deep focus')
+
+  await page.locator('.app-sidebar').getByRole('link', { name: 'Personal Setting' }).click()
+  await categories.getByRole('button', { name: 'Delete category: Deep focus' }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click()
+  await expect(categories.getByRole('button', { name: 'Delete category: Deep focus' })).toHaveCount(0)
+
+  await page.locator('.app-sidebar').getByRole('link', { name: 'Today' }).click()
+  await expect(board.locator('.ob-board-task').filter({ hasText: 'Write report' })).not.toContainText('Deep focus')
 })

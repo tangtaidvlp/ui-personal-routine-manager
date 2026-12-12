@@ -103,10 +103,17 @@ export function useDefaultRoutines(userId: string | undefined) {
     }
   }
 
+  // The update endpoint always applies categoryId (null clears it), so a payload without one keeps the stored value.
+  const withCategory = (task: RoutineTask): RoutineTask => {
+    if ('categoryId' in task) return { ...task, categoryId: task.categoryId ?? null }
+    const stored = shownRef.current[scheduleModeRef.current]?.tasks.find((current) => current.id === task.id)
+    return { ...task, categoryId: stored?.categoryId ?? null }
+  }
+
   const submitTask = (mode: 'create' | 'edit', task: RoutineTask) => {
     const tab = scheduleModeRef.current
     return change(tab, () =>
-      mode === 'create' ? createDefaultTasks(shownRef.current[tab]?.id ?? '', [task]) : updateDefaultTasks([task]),
+      mode === 'create' ? createDefaultTasks(shownRef.current[tab]?.id ?? '', [task]) : updateDefaultTasks([withCategory(task)]),
     ).then((result) => {
       if (userId) recordAppEvent(userId, 'ROUTINE_EDITED')
       return result
@@ -114,7 +121,7 @@ export function useDefaultRoutines(userId: string | undefined) {
   }
 
   const persistTaskChange = (tasks: RoutineTask | RoutineTask[]) =>
-    change(scheduleModeRef.current, () => updateDefaultTasks(Array.isArray(tasks) ? tasks : [tasks])).then((result) => {
+    change(scheduleModeRef.current, () => updateDefaultTasks((Array.isArray(tasks) ? tasks : [tasks]).map(withCategory))).then((result) => {
       if (userId) recordAppEvent(userId, 'ROUTINE_EDITED')
       return result
     })

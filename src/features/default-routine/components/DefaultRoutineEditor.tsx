@@ -4,6 +4,7 @@ import RadialBoard from '../../radial-view/components/RadialBoard.tsx'
 import type { BoardView } from '../../../lib/devicePreference.ts'
 import ConfirmDialog from '../../../components/ConfirmDialog.tsx'
 import TaskEditModal, { type TaskFormValue } from '../../board/components/TaskEditModal.tsx'
+import { useTaskCategories } from '../../task-category/hooks/useTaskCategories.ts'
 import { useBuddyPage } from '../../buddy-chat/utils/buddyPageStore.ts'
 import UndoNotices from '../../undo/components/UndoNotices.tsx'
 import UndoRedoButtons from '../../undo/components/UndoRedoButtons.tsx'
@@ -77,6 +78,9 @@ function DefaultRoutineEditor({
   children,
 }: DefaultRoutineEditorProps) {
   const routines = useDefaultRoutines(userId)
+  const { categories: loadedCategories, status: categoryStatus, reload: reloadCategories } = useTaskCategories(userId)
+  // Only a loaded list is passed on: otherwise the dialog would offer just "No category" and a save would clear it.
+  const categories = categoryStatus === 'ready' ? loadedCategories : undefined
   const {
     scheduleMode,
     setScheduleMode,
@@ -183,6 +187,7 @@ function DefaultRoutineEditor({
           <Board
             label={BOARD_TITLE[scheduleMode]}
             routine={activeRoutine}
+            categories={categories}
             liveClock={false}
             pushMode={pushMode}
             onTogglePushMode={() => setPushMode(!pushMode)}
@@ -216,6 +221,9 @@ function DefaultRoutineEditor({
         isOpen={Boolean(taskModalState)}
         mode={taskModalState?.mode ?? 'create'}
         draftTask={(taskModalState?.draft as TaskFormValue | undefined) ?? null}
+        categories={categories}
+        categoriesError={categoryStatus === 'error'}
+        onRetryCategories={reloadCategories}
         onSubmitTask={(mode, task) => submitTask(mode, task as RoutineTask)}
         onClose={closeTaskModal}
         // submitTask already reloaded the routine.

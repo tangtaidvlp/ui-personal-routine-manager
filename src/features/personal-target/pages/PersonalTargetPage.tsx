@@ -10,6 +10,7 @@ import type { BuddyToneId } from '../../settings/types/settings.ts'
 import { DEFAULT_BUDDY_TONE } from '../../settings/utils/settingsSchema.ts'
 import { recordAppEvent } from '../../app-events/api/appEvents.ts'
 import { createGoal, deleteGoal, fetchGoals, updateGoal } from '../api/goals.ts'
+import CategorySection from '../../task-category/components/CategorySection.tsx'
 import BuddyTonePicker from '../components/BuddyTonePicker.tsx'
 import GoalForm from '../components/GoalForm.tsx'
 import type { Goal, GoalInput, GoalReview } from '../types/goal.ts'
@@ -23,7 +24,7 @@ const ADD_BUTTON_ID = 'pt-add-goal'
 const editButtonId = (goalId: string) => `pt-edit-${goalId}`
 
 /**
- * Personal Target: the user's goals and Buddy's tone, which Buddy uses in every chat
+ * Personal Setting (was Personal Target): the user's goals, task categories and Buddy's tone, which Buddy uses in every chat
  * (specs/.done.F013-personal-goals US1, specs/.done.F014-buddy-tone US1, contracts/ui.md). Goals Buddy proposes
  * in the shell panel are confirmed there and reload this list (F013 US4).
  */
@@ -168,7 +169,7 @@ function PersonalTargetPage() {
     <div className="pt-layout">
       <div className="pt-main">
         <PageHeader>
-          <h1>Personal Target</h1>
+          <h1>Personal Setting</h1>
         </PageHeader>
         <div className="pt-page">
           <section className="ui-card pt-card" aria-labelledby="pt-goals-title">
@@ -272,6 +273,8 @@ function PersonalTargetPage() {
               </>
             ) : null}
           </section>
+
+          <CategorySection userId={userId} />
 
           <section className="ui-card pt-card" aria-labelledby="pt-tone-title">
             <h2 id="pt-tone-title" className="pt-card-title">Buddy tone</h2>

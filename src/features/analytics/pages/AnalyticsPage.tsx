@@ -6,6 +6,7 @@ import { useUserSettings } from '../../settings/hooks/useUserSettings.ts'
 import { parseDateInputValue } from '../../daily/utils/dateInput.ts'
 import { fetchAnalytics } from '../api/analytics.ts'
 import styles from '../components/Analytics.module.css'
+import CategoryTime from '../components/CategoryTime.tsx'
 import DayBars from '../components/DayBars.tsx'
 import Highlights from '../components/Highlights.tsx'
 import StatCards from '../components/StatCards.tsx'
@@ -69,6 +70,7 @@ function AnalyticsPage() {
             <StatCards data={data} days={days} />
             <DayBars days={data.days} />
             <Highlights data={data} />
+            <CategoryTime totals={data.categoryTotals ?? []} days={data.days} />
           </>
         ) : null}
 

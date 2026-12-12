@@ -14,6 +14,7 @@ import RadialDayChart from './RadialDayChart.tsx'
  */
 function RadialBoard<T extends BoardTask>({
   routine,
+  categories,
   label = '24-hour circle',
   onRequestEditTask,
   showCompletion = true,
@@ -63,6 +64,7 @@ function RadialBoard<T extends BoardTask>({
       <div className="rv-body" ref={bodyRef}>
         <RadialDayChart
           tasks={tasks}
+          categories={categories}
           currentTime={clock?.currentTime}
           label={label}
           onTaskClick={onRequestEditTask}

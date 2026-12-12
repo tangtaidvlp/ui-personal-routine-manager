@@ -3,7 +3,7 @@ import { BarChartIcon, CalendarIcon, RepeatIcon, TargetIcon, type IconProps } fr
 
 /** One sidebar item (specs/.done.F002-ui-refactoring data-model §1). Order is fixed (FR-002). */
 export type NavEntry = {
-  id: 'today' | 'default-routine' | 'personal-target' | 'analytics'
+  id: 'today' | 'default-routine' | 'personal-setting' | 'analytics'
   label: string
   path: string
   icon: ComponentType<IconProps>
@@ -13,6 +13,6 @@ export type NavEntry = {
 export const NAV_ENTRIES: readonly NavEntry[] = [
   { id: 'today', label: 'Today', path: '/today', icon: CalendarIcon },
   { id: 'default-routine', label: 'Default routine', path: '/default-routine', icon: RepeatIcon },
-  { id: 'personal-target', label: 'Personal Target', path: '/personal-target', icon: TargetIcon },
+  { id: 'personal-setting', label: 'Personal Setting', path: '/personal-setting', icon: TargetIcon },
   { id: 'analytics', label: 'Analytics', path: '/analytics', icon: BarChartIcon },
 ]

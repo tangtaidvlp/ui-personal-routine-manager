@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import type { TaskCategory } from '../../task-category/types/taskCategory.ts'
 import type { BoardClock } from '../hooks/useBoardClock.ts'
 
 /** What a board reads from a routine, daily or reflection task. */
@@ -16,6 +17,8 @@ export type BoardTask = {
   completed?: boolean | null
   /** F017: may overlap other tasks. Read from the server; sent only by the task dialog. */
   overlay?: boolean
+  /** F026: null/absent = uncategorised. */
+  categoryId?: string | null
 }
 
 export type BoardRoutine<T extends BoardTask = BoardTask> = {
@@ -33,6 +36,8 @@ export type TaskDraft = { name: string; startTime: string; durationMinutes: numb
  */
 export type BoardProps<T extends BoardTask = BoardTask> = {
   routine?: BoardRoutine<T> | null
+  /** F026: the user's categories; boards show a task's category name beside its time. */
+  categories?: TaskCategory[]
   /** Accessible name. `RadialBoard` uses it; `EditingBoard` ignores it and always says "Timeline board". */
   label?: string
   /** Default true. False = setup board: no clock readout, now-line, current-task highlight or footer. */

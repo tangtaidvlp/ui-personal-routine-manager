@@ -16,7 +16,7 @@ Rationale: `specs/F022-unified-buddy-chat/` (API contract `contracts/buddy-chat-
 - `utils/buddyReply.ts` parses `BuddyReply = { reply, goalProposal, changes }`; a malformed proposal or change is dropped. Proposals aren't stored: after a reload only the reply text remains.
 
 ## Page in view and changes
-- A page calls `useBuddyPage(page)` (`utils/buddyPageStore.ts`): Today/Reflection in `DailyRoutinePage`, `DefaultRoutineEditor` for the active routine, Personal Target. Unmount resets to `OTHER`.
+- A page calls `useBuddyPage(page)` (`utils/buddyPageStore.ts`): Today/Reflection in `DailyRoutinePage`, `DefaultRoutineEditor` for the active routine, Personal Setting. Unmount resets to `OTHER`.
 - `utils/buddyChanges.ts` is a tiny bus. Subscribers via `useBuddyChanges`: `useDailyPlan` (`DAY`, recorded reload = one undo step), `useReflectionMode` (`REFLECTION`/`DAY`), `useDefaultRoutines` (`ROUTINE`), `PersonalTargetPage` (`GOALS`, published by the app when a goal card is saved).
 
 ## History (F004, `utils/chatHistory.ts`)

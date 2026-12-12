@@ -29,11 +29,12 @@ export function toSnapshot(task: BoardTask): TaskSnapshot | null {
     durationMinutes: task.durationMinutes,
     color: task.color ?? null,
     overlay: task.overlay ?? false,
+    categoryId: task.categoryId ?? null,
     ...(typeof task.completed === 'boolean' ? { completed: task.completed } : {}),
   }
 }
 
-const FIELDS = ['name', 'description', 'startTime', 'durationMinutes', 'color', 'overlay', 'completed'] as const
+const FIELDS = ['name', 'description', 'startTime', 'durationMinutes', 'color', 'overlay', 'categoryId', 'completed'] as const
 type Field = (typeof FIELDS)[number]
 
 function changedFields(before: TaskSnapshot, after: TaskSnapshot): Field[] {
@@ -115,6 +116,22 @@ function remapHistory(history: RoutineHistory, ids: Map<string, string>): Routin
     changes: step.changes.map(({ before, after }) => ({ before: remapSnapshot(before, ids), after: remapSnapshot(after, ids) })),
   })
   return { undo: history.undo.map(remapStep), redo: history.redo.map(remapStep) }
+}
+
+/** A deleted category can't be sent back (the server answers "Unknown category"): clear it from every snapshot. */
+export function withoutCategory(history: RoutineHistory, categoryId: string): RoutineHistory {
+  let changed = false
+  const clear = (snapshot: TaskSnapshot | null): TaskSnapshot | null => {
+    if (snapshot?.categoryId !== categoryId) return snapshot
+    changed = true
+    return { ...snapshot, categoryId: null }
+  }
+  const clearStep = (step: UndoStep): UndoStep => ({
+    ...step,
+    changes: step.changes.map(({ before, after }) => ({ before: clear(before), after: clear(after) })),
+  })
+  const next = { undo: history.undo.map(clearStep), redo: history.redo.map(clearStep) }
+  return changed ? next : history
 }
 
 /** Old id to new id for the tasks the request created, in request order. */

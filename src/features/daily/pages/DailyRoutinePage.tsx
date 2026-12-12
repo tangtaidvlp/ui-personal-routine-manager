@@ -4,6 +4,7 @@ import RadialBoard from '../../radial-view/components/RadialBoard.tsx'
 import BoardViewSwitch from '../../radial-view/components/BoardViewSwitch.tsx'
 import { useDevicePreference } from '../../../hooks/useDevicePreference.ts'
 import { BOARD_VIEW_KEY, BOARD_VIEWS } from '../../../lib/devicePreference.ts'
+import { useTaskCategories } from '../../task-category/hooks/useTaskCategories.ts'
 import TaskEditModal from '../../board/components/TaskEditModal.tsx'
 import FabButton from '../../../components/FabButton.tsx'
 import { useBuddyPage } from '../../buddy-chat/utils/buddyPageStore.ts'
@@ -48,6 +49,9 @@ function DailyRoutinePage() {
   useBuddyPage(inReflection ? { kind: 'REFLECTION', date: selectedDate } : { kind: 'TODAY', date: selectedDate })
   const reflectionView = reflection.reflection
   // A plan change while reflecting also refreshes the comparison.
+  const { categories: loadedCategories, status: categoryStatus, reload: reloadCategories } = useTaskCategories(userId)
+  // Only a loaded list is passed on: otherwise the dialog would offer just "No category" and a save would clear it.
+  const categories = categoryStatus === 'ready' ? loadedCategories : undefined
   const plan = useDailyPlan(userId, selectedDate, { onChanged: reflection.refresh })
   useUndoShortcuts(plan.history, !inReflection)
   const actionsFor = (target: Target) => (target === 'reality' ? reflection : plan)
@@ -168,6 +172,7 @@ function DailyRoutinePage() {
               // The Reality board shows once the reflection exists. Until then (Reflection on, nothing
               // recorded yet) the plan is shown view-only, so reflection mode never edits the plan.
               routine={reflectionReady ? realityRoutine : plan.routine}
+              categories={categories}
               pushMode={pushMode}
               onTogglePushMode={() => setPushMode(!pushMode)}
               {...(reflectionReady ? realityHandlers : inReflection ? {} : planHandlers)}
@@ -212,6 +217,9 @@ function DailyRoutinePage() {
         mode={taskModalState?.mode ?? 'create'}
         draftTask={taskModalState?.draft ?? null}
         showOverlay={modalTarget !== 'reality'}
+        categories={modalTarget === 'reality' ? undefined : categories}
+        categoriesError={modalTarget !== 'reality' && categoryStatus === 'error'}
+        onRetryCategories={reloadCategories}
         onSubmitTask={(mode, task) => modalActions.submitTask(mode, task)}
         onClose={() => setTaskModalState(null)}
         // The plan's submit already reloaded it (and the reflection); the reality's reloads the reflection.

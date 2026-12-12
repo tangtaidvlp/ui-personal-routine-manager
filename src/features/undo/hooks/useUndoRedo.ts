@@ -13,6 +13,7 @@ import {
   redoRequest,
   toSnapshot,
   undoRequest,
+  withoutCategory,
   withStep,
 } from '../utils/undoHistory.ts'
 
@@ -60,6 +61,12 @@ export function recordUndoStep(key: string | null, before: RoutineView | null, a
 /** Sign-out and session loss: forget every history. */
 export function clearUndoHistory(): void {
   histories = new Map()
+  listeners.forEach((listener) => listener())
+}
+
+/** A category was deleted: its id can no longer be sent, so every history drops it. */
+export function clearCategoryInUndoHistory(categoryId: string): void {
+  histories = new Map([...histories].map(([key, history]) => [key, withoutCategory(history, categoryId)]))
   listeners.forEach((listener) => listener())
 }
 

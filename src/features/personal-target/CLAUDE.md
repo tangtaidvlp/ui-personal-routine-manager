@@ -1,5 +1,7 @@
 # personal-target (F013 goals, F014 tone)
 
+F026: the page is now "Personal Setting" (route `/personal-setting`, nav label); the folder keeps its name. It also mounts `task-category/CategorySection`.
+
 Rationale: `specs/.done.F013-personal-goals/`, F014 under `specs/.done.*`.
 
 ## Goals

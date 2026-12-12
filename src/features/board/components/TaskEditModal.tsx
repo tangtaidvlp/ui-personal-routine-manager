@@ -1,11 +1,13 @@
-import { useEffect, useId, useState, type FormEvent } from 'react'
+import { useEffect, useId, useState, type CSSProperties, type FormEvent } from 'react'
 import { ApiError } from '../../../lib/api.ts'
 import styles from './TaskEditModal.module.css'
 import ConfirmDialog from '../../../components/ConfirmDialog.tsx'
 import PaletteSwatches from '../../palette/components/PaletteSwatches.tsx'
+import { resolveTaskColor } from '../../palette/utils/taskColor.ts'
 import { usePalette } from '../../palette/hooks/usePalette.ts'
 import { endsLabel, joinDuration, splitDuration } from '../utils/duration.ts'
 import { mayCrossMidnight } from '../utils/overnight.ts'
+import type { TaskCategory } from '../../task-category/types/taskCategory.ts'
 
 export type TaskFormValue = {
   id?: string
@@ -17,6 +19,8 @@ export type TaskFormValue = {
   color?: string | null
   /** F017: may overlap other tasks. */
   overlay?: boolean
+  /** F026: null = uncategorised. */
+  categoryId?: string | null
 }
 
 /** "HH:mm" → minutes from 00:00. */
@@ -36,9 +40,14 @@ export type TaskEditModalProps = {
   showColor?: boolean
   /** Default true. False hides the Overlay switch (Reality tasks). */
   showOverlay?: boolean
+  /** F026: the user's categories. Absent or empty hides the Category field (Reality tasks have none). */
+  categories?: TaskCategory[]
+  /** F026: the categories failed to load; shows a retry in place of the Category field. The task's category is left as stored. */
+  categoriesError?: boolean
+  onRetryCategories?: () => void
 }
 
-function TaskEditModal({ isOpen, mode, draftTask, onClose, onSubmitTask, onSaved, onDeleteTask, showColor = true, showOverlay = true }: TaskEditModalProps) {
+function TaskEditModal({ isOpen, mode, draftTask, onClose, onSubmitTask, onSaved, onDeleteTask, showColor = true, showOverlay = true, categories, categoriesError, onRetryCategories }: TaskEditModalProps) {
   const [name, setName] = useState('')
   const [startTime, setStartTime] = useState('09:00')
   // Duration is entered as hours + minutes and saved as total minutes (F010 US4).
@@ -50,6 +59,8 @@ function TaskEditModal({ isOpen, mode, draftTask, onClose, onSubmitTask, onSaved
   const [color, setColor] = useState<string | null>(null)
   const [overlay, setOverlay] = useState(false)
   const overlayId = useId()
+  const categoryGroup = useId()
+  const [categoryId, setCategoryId] = useState('')
   const { palette } = usePalette()
   const [error, setError] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
@@ -68,6 +79,7 @@ function TaskEditModal({ isOpen, mode, draftTask, onClose, onSubmitTask, onSaved
     // Create drafts arrive with the routine's next round-robin colour pre-selected (FR-004).
     setColor(draftTask?.color ?? null)
     setOverlay(draftTask?.overlay ?? false)
+    setCategoryId(draftTask?.categoryId ?? '')
     setError(null)
   }, [isOpen, draftTask])
 
@@ -106,6 +118,7 @@ function TaskEditModal({ isOpen, mode, draftTask, onClose, onSubmitTask, onSaved
       description: description.trim() || undefined,
       color: color ?? undefined,
       ...(showOverlay ? { overlay } : {}),
+      ...(categories ? { categoryId: categoryId || null } : {}),
     }
 
     setIsSaving(true)
@@ -184,6 +197,35 @@ function TaskEditModal({ isOpen, mode, draftTask, onClose, onSubmitTask, onSaved
                 {ends && <p className={styles.durationEnds}>{ends}</p>}
               </fieldset>
             </div>
+
+            {categoriesError && !categories && (
+              <div className="ob-modal-field" role="alert">
+                <span>Couldn&apos;t load categories.</span>{' '}
+                <button type="button" className="ob-modal-btn ob-modal-btn-secondary" onClick={onRetryCategories}>
+                  Retry
+                </button>
+              </div>
+            )}
+
+            {categories && (
+              <fieldset className={`ob-modal-field ${styles.categories}`}>
+                <legend>Category</legend>
+                <div className={styles.pills}>
+                  {[{ id: '', name: 'No category', color: null }, ...categories].map((category) => (
+                    <label key={category.id} className={styles.pill} style={resolveTaskColor(category.color, palette) as CSSProperties} title={category.name}>
+                      <input
+                        type="radio"
+                        name={categoryGroup}
+                        className={styles.pillInput}
+                        checked={categoryId === category.id}
+                        onChange={() => setCategoryId(category.id)}
+                      />
+                      <span className={styles.pillText}>{category.name}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
 
             {showOverlay && (
               <div className={styles.overlayRow}>
