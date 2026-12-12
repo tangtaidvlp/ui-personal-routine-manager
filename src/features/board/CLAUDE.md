@@ -55,3 +55,8 @@ Timeline board, toolbar and task dialog, shared by Today, Default routine, Onboa
 - Duration as Hours + Minutes, saved as `durationMinutes` 1–1440 (`utils/duration.ts`).
 - `showColor` (default `true`, every page uses it) shows `PaletteSwatches`; no colour picked = the server assigns the next one.
 - `showOverlay` (default `true`; Today passes `false` for the Reality dialog): an Overlay switch (`role="switch"`) saved as `overlay` on create and edit.
+
+## Day overview (F027)
+- `components/DayCategoryBar.tsx`: storage-style bar of planned time per category (hours inside wide segments, free time) + legend. No card or title.
+- Both boards (`EditingBoard`, `RadialBoard`) render it as a sibling above the board, since every parent stacks the board in a column.
+- Math in `utils/dayCategoryShare.ts`: planned time, not done; unknown category = Uncategorised; scale = max(24 h, planned). Colours as Analytics (`usePalette`).

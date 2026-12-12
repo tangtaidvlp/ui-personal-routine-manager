@@ -2723,10 +2723,16 @@
   flex-direction: column;
   gap: var(--space-4);
   width: 100%;
-  max-width: 720px;
-  margin: 0 auto;
-  padding: var(--space-6) var(--space-4);
+  padding: var(--space-6);
   overflow-y: auto;
+  /* Contains absolute children (e.g. the visually-hidden tone legend); else they stretch the document's scroll height. */
+  position: relative;
+}
+
+@media (max-width: 760px) {
+  .pt-page {
+    padding: var(--space-4);
+  }
 }
 
 .pt-card {
@@ -3421,11 +3427,11 @@ button.rv-row:focus-visible {
   flex-shrink: 0;
   padding: 0 6px;
   border-radius: var(--radius-pill);
-  background: var(--color-bg-muted);
+  background: var(--color-green-dark-muted);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
   line-height: 1.5;
-  color: var(--color-text-secondary);
+  color: var(--color-text-on-accent);
 }
 
 /* Today header: one grid so the burger shares a row with the label, the date row starts at the left edge,
@@ -3435,10 +3441,10 @@ button.rv-row:focus-visible {
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas:
     'menu crumb crumb'
-    'date date actions'
-    'hint hint hint';
+    'date date actions';
   align-items: center;
   column-gap: var(--space-2);
+  padding-bottom: var(--space-2);
 }
 
 .dr-page > .page-header .page-header-start,
@@ -3450,7 +3456,8 @@ button.rv-row:focus-visible {
 .dr-page > .page-header .dr-breadcrumb { grid-area: crumb; }
 .dr-page > .page-header .dr-date-row { grid-area: date; flex-wrap: nowrap; min-width: 0; }
 .dr-page > .page-header .page-header-actions { grid-area: actions; flex-wrap: nowrap; }
-.dr-page > .page-header .rf-mode-hint { grid-area: hint; }
+/* No template row for the hint: an empty row would still add its row gap under the date row. */
+.dr-page > .page-header .rf-mode-hint { grid-column: 1 / -1; }
 
 @media (max-width: 360px) {
   .dr-page > .page-header { padding-inline: var(--space-2); }

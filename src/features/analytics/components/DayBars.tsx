@@ -1,8 +1,6 @@
 import type { AnalyticsDay } from '../types/analytics.ts'
-import { parseDateInputValue } from '../../daily/utils/dateInput.ts'
+import { dayLabel, dayMonth, weekday } from '../utils/dayLabel.ts'
 import styles from './Analytics.module.css'
-
-const dayLabel = (date: string) => parseDateInputValue(date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
 
 /** Stacked bars per finished day: done at the bottom, dropped on top, no-plan as a thin line. */
 function DayBars({ days }: { days: AnalyticsDay[] }) {
@@ -10,7 +8,7 @@ function DayBars({ days }: { days: AnalyticsDay[] }) {
   const dense = days.length > 7
   return (
     <section className={`ui-card ${styles.card}`}>
-      <h2>Day by day</h2>
+      <h2>How tasks going</h2>
       <div className={styles.bars}>
         {days.map((day, index) => (
           <div
@@ -26,7 +24,7 @@ function DayBars({ days }: { days: AnalyticsDay[] }) {
                 <span className={styles.done} style={{ flex: day.done }} />
               </div>
             )}
-            <span className={styles.label}>{!dense || index % 5 === 0 ? parseDateInputValue(day.date).toLocaleDateString('en-GB', dense ? { day: 'numeric', month: 'short' } : { weekday: 'short' }) : ''}</span>
+            <span className={styles.label}>{dense ? (index % 5 === 0 ? dayMonth(day.date) : '') : <>{weekday(day.date)}<br />{dayMonth(day.date)}</>}</span>
           </div>
         ))}
       </div>

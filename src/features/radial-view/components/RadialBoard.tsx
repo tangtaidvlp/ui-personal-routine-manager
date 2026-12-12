@@ -5,6 +5,7 @@ import { parseTime } from '../../board/utils/dragSession.ts'
 import BoardNotice from '../../board/components/BoardNotice.tsx'
 import BoardToolbar from '../../board/components/BoardToolbar.tsx'
 import type { BoardProps, BoardTask } from '../../board/types/board.ts'
+import DayCategoryBar from '../../board/components/DayCategoryBar.tsx'
 import RadialDayChart from './RadialDayChart.tsx'
 
 /**
@@ -46,42 +47,46 @@ function RadialBoard<T extends BoardTask>({
     liveDuration: task.durationMinutes,
   })
 
+  // The overview is a sibling card above the board (every parent stacks the board in a column).
   return (
-    <section className="ob-timeline-board rv-board" aria-label={label} aria-busy={session.pending}>
-      {showToolbar ? (
-        <BoardToolbar
-          showZoom={false}
-          clock={clock}
-          pushMode={session.pushMode}
-          onTogglePushMode={session.togglePushMode}
-          onResetDay={onResetDay}
-          resetDisabled={resetDisabled}
-          start={toolbarStart}
-          actions={toolbarActions}
-          menuActions={toolbarMenuActions}
-        />
-      ) : null}
-      <div className="rv-body" ref={bodyRef}>
-        <RadialDayChart
-          tasks={tasks}
-          categories={categories}
-          currentTime={clock?.currentTime}
-          label={label}
-          onTaskClick={onRequestEditTask}
-          positionOf={session.positionOf}
-          onDragMove={onPersistTaskChange ? (task, minutes) => session.move(changeFor(task, minutes)) : undefined}
-          onDrop={onPersistTaskChange ? (task, minutes) => void session.drop(changeFor(task, minutes)) : undefined}
-          onDragCancel={session.cancel}
-          dragDisabled={session.pending}
-          blockedId={session.blocked ? session.drag?.taskId : undefined}
-          showCompletion={showCompletion}
-          width={bodySize.width}
-          height={bodySize.height}
-        />
-      </div>
-      {/* Outside the toolbar: its container query would trap the fixed notice inside it. */}
-      <BoardNotice message={session.notice} tone="error" onDismiss={session.dismissNotice} />
-    </section>
+    <>
+      <DayCategoryBar tasks={tasks} categories={categories} />
+      <section className="ob-timeline-board rv-board" aria-label={label} aria-busy={session.pending}>
+        {showToolbar ? (
+          <BoardToolbar
+            showZoom={false}
+            clock={clock}
+            pushMode={session.pushMode}
+            onTogglePushMode={session.togglePushMode}
+            onResetDay={onResetDay}
+            resetDisabled={resetDisabled}
+            start={toolbarStart}
+            actions={toolbarActions}
+            menuActions={toolbarMenuActions}
+          />
+        ) : null}
+        <div className="rv-body" ref={bodyRef}>
+          <RadialDayChart
+            tasks={tasks}
+            categories={categories}
+            currentTime={clock?.currentTime}
+            label={label}
+            onTaskClick={onRequestEditTask}
+            positionOf={session.positionOf}
+            onDragMove={onPersistTaskChange ? (task, minutes) => session.move(changeFor(task, minutes)) : undefined}
+            onDrop={onPersistTaskChange ? (task, minutes) => void session.drop(changeFor(task, minutes)) : undefined}
+            onDragCancel={session.cancel}
+            dragDisabled={session.pending}
+            blockedId={session.blocked ? session.drag?.taskId : undefined}
+            showCompletion={showCompletion}
+            width={bodySize.width}
+            height={bodySize.height}
+          />
+        </div>
+        {/* Outside the toolbar: its container query would trap the fixed notice inside it. */}
+        <BoardNotice message={session.notice} tone="error" onDismiss={session.dismissNotice} />
+      </section>
+    </>
   )
 }
 
