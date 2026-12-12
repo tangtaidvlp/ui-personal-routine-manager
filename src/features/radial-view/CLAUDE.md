@@ -10,7 +10,7 @@ Rationale and design: `specs/.done.F016-radial-24h-view/` (`resources/*-elegant.
 - Pure logic: `utils/radialGeometry.ts` (angles, arcs, lanes, `findNowAndNext`), `utils/radialLabels.ts` (ring layout), `utils/radialFormat.ts`.
 
 ## Day overview (F027)
-- `DayCategoryBar` sits in `RadialBoard` between the toolbar and the chart: a storage-style bar of planned time per category, free time and a legend.
+- `RadialBoard` renders `DayCategoryBar` as a sibling card above the board (the parents stack the board in a column): a storage-style bar of planned time per category, with hours written inside wide segments, free time and a legend.
 - Math in `utils/dayCategoryShare.ts` (planned time, not completed; unknown category = Uncategorised; scale = max(24 h, planned)). Colours as Analytics (`usePalette`).
 
 ## Drag (F019)

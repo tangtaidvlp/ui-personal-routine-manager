@@ -1,5 +1,6 @@
 .card {
   flex-shrink: 0;
+  margin-bottom: var(--space-3);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -27,7 +28,7 @@
 .bar {
   display: flex;
   gap: 2px;
-  height: 20px;
+  height: 24px;
   border-radius: var(--radius-pill);
   overflow: hidden;
 }
@@ -35,16 +36,24 @@
 .seg {
   flex-basis: 0;
   min-width: 2px;
-}
-
-.free {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--color-bg-muted);
+  overflow: hidden;
   font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-semibold);
   white-space: nowrap;
+}
+
+.free {
+  background: var(--color-bg-muted);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-secondary);
+}
+
+.neutral,
+.colored {
+  color: var(--color-text-on-accent);
 }
 
 .neutral {

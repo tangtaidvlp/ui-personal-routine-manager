@@ -7,6 +7,8 @@ import type { TaskCategory } from '../../task-category/types/taskCategory.ts'
 import { dayCategoryShare } from '../utils/dayCategoryShare.ts'
 import styles from './DayCategoryBar.module.css'
 
+// Below these shares the text no longer fits inside its segment.
+const SEG_TEXT_MIN_SHARE = 0.08
 const FREE_TEXT_MIN_SHARE = 0.15
 
 type Props = { tasks: BoardTask[]; categories?: TaskCategory[] }
@@ -32,7 +34,9 @@ function DayCategoryBar({ tasks, categories }: Props) {
             className={`${styles.seg} ${share.color ? styles.colored : styles.neutral}`}
             style={{ flexGrow: share.minutes, ...resolveTaskColor(share.color, palette) } as CSSProperties}
             title={`${share.name} · ${formatHours(share.minutes)} · ${Math.round(share.percent)}%`}
-          />
+          >
+            {share.minutes / scaleMinutes >= SEG_TEXT_MIN_SHARE ? formatHours(share.minutes) : null}
+          </span>
         ))}
         {freeMinutes > 0 ? (
           <span className={`${styles.seg} ${styles.free}`} style={{ flexGrow: freeMinutes }}>
