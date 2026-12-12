@@ -5,6 +5,7 @@ import { parseTime } from '../../board/utils/dragSession.ts'
 import BoardNotice from '../../board/components/BoardNotice.tsx'
 import BoardToolbar from '../../board/components/BoardToolbar.tsx'
 import type { BoardProps, BoardTask } from '../../board/types/board.ts'
+import DayCategoryBar from './DayCategoryBar.tsx'
 import RadialDayChart from './RadialDayChart.tsx'
 
 /**
@@ -61,6 +62,7 @@ function RadialBoard<T extends BoardTask>({
           menuActions={toolbarMenuActions}
         />
       ) : null}
+      <DayCategoryBar tasks={tasks} categories={categories} />
       <div className="rv-body" ref={bodyRef}>
         <RadialDayChart
           tasks={tasks}

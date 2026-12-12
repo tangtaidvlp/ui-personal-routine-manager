@@ -65,7 +65,7 @@ describe('AnalyticsPage', () => {
     vi.mocked(fetchAnalytics).mockResolvedValue({ ...data, finishedDays: 0, days: [], completionRate: null })
     render(<AnalyticsPage />)
     expect(await screen.findByText('No finished days yet. Check back tomorrow.')).toBeInTheDocument()
-    expect(screen.queryByText('Day by day')).not.toBeInTheDocument()
+    expect(screen.queryByText('How tasks going')).not.toBeInTheDocument()
   })
 
   it('shows the low-use note when the app was used on under half the days', async () => {
