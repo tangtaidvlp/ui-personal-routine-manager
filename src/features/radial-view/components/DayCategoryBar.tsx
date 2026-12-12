@@ -16,17 +16,12 @@ type Props = { tasks: BoardTask[]; categories?: TaskCategory[] }
 /** F027: how the day's planned time splits by category, like a storage bar. */
 function DayCategoryBar({ tasks, categories }: Props) {
   const { palette } = usePalette()
-  const { shares, plannedMinutes, freeMinutes, scaleMinutes } = dayCategoryShare(tasks, categories)
-  const summary = plannedMinutes > 1440 ? `${formatHours(plannedMinutes)} planned` : `${formatHours(plannedMinutes)} of 24 h planned`
+  const { shares, freeMinutes, scaleMinutes } = dayCategoryShare(tasks, categories)
   const free = `${formatHours(freeMinutes)} free`
   const barLabel = [...shares.map((s) => `${s.name} ${formatHours(s.minutes)}`), free].join(', ')
 
   return (
-    <div className={`ui-card ${styles.card}`}>
-      <div className={styles.head}>
-        <h3 className={styles.title}>Day overview</h3>
-        <span className={styles.summary}>{summary}</span>
-      </div>
+    <div className={styles.overview}>
       <div className={styles.bar} role="img" aria-label={barLabel}>
         {shares.map((share) => (
           <span
