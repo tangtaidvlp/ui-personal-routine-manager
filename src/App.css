@@ -3441,10 +3441,10 @@ button.rv-row:focus-visible {
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas:
     'menu crumb crumb'
-    'date date actions'
-    'hint hint hint';
+    'date date actions';
   align-items: center;
   column-gap: var(--space-2);
+  padding-bottom: var(--space-2);
 }
 
 .dr-page > .page-header .page-header-start,
@@ -3456,7 +3456,8 @@ button.rv-row:focus-visible {
 .dr-page > .page-header .dr-breadcrumb { grid-area: crumb; }
 .dr-page > .page-header .dr-date-row { grid-area: date; flex-wrap: nowrap; min-width: 0; }
 .dr-page > .page-header .page-header-actions { grid-area: actions; flex-wrap: nowrap; }
-.dr-page > .page-header .rf-mode-hint { grid-area: hint; }
+/* No template row for the hint: an empty row would still add its row gap under the date row. */
+.dr-page > .page-header .rf-mode-hint { grid-column: 1 / -1; }
 
 @media (max-width: 360px) {
   .dr-page > .page-header { padding-inline: var(--space-2); }
