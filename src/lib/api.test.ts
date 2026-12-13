@@ -127,3 +127,43 @@ describe('apiRequest 401 refresh and retry (B014)', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 })
+
+describe('apiRequest correlation id (T007)', () => {
+  const idAt = (i: number) =>
+    new Headers((fetchMock.mock.calls[i]![1] as RequestInit).headers).get('X-Correlation-Id')
+
+  beforeEach(() => {
+    fetchMock.mockReset()
+    fetchMock.mockImplementation(async () => new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } }))
+    vi.stubGlobal('fetch', fetchMock)
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+  })
+
+  afterEach(() => {
+    api.setUnauthorizedHandler(null)
+    api.setAccessToken(null)
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  it('sends a non-empty X-Correlation-Id', async () => {
+    await api.apiRequest('/x')
+    expect(idAt(0)).toBeTruthy()
+  })
+
+  it('uses a different id per call', async () => {
+    await api.apiRequest('/x')
+    await api.apiRequest('/x')
+    expect(idAt(0)).not.toBe(idAt(1))
+  })
+
+  it('reuses the same id on the 401 retry', async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response('{"message":"expired"}', { status: 401, headers: { 'Content-Type': 'application/json' } }),
+    )
+    api.setUnauthorizedHandler(vi.fn().mockResolvedValue('new'))
+    await api.apiRequest('/x')
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(idAt(1)).toBe(idAt(0))
+  })
+})
