@@ -65,6 +65,7 @@ export interface ApiRequestOptions extends Omit<RequestInit, 'body'> {
  * Perform an API request and return the parsed JSON body.
  * On a 401 from a non-`/auth/` endpoint the registered unauthorized handler renews the
  * access token and the request is retried once (B014).
+ * Every call carries a new `X-Correlation-Id`, reused on the retry (T007).
  *
  * @throws {ApiError} when the response status is not in the 2xx range.
  */
@@ -72,8 +73,13 @@ export async function apiRequest<T = unknown>(
   path: string,
   options: ApiRequestOptions = {},
 ): Promise<T> {
+  const headers = new Headers(options.headers)
+  // randomUUID only exists in secure contexts (not a LAN http dev origin); the backend then makes the id.
+  if (typeof crypto.randomUUID === 'function') {
+    headers.set('X-Correlation-Id', crypto.randomUUID())
+  }
   try {
-    return await send<T>(path, options)
+    return await send<T>(path, { ...options, headers })
   } catch (error) {
     if (
       !(error instanceof ApiError) ||
@@ -86,7 +92,7 @@ export async function apiRequest<T = unknown>(
     const newToken = await renewAccessToken(unauthorizedHandler)
     if (!newToken) throw error
     setAccessToken(newToken)
-    return send<T>(path, { ...options, token: newToken })
+    return send<T>(path, { ...options, headers, token: newToken })
   }
 }
 

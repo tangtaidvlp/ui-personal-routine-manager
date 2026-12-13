@@ -55,7 +55,7 @@ Visual polish is checked by hand with the feature's `quickstart.md`.
 ## Cross-feature contracts
 
 - Every HTTP call goes through `apiRequest` (`src/lib/api.ts`) in a feature's `api/` module, with the full path (`/api/v1/...`, `/api/routine-manager/...`). Errors are `ApiError` (`status`, backend `message`; network failure = status 0).
-- `apiRequest` sends `credentials: 'include'` and `Authorization: Bearer` from the in-memory token (`setAccessToken()`; a per-call `token` overrides). A 401 on a non-`/auth/` call triggers one shared refresh, then one retry.
+- `apiRequest` sends `credentials: 'include'` and `Authorization: Bearer` from the in-memory token (`setAccessToken()`; a per-call `token` overrides). A 401 on a non-`/auth/` call triggers one shared refresh, then one retry. Every call sends `X-Correlation-Id` (new UUID per call, same on the retry; skipped on a non-secure LAN http origin, where the backend makes one); the backend logs with it.
 - Page handlers passed to boards (`onPersistTaskChange` etc.) must resolve only after reloading the routine; the board stays locked until then.
 - Every plan or routine change in `useDailyPlan` / `useDefaultRoutines` goes through the `change()` helper so undo records it (`features/undo/CLAUDE.md`).
 - Pages register with `useBuddyPage(page)` and react to Buddy edits with `useBuddyChanges` (`features/buddy-chat/CLAUDE.md`).
