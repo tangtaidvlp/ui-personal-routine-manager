@@ -1,6 +1,6 @@
 import { apiRequest } from '../../../lib/api.ts'
 
-export type AppConfig = { reflectionEnabled: boolean }
+export type AppConfig = { reflectionEnabled: boolean; aheadPlanDays: number }
 
 /** F024: app-wide switches from the backend. */
 export function fetchAppConfig(): Promise<AppConfig> {

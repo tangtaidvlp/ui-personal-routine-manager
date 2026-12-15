@@ -37,6 +37,10 @@ export function useDailyPlan(userId: string | undefined, date: string, { onChang
   const [isResetting, setIsResetting] = useState(false)
   const [resetFailure, setResetFailure] = useState<string | null>(null)
 
+  // F028 Plan ahead: request in flight, and a failure for one date.
+  const [isPlanning, setIsPlanning] = useState(false)
+  const [planFailure, setPlanFailure] = useState<string | null>(null)
+
   // The routine on screen: the "before" of the next recorded change (F018).
   const shownRef = useRef<DailyRoutine | null>(null)
   const [savingCount, setSavingCount] = useState(0)
@@ -156,6 +160,20 @@ export function useDailyPlan(userId: string | undefined, date: string, { onChang
     }
   }
 
+  // F028: create a future day from the default routine; the day is new, so there is nothing to undo.
+  const planDay = async () => {
+    setIsPlanning(true)
+    setPlanFailure(null)
+    try {
+      show(await ensureDailyRoutine(userId as string, date))
+    } catch (error) {
+      console.error('Failed to plan the day:', error)
+      setPlanFailure(date)
+    } finally {
+      setIsPlanning(false)
+    }
+  }
+
   // F022: a Buddy reply that changed this day is one undo step (F018). The reflection reloads itself.
   useBuddyChanges((changes) => {
     if (hasDay(changes, date)) void refresh({ label: BUDDY_CHANGES_LABEL })
@@ -172,5 +190,5 @@ export function useDailyPlan(userId: string | undefined, date: string, { onChang
   const now = new Date()
   const shownRoutine = routine && { ...routine, tasks: routine.tasks.map((task) => ({ ...task, completed: shownDone(task, date, now) })) }
 
-  return { routine: shownRoutine, loadError, isResetting, resetFailure, refresh, history, submitTask, persistTasks, deleteTask, toggleComplete, resetDay }
+  return { routine: shownRoutine, loadError, isResetting, resetFailure, planDay, isPlanning, planFailure, refresh, history, submitTask, persistTasks, deleteTask, toggleComplete, resetDay }
 }

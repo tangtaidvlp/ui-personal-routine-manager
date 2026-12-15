@@ -22,8 +22,8 @@ export function resetAppConfig(): void {
   pending = null
 }
 
-/** `reflectionEnabled` is false while loading and on error. */
-export function useAppConfig(): { reflectionEnabled: boolean } {
+/** `reflectionEnabled` is false and `aheadPlanDays` null while loading and on error. */
+export function useAppConfig(): { reflectionEnabled: boolean; aheadPlanDays: number | null } {
   const [config, setConfig] = useState<AppConfig | null>(loaded)
   useEffect(() => {
     let active = true
@@ -32,5 +32,5 @@ export function useAppConfig(): { reflectionEnabled: boolean } {
     })
     return () => { active = false }
   }, [])
-  return { reflectionEnabled: config?.reflectionEnabled === true }
+  return { reflectionEnabled: config?.reflectionEnabled === true, aheadPlanDays: config?.aheadPlanDays ?? null }
 }
