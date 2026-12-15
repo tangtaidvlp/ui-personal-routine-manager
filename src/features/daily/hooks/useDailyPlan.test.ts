@@ -36,6 +36,19 @@ describe('useDailyPlan', () => {
     expect(result.current.loadError).toBeInstanceOf(Error)
   })
 
+  it('ignores a late response for the previous date', async () => {
+    let resolveOld: (routine: DailyRoutine) => void = () => {}
+    const next: DailyRoutine = { id: 'r2', date: '2026-03-02', tasks: [] }
+    mocked.fetchDailyRoutine.mockImplementation((_user, date) =>
+      date === '2026-03-01' ? new Promise((resolve) => { resolveOld = resolve }) : Promise.resolve(next),
+    )
+    const { result, rerender } = renderHook(({ date }) => useDailyPlan('u1', date), { initialProps: { date: '2026-03-01' } })
+    rerender({ date: '2026-03-02' })
+    await waitFor(() => expect(result.current.routine).toEqual(next))
+    await act(async () => resolveOld(withId))
+    expect(result.current.routine).toEqual(next)
+  })
+
   it('does not load without a user', () => {
     renderHook(() => useDailyPlan(undefined, '2026-03-01'))
     expect(mocked.fetchDailyRoutine).not.toHaveBeenCalled()

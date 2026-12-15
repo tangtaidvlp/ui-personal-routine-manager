@@ -46,6 +46,10 @@ export function useDailyPlan(userId: string | undefined, date: string, { onChang
   const [savingCount, setSavingCount] = useState(0)
   const historyKey = userId ? undoKey(userId, 'daily', date) : null
 
+  // A response for a date the user has left must not overwrite the date now shown.
+  const dateRef = useRef(date)
+  dateRef.current = date
+
   const show = (next: DailyRoutine) => {
     shownRef.current = next
     setRoutine(next)
@@ -58,12 +62,14 @@ export function useDailyPlan(userId: string | undefined, date: string, { onChang
     }
     try {
       const next = await fetchDailyRoutine(userId, date)
+      if (date !== dateRef.current) return
       if (record && shownRef.current?.date === next.date) {
         recordUndoStep(historyKey, shownRef.current, next, record.label)
       }
       show(next)
       setLoadError(null)
     } catch (error) {
+      if (date !== dateRef.current) return
       console.error('Failed to fetch daily routine:', error)
       setLoadError(error)
       show({ date, tasks: [] })
@@ -165,8 +171,11 @@ export function useDailyPlan(userId: string | undefined, date: string, { onChang
     setIsPlanning(true)
     setPlanFailure(null)
     try {
-      show(await ensureDailyRoutine(userId as string, date))
+      const ensured = await ensureDailyRoutine(userId as string, date)
+      if (date !== dateRef.current) return
+      show(ensured)
     } catch (error) {
+      if (date !== dateRef.current) return
       console.error('Failed to plan the day:', error)
       setPlanFailure(date)
     } finally {
