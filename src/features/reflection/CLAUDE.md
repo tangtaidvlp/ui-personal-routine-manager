@@ -3,7 +3,7 @@
 Rationale: `specs/.done.F007-reflection/` (API contract `contracts/reflection-api.md`, mirrored by `types/reflection.ts`).
 
 ## App switch (F024, `features/app-config/`)
-- `useAppConfig()` returns `{ reflectionEnabled }` from `GET /api/v1/app-config`: one shared request per app load (module cache; `resetAppConfig()` for tests); false while loading and on error.
+- `useAppConfig()` returns `{ reflectionEnabled, aheadPlanDays }` (aheadPlanDays null while loading and on error; F028) from `GET /api/v1/app-config`: one shared request per app load (module cache; `resetAppConfig()` for tests); false while loading and on error.
 - While false, `DailyRoutinePage` hides the Reflection switch and `useReflectionMode(…, enabled)` never turns on.
 
 ## Mode

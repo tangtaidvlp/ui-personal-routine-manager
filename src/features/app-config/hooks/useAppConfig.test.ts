@@ -18,16 +18,18 @@ describe('useAppConfig', () => {
     mocked.fetchAppConfig.mockReturnValue(new Promise(() => {}))
     const { result } = renderHook(() => useAppConfig())
     expect(result.current.reflectionEnabled).toBe(false)
+    expect(result.current.aheadPlanDays).toBeNull()
   })
 
   it('is true when loaded on', async () => {
-    mocked.fetchAppConfig.mockResolvedValue({ reflectionEnabled: true })
+    mocked.fetchAppConfig.mockResolvedValue({ reflectionEnabled: true, aheadPlanDays: 7 })
     const { result } = renderHook(() => useAppConfig())
     await waitFor(() => expect(result.current.reflectionEnabled).toBe(true))
+    expect(result.current.aheadPlanDays).toBe(7)
   })
 
   it('is false when loaded off, with one shared request', async () => {
-    mocked.fetchAppConfig.mockResolvedValue({ reflectionEnabled: false })
+    mocked.fetchAppConfig.mockResolvedValue({ reflectionEnabled: false, aheadPlanDays: 7 })
     const first = renderHook(() => useAppConfig())
     const second = renderHook(() => useAppConfig())
     await waitFor(() => expect(mocked.fetchAppConfig).toHaveBeenCalledTimes(1))

@@ -27,8 +27,9 @@ import UndoNotices from '../../undo/components/UndoNotices.tsx'
 import UndoRedoButtons from '../../undo/components/UndoRedoButtons.tsx'
 import { useUndoShortcuts } from '../../undo/hooks/useUndoShortcuts.ts'
 import { useDailyPlan } from '../hooks/useDailyPlan.ts'
+import PlanAheadPrompt from '../components/PlanAheadPrompt.tsx'
 import DateNav from '../components/DateNav.tsx'
-import { nextDefaultDraftTask, parseDateInputValue } from '../utils/dateInput.ts'
+import { daysBetween, nextDefaultDraftTask, parseDateInputValue } from '../utils/dateInput.ts'
 import type { BoardProps, BoardTask, TaskDraft } from '../../board/types/board.ts'
 
 const noop = () => {}
@@ -42,8 +43,8 @@ type TaskModalState = { mode: 'create' | 'edit'; draft: TaskDraft | BoardTask; t
 
 function DailyRoutinePage() {
   const userId = useShellContext().user?.id as string // pages render only for a signed-in user
-  const { selectedDate, isToday, isPast, isFuture, setDate, shift, goToday } = useSelectedDate()
-  const { reflectionEnabled } = useAppConfig() // F024: Reflection can be switched off app-wide
+  const { selectedDate, isToday, isPast, isFuture, todayValue, setDate, shift, goToday } = useSelectedDate()
+  const { reflectionEnabled, aheadPlanDays } = useAppConfig() // F024: Reflection can be switched off app-wide
   const reflection = useReflectionMode(userId, selectedDate, isFuture, reflectionEnabled)
   const { inReflection, reflectionReady } = reflection
   useBuddyPage(inReflection ? { kind: 'REFLECTION', date: selectedDate } : { kind: 'TODAY', date: selectedDate })
@@ -113,6 +114,9 @@ function DailyRoutinePage() {
     : null
   const selectedDay = parseDateInputValue(selectedDate)
   const routineLabel = routineTypeLabel(routineTypeForDate(selectedDay))
+  // F028: a future day without a plan shows a prompt instead of the board.
+  const unplanned = isFuture && Boolean(plan.routine) && !plan.routine?.id && !plan.loadError
+  const limitReached = aheadPlanDays !== null && daysBetween(todayValue, selectedDate) > aheadPlanDays
   const addTargetOnFab = reflectionReady ? 'reality' : 'plan'
 
   return (
@@ -154,7 +158,15 @@ function DailyRoutinePage() {
               ) : null}
             </div>
           ) : null}
-          {layout === 'compare' ? (
+          {unplanned ? (
+            <PlanAheadPrompt
+              limitReached={limitReached}
+              aheadPlanDays={aheadPlanDays}
+              isPlanning={plan.isPlanning}
+              failed={plan.planFailure === selectedDate}
+              onPlan={plan.planDay}
+            />
+          ) : layout === 'compare' ? (
             <CompareBoards
               planRoutine={plan.routine}
               realityRoutine={realityRoutine}
@@ -201,16 +213,18 @@ function DailyRoutinePage() {
 
       </main>
 
-      <div className="ob-fab-group">
-        <FabButton
-          onClick={() => {
-            if (inReflection && !reflectionReady) {
-              return
-            }
-            openCreateTaskModal(addTargetOnFab, nextDefaultDraftTask())
-          }}
-        />
-      </div>
+      {unplanned ? null : (
+        <div className="ob-fab-group">
+          <FabButton
+            onClick={() => {
+              if (inReflection && !reflectionReady) {
+                return
+              }
+              openCreateTaskModal(addTargetOnFab, nextDefaultDraftTask())
+            }}
+          />
+        </div>
+      )}
 
       <TaskEditModal
         isOpen={Boolean(taskModalState)}

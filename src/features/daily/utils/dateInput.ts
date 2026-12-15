@@ -16,6 +16,11 @@ export function parseDateInputValue(value: string): Date {
   return new Date(year, month - 1, day)
 }
 
+/** Whole calendar days from `from` to `to` (both `yyyy-MM-dd`); round absorbs the DST hour. */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((parseDateInputValue(to).getTime() - parseDateInputValue(from).getTime()) / (MINUTES_PER_DAY * 60000))
+}
+
 export function formatTimeOfDay(minutes: number): string {
   const h = Math.floor(minutes / 60).toString().padStart(2, '0')
   const m = Math.floor(minutes % 60).toString().padStart(2, '0')

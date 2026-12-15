@@ -8,7 +8,7 @@ paths:
 - Headless Chromium. Every run registers a fresh user.
 - Helpers (`e2e/helpers.ts`): `registerAndOnboard`, `signUpAndOnboard`, `signIn`, `signOut`, `dismissWalkthrough`, `trackAppConfig`.
 - `registerAndOnboard` waits for the F023 check-in response and closes the auto-opened Buddy panel unless `{ keepCheckIn: true }`.
-- `trackAppConfig(page)` before sign-in; `reflectionEnabled()` then resolves from the app-config response Today loads.
+- `trackAppConfig(page)` before sign-in; `reflectionEnabled()` / `aheadPlanDays()` then resolve from the app-config response Today loads.
 
 ## Backend per journey
 - `buddy-panel`, `morning-check-in`, `reflection`: mock AI, `SPRING_AI_ACTIVE=false`.
@@ -23,4 +23,5 @@ paths:
 - `settings-persistence`: settings survive reload, incl. F021 `showBuddyNoticed` and F023 `morningCheckIn`.
 - `today-board`: live clock, task dialog, "More" menu.
 - `undo` (F018): keys and buttons, delete restored, Cmd+Z in the Buddy input keeps the board, reload clears; Default routine; fits 320px.
+- `ahead-planning` (F028): tomorrow shows "Plan this day" (Timeline and Circle), planning keeps the day; today+N+1 shows the limit (N from app-config).
 - `profile`, `reflection`, `reflection-off`.
