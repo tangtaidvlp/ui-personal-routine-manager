@@ -7,6 +7,7 @@ export {
   CircleViewIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  LightbulbIcon,
   MenuIcon,
   MinusIcon,
   MonitorIcon,
