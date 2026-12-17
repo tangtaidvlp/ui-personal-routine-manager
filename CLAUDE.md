@@ -67,6 +67,7 @@ Visual polish is checked by hand with the feature's `quickstart.md`.
 
 - `settings/utils/settingsSchema.ts` ↔ `UserSettingsRegistry`; Buddy tone ids ↔ the `BuddyTone` enum.
 - `personal-target/utils/goalRules.ts` ↔ `GoalRules` (same messages).
+- `lessons/utils/lessonRules.ts` ↔ `LessonRules` (same messages); the lesson cap comes from the API (`limit`).
 - `board/utils/overlapCap.ts` (max 3 tasks at one minute) ↔ the API's 409.
 - `buddy-chat/utils/buddyReply.ts` ↔ the `BuddyMessageResponse` shape; `buddy-chat/types/buddyPage.ts` (`BuddyPage`, `BuddyChange`) ↔ the F022 contract.
 - `src/utils/routineTypeForDate.ts` ↔ `DefaultRoutineService` weekday/weekend rule.

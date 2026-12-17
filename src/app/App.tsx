@@ -10,6 +10,7 @@ import AppShell from '../components/layout/AppShell.tsx'
 import OnboardingPage from '../features/onboarding/pages/OnboardingPage.jsx'
 import AuthContext from '../context/AuthContext.ts'
 import ProfilePage from '../features/profile/pages/ProfilePage.tsx'
+import LessonsPage from '../features/lessons/pages/LessonsPage.tsx'
 import PersonalTargetPage from '../features/personal-target/pages/PersonalTargetPage.tsx'
 import SettingsSaveNotice from '../features/settings/components/SettingsSaveNotice.tsx'
 
@@ -74,6 +75,7 @@ function App() {
           <Route path="/today" element={<DailyRoutinePage />} />
           <Route path="/default-routine" element={<DefaultRoutinePage />} />
           <Route path="/personal-setting" element={<PersonalTargetPage />} />
+          <Route path="/lessons" element={<LessonsPage />} />
           <Route path="/analytics" element={<AnalyticsPage />} />
           <Route path="/profile" element={<ProfilePage />} />
         </Route>

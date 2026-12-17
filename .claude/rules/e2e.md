@@ -24,4 +24,5 @@ paths:
 - `today-board`: live clock, task dialog, "More" menu.
 - `undo` (F018): keys and buttons, delete restored, Cmd+Z in the Buddy input keeps the board, reload clears; Default routine; fits 320px.
 - `ahead-planning` (F028): tomorrow shows "Plan this day" (Timeline and Circle), planning keeps the day; today+N+1 shows the limit (N from app-config).
+- `lessons` (F029): add, edit, reload keeps it, delete.
 - `profile`, `reflection`, `reflection-off`.
