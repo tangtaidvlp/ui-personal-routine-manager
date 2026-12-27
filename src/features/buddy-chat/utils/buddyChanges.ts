@@ -37,3 +37,6 @@ export const routineTypesIn = (changes: BuddyChange[]): Array<'DAILY' | 'WEEKEND
 }
 
 export const hasGoals = (changes: BuddyChange[]) => changes.some((change) => change.scope === 'GOALS')
+
+/** A changed day can hold linked blocks, so to-do views reload on it too (F030). */
+export const affectsTodos = (changes: BuddyChange[]) => changes.some((change) => change.scope === 'TODO' || change.scope === 'DAY')

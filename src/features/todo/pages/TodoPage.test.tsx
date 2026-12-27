@@ -1,0 +1,60 @@
+// @vitest-environment jsdom
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom'
+import { expect, it, vi } from 'vitest'
+import TodoPage from './TodoPage.tsx'
+
+const base = { notes: null, dueDate: null, priority: null, durationMinutes: null, categoryId: null, steps: [], done: false, completedAt: null, createdAt: '2026-01-01T00:00:00Z', scheduled: null }
+vi.mock('../api/todos.ts', () => ({
+  fetchTodos: async () => ({ todos: [{ ...base, id: '1', title: 'One' }, { ...base, id: '2', title: 'Two' }], limit: 500 }),
+  fetchDoneTodos: async () => ({ todos: [], hasMore: false }),
+  fetchTodo: async () => ({ ...base, id: '9', title: 'Linked', done: true }),
+  createTodo: async (_u: string, r: object) => ({ ...base, ...r, id: '3' }),
+  updateTodo: async (_u: string, id: string, r: object) => ({ ...base, ...r, id }),
+  setTodoDone: async (_u: string, id: string, done: boolean) => ({ ...base, id, title: 'One', done }),
+  deleteTodo: async () => {},
+  scheduleTodo: async (_u: string, id: string) => ({ ...base, id, title: 'x' }),
+  unscheduleTodo: async (_u: string, id: string) => ({ ...base, id, title: 'x' }),
+}))
+vi.mock('../../task-category/hooks/useTaskCategories.ts', () => ({ useTaskCategories: () => ({ categories: [], status: 'ready', reload: () => {} }) }))
+vi.mock('../../palette/hooks/usePalette.ts', () => ({ usePalette: () => ({ palette: null }) }))
+
+it('keyboard journey: deep link, quick add, steps, tick and delete keep focus', async () => {
+  const user = userEvent.setup()
+  const shell = { user: { id: 'u' }, isMobile: false }
+  render(
+    <MemoryRouter initialEntries={['/todos?open=9']}>
+      <Routes>
+        <Route element={<Outlet context={shell} />}>
+          <Route path="/todos" element={<TodoPage />} />
+        </Route>
+      </Routes>
+    </MemoryRouter>,
+  )
+  await screen.findByRole('dialog')
+  expect(screen.getByLabelText('Title')).toHaveFocus()
+  await user.keyboard('{Escape}')
+  expect(screen.queryByRole('dialog')).toBeNull()
+
+  const input = screen.getByLabelText('New to-do title')
+  await user.type(input, 'Three{Enter}')
+  await screen.findByRole('checkbox', { name: 'Done: Three' })
+  expect(input).toHaveValue('')
+  expect(input).toHaveFocus()
+
+  await user.click(screen.getByRole('button', { name: 'Edit to-do: Two' }))
+  await user.type(screen.getByLabelText('New step'), 'a{Enter}b')
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+  await screen.findByText('Steps 0/2')
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Edit to-do: Two' })).toHaveFocus())
+
+  await user.click(screen.getByRole('checkbox', { name: 'Done: One' }))
+  await waitFor(() => expect(screen.queryByRole('checkbox', { name: 'Done: One' })).toBeNull())
+  expect(document.activeElement?.getAttribute('aria-label')).toMatch(/^Done: /)
+
+  await user.click(screen.getByRole('button', { name: 'Delete to-do: Two' }))
+  await user.click(screen.getByRole('button', { name: 'Delete' }))
+  await waitFor(() => expect(screen.queryByRole('checkbox', { name: 'Done: Two' })).toBeNull())
+  expect(document.activeElement).not.toBe(document.body)
+})

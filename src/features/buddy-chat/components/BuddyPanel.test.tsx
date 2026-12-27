@@ -21,7 +21,7 @@ vi.mock('../../personal-target/api/goals.ts', () => ({ createGoal: vi.fn(), upda
 const history = vi.mocked(fetchBuddyHistory)
 const send = vi.mocked(sendBuddyMessage)
 const msg = (seq: number, role: 'user' | 'assistant', content: string) => ({ seq, role, content, createdAt: '2026-11-30T08:00:00Z' })
-const reply = (text: string, extra: Partial<BuddyReply> = {}): BuddyReply => ({ reply: text, goalProposal: null, changes: [], ...extra })
+const reply = (text: string, extra: Partial<BuddyReply> = {}): BuddyReply => ({ reply: text, goalProposal: null, changes: [], todoDeletion: [], ...extra })
 
 function Harness({ isMobile = false }: { isMobile?: boolean }) {
   const [open, setOpen] = useState(false)

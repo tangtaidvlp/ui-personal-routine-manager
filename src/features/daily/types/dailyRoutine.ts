@@ -14,6 +14,8 @@ export type DailyTask = {
   overlay?: boolean
   /** F026: null/absent = uncategorised. */
   categoryId?: string | null
+  /** F030: the linked to-do; the server ignores it on add and update. */
+  todoId?: string | null
 }
 
 export type DailyRoutine = {

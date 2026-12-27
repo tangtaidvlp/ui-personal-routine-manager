@@ -22,3 +22,4 @@ Rationale: `specs/.done.F018-undo-action/`.
 ## UI
 - Shortcuts (`useUndoShortcuts`, `utils/undoShortcut.ts`): Cmd/Ctrl+Z, Cmd/Ctrl+Shift+Z, Cmd/Ctrl+Y; ignored in text fields and while an `aria-modal` dialog is open.
 - `UndoRedoButtons` sit at the toolbar's left end (after the clock) so "More" stays last. `UndoNotices` render outside the toolbar (its container query traps fixed elements).
+- F030: `TaskSnapshot.todoId` is not diffed; it is sent only on `create[]`, so the server relinks the to-do.

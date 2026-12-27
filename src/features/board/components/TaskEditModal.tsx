@@ -1,9 +1,10 @@
-import { useEffect, useId, useState, type CSSProperties, type FormEvent } from 'react'
+import { useEffect, useId, useState, type FormEvent } from 'react'
 import { ApiError } from '../../../lib/api.ts'
 import styles from './TaskEditModal.module.css'
 import ConfirmDialog from '../../../components/ConfirmDialog.tsx'
 import PaletteSwatches from '../../palette/components/PaletteSwatches.tsx'
-import { resolveTaskColor } from '../../palette/utils/taskColor.ts'
+import { Link } from 'react-router-dom'
+import CategoryPills from '../../task-category/components/CategoryPills.tsx'
 import { usePalette } from '../../palette/hooks/usePalette.ts'
 import { endsLabel, joinDuration, splitDuration } from '../utils/duration.ts'
 import { mayCrossMidnight } from '../utils/overnight.ts'
@@ -21,6 +22,8 @@ export type TaskFormValue = {
   overlay?: boolean
   /** F026: null = uncategorised. */
   categoryId?: string | null
+  /** F030: the linked to-do; shown as a link, not saved. */
+  todoId?: string | null
 }
 
 /** "HH:mm" → minutes from 00:00. */
@@ -59,7 +62,6 @@ function TaskEditModal({ isOpen, mode, draftTask, onClose, onSubmitTask, onSaved
   const [color, setColor] = useState<string | null>(null)
   const [overlay, setOverlay] = useState(false)
   const overlayId = useId()
-  const categoryGroup = useId()
   const [categoryId, setCategoryId] = useState('')
   const { palette } = usePalette()
   const [error, setError] = useState<string | null>(null)
@@ -207,25 +209,7 @@ function TaskEditModal({ isOpen, mode, draftTask, onClose, onSubmitTask, onSaved
               </div>
             )}
 
-            {categories && (
-              <fieldset className={`ob-modal-field ${styles.categories}`}>
-                <legend>Category</legend>
-                <div className={styles.pills}>
-                  {[{ id: '', name: 'No category', color: null }, ...categories].map((category) => (
-                    <label key={category.id} className={styles.pill} style={resolveTaskColor(category.color, palette) as CSSProperties} title={category.name}>
-                      <input
-                        type="radio"
-                        name={categoryGroup}
-                        className={styles.pillInput}
-                        checked={categoryId === category.id}
-                        onChange={() => setCategoryId(category.id)}
-                      />
-                      <span className={styles.pillText}>{category.name}</span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-            )}
+            {categories && <CategoryPills categories={categories} value={categoryId} onChange={setCategoryId} />}
 
             {showOverlay && (
               <div className={styles.overlayRow}>
@@ -259,6 +243,12 @@ function TaskEditModal({ isOpen, mode, draftTask, onClose, onSubmitTask, onSaved
                 <span>Color</span>
                 <PaletteSwatches value={color} onChange={setColor} palette={palette} />
               </div>
+            )}
+
+            {draftTask?.todoId && (
+              <Link className={styles.todoLink} to={`/todos?open=${encodeURIComponent(draftTask.todoId)}`}>
+                Open to-do
+              </Link>
             )}
 
             <div className="ob-modal-actions">

@@ -31,6 +31,7 @@ export function toSnapshot(task: BoardTask): TaskSnapshot | null {
     overlay: task.overlay ?? false,
     categoryId: task.categoryId ?? null,
     ...(typeof task.completed === 'boolean' ? { completed: task.completed } : {}),
+    ...(task.todoId ? { todoId: task.todoId } : {}),
   }
 }
 
@@ -95,7 +96,10 @@ function requestFor(step: UndoStep, target: 'before' | 'after'): TaskChanges {
   for (const change of step.changes) {
     const wanted = change[target]
     const current = change[other]
-    if (wanted && current) request.update.push({ ...toInput(wanted), id: current.id })
+    if (wanted && current) {
+      const { todoId: _todoId, ...input } = toInput(wanted)
+      request.update.push({ ...input, id: current.id })
+    }
     else if (wanted) request.create.push(toInput(wanted))
     else if (current) request.delete.push(current.id)
   }

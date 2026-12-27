@@ -10,3 +10,4 @@ Rationale: F010, F012 under `specs/.done.*`.
 ## Reset day (F012, `specs/.done.F012-make-reset-day-reset-to-default-routine/`)
 - Today only: `ConfirmDialog`, then `resetDailyRoutine` (server replaces the plan with a fresh copy of the default routine; weekend days use the Weekend routine if it has tasks) and `afterPlanChange`.
 - Disabled on past dates; not offered while the single board shows Reality; in Compare it acts on the plan.
+- F030: `TodoPanel` (`features/todo`) sits beside the board unless reflecting, on a past day or on an unplanned day. Its schedule, unschedule and tick run through `useDailyPlan().change`; `revision` rises each time a plan is shown and reloads the panel.

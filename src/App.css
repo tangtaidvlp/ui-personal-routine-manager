@@ -1675,6 +1675,15 @@
   background: var(--color-bg-app);
 }
 
+/* F030: the to-do panel takes a column beside the board. */
+.dr-page[data-todo-panel] {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.dr-page[data-todo-panel] > .page-header {
+  grid-column: 1 / -1;
+}
+
 /* The board is placed straight on the page grid. */
 .dr-main {
   display: contents;

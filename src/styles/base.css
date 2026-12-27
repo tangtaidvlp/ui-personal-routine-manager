@@ -137,7 +137,7 @@ a {
 .ui-btn.is-active {
   background: var(--color-accent-soft);
   border-color: var(--color-accent-soft);
-  color: var(--color-accent);
+  color: var(--color-accent-text);
 }
 
 .ui-icon-btn {

@@ -13,12 +13,12 @@ const update = {
 
 describe('parseBuddyReply', () => {
   it('reads a plain reply', () => {
-    expect(parseBuddyReply({ reply: 'Done!' })).toEqual({ reply: 'Done!', goalProposal: null, changes: [] })
-    expect(parseBuddyReply({ reply: 'Done!', goalProposal: null })).toEqual({ reply: 'Done!', goalProposal: null, changes: [] })
+    expect(parseBuddyReply({ reply: 'Done!' })).toEqual({ reply: 'Done!', goalProposal: null, changes: [], todoDeletion: [] })
+    expect(parseBuddyReply({ reply: 'Done!', goalProposal: null })).toEqual({ reply: 'Done!', goalProposal: null, changes: [], todoDeletion: [] })
   })
 
   it('reads an ADD proposal', () => {
-    expect(parseBuddyReply({ reply: 'Confirm below.', goalProposal: add })).toEqual({ reply: 'Confirm below.', goalProposal: add, changes: [] })
+    expect(parseBuddyReply({ reply: 'Confirm below.', goalProposal: add })).toEqual({ reply: 'Confirm below.', goalProposal: add, changes: [], todoDeletion: [] })
   })
 
   it('reads an UPDATE proposal with the current goal', () => {
@@ -38,7 +38,7 @@ describe('parseBuddyReply', () => {
       [],
     ]
     for (const goalProposal of malformed) {
-      expect(parseBuddyReply({ reply: 'ok', goalProposal })).toEqual({ reply: 'ok', goalProposal: null, changes: [] })
+      expect(parseBuddyReply({ reply: 'ok', goalProposal })).toEqual({ reply: 'ok', goalProposal: null, changes: [], todoDeletion: [] })
     }
   })
 
@@ -66,5 +66,13 @@ describe('parseBuddyReply', () => {
     for (const data of [null, undefined, {}, { reply: 3 }, 'text']) {
       expect(() => parseBuddyReply(data)).toThrow(ApiError)
     }
+  })
+
+  it('reads the TODO change and the to-do deletion proposal, dropping malformed items', () => {
+    const todoDeletion = [{ id: 't-1', title: 'Buy milk' }, { id: '', title: 'x' }, { id: 't-2' }, null, 'x']
+    const parsed = parseBuddyReply({ reply: 'ok', changes: [{ scope: 'TODO' }], todoDeletion })
+    expect(parsed.changes).toEqual([{ scope: 'TODO' }])
+    expect(parsed.todoDeletion).toEqual([{ id: 't-1', title: 'Buy milk' }])
+    expect(parseBuddyReply({ reply: 'ok', todoDeletion: 'all' }).todoDeletion).toEqual([])
   })
 })

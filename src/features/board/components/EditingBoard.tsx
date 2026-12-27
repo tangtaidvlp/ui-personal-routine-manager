@@ -1,8 +1,8 @@
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent, type PointerEvent } from 'react'
 import styles from './EditingBoard.module.css'
 import ConfirmDialog from '../../../components/ConfirmDialog.tsx'
-import { CheckIcon } from '../../../components/icons/index.ts'
+import { CheckIcon, ChecklistIcon } from '../../../components/icons/index.ts'
 import { formatMinutesLeft, nowAndNext } from '../utils/nowAndNext.ts'
 import {
   minutesForScrollTop,
@@ -19,10 +19,11 @@ import { formatTime, parseTime } from '../utils/dragSession.ts'
 import type { DragChange } from '../utils/dragPreview.ts'
 import { useTaskDrag } from '../hooks/useTaskDrag.ts'
 import { layoutLanes } from '../utils/taskLanes.ts'
+import { dropStartMinutes } from '../utils/dropStart.ts'
 import { mayCrossMidnight } from '../utils/overnight.ts'
 import BoardNotice from './BoardNotice.tsx'
 import BoardToolbar from './BoardToolbar.tsx'
-import type { BoardProps, BoardTask } from '../types/board.ts'
+import { TASK_DRAFT_DRAG_TYPE, type BoardProps, type BoardTask } from '../types/board.ts'
 import { categoryName } from '../../task-category/utils/categoryName.ts'
 import DayCategoryBar from './DayCategoryBar.tsx'
 
@@ -92,6 +93,7 @@ function EditingBoard<T extends BoardTask>({
   resetDisabled = false,
   scrollContainerRef,
   showCompletion = true,
+  dropDraft = null,
 }: BoardProps<T>) {
   // Task colours come from the backend palette; the stylesheet picks the light/dark pair (specs/F005).
   const { palette } = usePalette()
@@ -140,6 +142,8 @@ function EditingBoard<T extends BoardTask>({
     dismissNotice,
   } = useTaskDrag({ tasks, pushMode: sharedPushMode, onTogglePushMode, onPersistTaskChange })
   const pointerRef = useRef<DragPointer | null>(null)
+  // F030: where the task dragged in from outside would start.
+  const [dropStart, setDropStart] = useState<number | null>(null)
 
 const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(() => {
     return {}
@@ -251,6 +255,33 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
     const startMinutes = clamp(snapped, 0, MINUTES_PER_DAY - 30)
 
     onRequestCreateTask({ name: '', startTime: formatTime(startMinutes), durationMinutes: 30 })
+  }
+
+  /** The start under the pointer, or null when this drag can't be dropped here. */
+  const draftStartAt = (event: DragEvent) => {
+    if (!dropDraft || isPending || !trackRef.current || !event.dataTransfer.types.includes(TASK_DRAFT_DRAG_TYPE)) return null
+    const offsetY = event.clientY - trackRef.current.getBoundingClientRect().top
+    return dropStartMinutes(offsetY, minutesPerPixel, dropDraft.durationMinutes)
+  }
+
+  const handleDraftOver = (event: DragEvent) => {
+    const start = draftStartAt(event)
+    if (start === null) return
+    event.preventDefault()
+    setDropStart(start)
+  }
+
+  // Also fires when the pointer moves between children; only leaving the track clears the ghost.
+  const handleDraftLeave = (event: DragEvent) => {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropStart(null)
+  }
+
+  const handleDraftDrop = (event: DragEvent) => {
+    const start = draftStartAt(event)
+    setDropStart(null)
+    if (start === null) return
+    event.preventDefault()
+    dropDraft?.onDrop(formatTime(start))
   }
 
   const clearPress = () => {
@@ -427,6 +458,9 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
             style={{ height: `${boardHeightPx}px` }}
             data-saving={isPending ? 'true' : undefined}
             onClick={handleTrackClick}
+            onDragOver={handleDraftOver}
+            onDragLeave={handleDraftLeave}
+            onDrop={handleDraftDrop}
             onContextMenu={(event) => {
               // A long press must not open the browser menu while it waits to become a drag.
               if (pressRef.current || armedRef.current) event.preventDefault()
@@ -510,7 +544,10 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
                     }}
                   >
                     <div className={styles.taskContent}>
-                      <span className="ob-board-task-name">{task.name}</span>
+                      <span className="ob-board-task-name">
+                        {task.todoId ? <ChecklistIcon size={12} title="From your to-do list" className={styles.todoMark} /> : null}
+                        {task.name}
+                      </span>
                       <span className="ob-board-task-time">
                         {formatTime(taskStartTime)} – {formatTime(taskEndTime)} · {showTaskDuration(taskDuration)}
                         {category ? ` · ${category}` : ''}
@@ -578,6 +615,17 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
                 })
               })()}
             </div>
+
+            {dropDraft && dropStart !== null && (
+              <div className="ob-board-task-layer" style={{ pointerEvents: 'none' }} aria-hidden="true">
+                <div
+                  className={styles.dropGhost}
+                  style={{ top: `${(dropStart * 100) / MINUTES_PER_DAY}%`, height: `${(dropDraft.durationMinutes * 100) / MINUTES_PER_DAY}%` }}
+                >
+                  {formatTime(dropStart)} – {formatTime(dropStart + dropDraft.durationMinutes)}
+                </div>
+              </div>
+            )}
 
             {draggedShown && (() => {
               // While dragging: start and end times and the duration in the time column (F017, resources/drag-time-indicator.png).
