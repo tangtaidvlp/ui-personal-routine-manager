@@ -1,9 +1,9 @@
 import { ApiError } from '../../../lib/api.ts'
 import type { BuddyChange } from '../types/buddyPage.ts'
-import type { BuddyReply, GoalProposal } from '../types/buddyReply.ts'
+import type { BuddyReply, GoalProposal, TodoDeletion } from '../types/buddyReply.ts'
 
 /**
- * Reads a Buddy chat response `{ reply, goalProposal, changes }` (specs/F013
+ * Reads a Buddy chat response `{ reply, goalProposal, changes, todoDeletion }` (specs/F013
  * contracts/buddy-chat-goal-proposal.md §1). A missing reply text is an error, as before F013;
  * a malformed proposal is dropped so the reply still shows.
  */
@@ -12,7 +12,7 @@ export function parseBuddyReply(data: unknown): BuddyReply {
   if (!value || typeof value.reply !== 'string') {
     throw new ApiError(502, 'Invalid AI response payload')
   }
-  return { reply: value.reply, goalProposal: parseGoalProposal(value.goalProposal), changes: parseChanges(value.changes) }
+  return { reply: value.reply, goalProposal: parseGoalProposal(value.goalProposal), changes: parseChanges(value.changes), todoDeletion: parseTodoDeletion(value.todoDeletion) }
 }
 
 const ROUTINE_TYPES = ['DAILY', 'WEEKEND']
@@ -27,9 +27,19 @@ function parseChanges(raw: unknown): BuddyChange[] {
       changes.push({ scope: value.scope, date: value.date })
     } else if (value.scope === 'ROUTINE' && typeof value.routineType === 'string' && ROUTINE_TYPES.includes(value.routineType)) {
       changes.push({ scope: 'ROUTINE', routineType: value.routineType as 'DAILY' | 'WEEKEND' })
+    } else if (value.scope === 'TODO') {
+      changes.push({ scope: 'TODO' })
     }
   }
   return changes
+}
+
+function parseTodoDeletion(raw: unknown): TodoDeletion[] {
+  if (!Array.isArray(raw)) return []
+  return raw.flatMap((item) => {
+    const value = item && typeof item === 'object' ? (item as Record<string, unknown>) : {}
+    return typeof value.id === 'string' && value.id && typeof value.title === 'string' ? [{ id: value.id, title: value.title }] : []
+  })
 }
 
 function optionalText(raw: unknown): string | null | undefined {

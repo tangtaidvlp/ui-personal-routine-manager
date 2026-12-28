@@ -3,8 +3,10 @@ import EditingBoard from '../../board/components/EditingBoard.tsx'
 import RadialBoard from '../../radial-view/components/RadialBoard.tsx'
 import BoardViewSwitch from '../../radial-view/components/BoardViewSwitch.tsx'
 import { useDevicePreference } from '../../../hooks/useDevicePreference.ts'
-import { BOARD_VIEW_KEY, BOARD_VIEWS } from '../../../lib/devicePreference.ts'
+import { BOARD_VIEW_KEY, BOARD_VIEWS, TODO_PANEL_KEY, TODO_PANEL_STATES } from '../../../lib/devicePreference.ts'
 import { useTaskCategories } from '../../task-category/hooks/useTaskCategories.ts'
+import TodoPanel from '../../todo/components/TodoPanel.tsx'
+import { ChecklistIcon } from '../../../components/icons/index.ts'
 import TaskEditModal from '../../board/components/TaskEditModal.tsx'
 import FabButton from '../../../components/FabButton.tsx'
 import { useBuddyPage } from '../../buddy-chat/utils/buddyPageStore.ts'
@@ -30,9 +32,10 @@ import { useDailyPlan } from '../hooks/useDailyPlan.ts'
 import PlanAheadPrompt from '../components/PlanAheadPrompt.tsx'
 import DateNav from '../components/DateNav.tsx'
 import { daysBetween, nextDefaultDraftTask, parseDateInputValue } from '../utils/dateInput.ts'
-import type { BoardProps, BoardTask, TaskDraft } from '../../board/types/board.ts'
+import type { BoardProps, BoardTask, DropDraft, TaskDraft } from '../../board/types/board.ts'
 
 const noop = () => {}
+const TODO_PANEL_ID = 'today-todo-panel'
 
 // F007 FR-012: Plan and Reality side by side from this width; one board below it.
 const COMPARE_MEDIA_QUERY = '(min-width: 1280px)'
@@ -65,6 +68,9 @@ function DailyRoutinePage() {
   // Narrow screens: the reality task whose plan-vs-reality pop-up is open (FR-012a).
   const [popupTaskId, setPopupTaskId] = useState<string | null>(null)
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false)
+  const [todoPanelState, setTodoPanelState] = useDevicePreference(TODO_PANEL_KEY, TODO_PANEL_STATES, 'closed')
+  // F030: the to-do being dragged from the panel.
+  const [dropDraft, setDropDraft] = useState<DropDraft | null>(null)
   const isWide = useMediaQuery(COMPARE_MEDIA_QUERY)
 
   const openCreateTaskModal = (target: Target, draft: TaskDraft) => setTaskModalState({ mode: 'create', draft, target })
@@ -117,6 +123,9 @@ function DailyRoutinePage() {
   // F028: a future day without a plan shows a prompt instead of the board.
   const unplanned = isFuture && Boolean(plan.routine) && !plan.routine?.id && !plan.loadError
   const limitReached = aheadPlanDays !== null && daysBetween(todayValue, selectedDate) > aheadPlanDays
+  // F030: scheduling is for a plan that exists, today or ahead.
+  const canShowTodos = !inReflection && !isPast && !unplanned && Boolean(plan.routine)
+  const showTodoPanel = canShowTodos && todoPanelState === 'open'
   const addTargetOnFab = reflectionReady ? 'reality' : 'plan'
 
   return (
@@ -125,17 +134,44 @@ function DailyRoutinePage() {
       data-reflection={inReflection ? 'on' : 'off'}
       data-layout={layout}
       data-board-view={boardView}
+      data-todo-panel={showTodoPanel || undefined}
     >
       <PageHeader actions={<BoardViewSwitch value={boardView} onChange={setBoardView} />}>
         <p className="dr-breadcrumb">
           {isToday ? 'Today' : selectedDay.toLocaleDateString('en-GB', { weekday: 'long' })} · {routineLabel}
           {inReflection ? <span className="rf-badge">Reality</span> : null}
         </p>
-        <DateNav date={selectedDate} isToday={isToday} onShift={shift} onPick={setDate} onToday={goToday} />
+        <DateNav date={selectedDate} isToday={isToday} onShift={shift} onPick={setDate} onToday={goToday}>
+          {canShowTodos ? (
+            <button
+              type="button"
+              className={showTodoPanel ? 'ui-btn is-active' : 'ui-btn'}
+              title="To-dos"
+              aria-label="To-dos"
+              aria-expanded={showTodoPanel}
+              aria-controls={showTodoPanel ? TODO_PANEL_ID : undefined}
+              onClick={() => setTodoPanelState(showTodoPanel ? 'closed' : 'open')}
+            >
+              <ChecklistIcon size={16} />
+              <span className="dr-todo-label">To-dos</span>
+            </button>
+          ) : null}
+        </DateNav>
         {isFuture && reflection.reflectionOn ? <p className="rf-mode-hint">{FUTURE_REFLECTION_HINT}</p> : null}
       </PageHeader>
 
       <main className="dr-main">
+        {showTodoPanel ? (
+          <TodoPanel
+            id={TODO_PANEL_ID}
+            userId={userId}
+            date={selectedDate}
+            canDrag={boardView === 'vertical'}
+            revision={plan.revision}
+            change={plan.change}
+            onDropDraftChange={setDropDraft}
+          />
+        ) : null}
         <section className="dr-canvas-card">
           {plan.resetFailure === selectedDate ? (
             <p className="rf-note-error" role="alert">Couldn't reset the day. Nothing was changed.</p>
@@ -185,6 +221,7 @@ function DailyRoutinePage() {
               // recorded yet) the plan is shown view-only, so reflection mode never edits the plan.
               routine={reflectionReady ? realityRoutine : plan.routine}
               categories={categories}
+              dropDraft={showTodoPanel ? dropDraft : null}
               pushMode={pushMode}
               onTogglePushMode={() => setPushMode(!pushMode)}
               {...(reflectionReady ? realityHandlers : inReflection ? {} : planHandlers)}

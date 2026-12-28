@@ -60,3 +60,7 @@ Timeline board, toolbar and task dialog, shared by Today, Default routine, Onboa
 - `components/DayCategoryBar.tsx`: storage-style bar of planned time per category (hours inside wide segments, free time) + legend. No card or title.
 - Both boards (`EditingBoard`, `RadialBoard`) render it as a sibling above the board, since every parent stacks the board in a column.
 - Math in `utils/dayCategoryShare.ts`: planned time, not done; unknown category = Uncategorised; scale = max(24 h, planned). Colours as Analytics (`usePalette`).
+
+## To-do blocks (F030)
+- `dropDraft` (Timeline only): while set, the track accepts a native drag of type `TASK_DRAFT_DRAG_TYPE`, showing a ghost; start = `utils/dropStart.ts` (5-minute snap, ends by 24:00). Ignored while a save is pending.
+- A task with `todoId` shows a checklist mark; `TaskEditModal` links to `/todos?open=<id>`.

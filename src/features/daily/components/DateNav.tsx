@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { ChevronLeftIcon, ChevronRightIcon } from '../../../components/icons/index.ts'
 import { parseDateInputValue } from '../utils/dateInput.ts'
 
@@ -13,10 +13,12 @@ type DateNavProps = {
   onShift: (deltaDays: number) => void
   onPick: (date: string) => void
   onToday: () => void
+  /** Extra controls after the Today button. */
+  children?: ReactNode
 }
 
 /** Previous / date (click to pick) / next / Today. */
-function DateNav({ date, isToday, onShift, onPick, onToday }: DateNavProps) {
+function DateNav({ date, isToday, onShift, onPick, onToday, children }: DateNavProps) {
   const dateInputRef = useRef<HTMLInputElement>(null)
   const day = parseDateInputValue(date)
 
@@ -63,6 +65,7 @@ function DateNav({ date, isToday, onShift, onPick, onToday }: DateNavProps) {
       <button type="button" className="ui-btn" onClick={onToday} disabled={isToday}>
         Today
       </button>
+      {children}
     </div>
   )
 }

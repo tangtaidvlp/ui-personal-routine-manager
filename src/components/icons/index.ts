@@ -4,6 +4,7 @@ export {
   BarChartIcon,
   CalendarIcon,
   CheckIcon,
+  ChecklistIcon,
   CircleViewIcon,
   ChevronLeftIcon,
   ChevronRightIcon,

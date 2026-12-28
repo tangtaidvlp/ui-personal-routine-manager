@@ -19,6 +19,8 @@ export type BoardTask = {
   overlay?: boolean
   /** F026: null/absent = uncategorised. */
   categoryId?: string | null
+  /** F030: the to-do this block was scheduled from. Read from the server. */
+  todoId?: string | null
 }
 
 export type BoardRoutine<T extends BoardTask = BoardTask> = {
@@ -28,6 +30,12 @@ export type BoardRoutine<T extends BoardTask = BoardTask> = {
 
 /** Where a click on the empty timeline asks for a new task. */
 export type TaskDraft = { name: string; startTime: string; durationMinutes: number }
+
+/** The drag data type that marks a native drag as a task to drop on the timeline (F030). */
+export const TASK_DRAFT_DRAG_TYPE = 'application/x-milos-task-draft'
+
+/** A task being dragged onto the timeline from outside the board. */
+export type DropDraft = { durationMinutes: number; onDrop: (startTime: string) => void }
 
 /**
  * The props every board takes: `EditingBoard` (timeline) and `RadialBoard` (24-hour circle) are
@@ -73,6 +81,8 @@ export type BoardProps<T extends BoardTask = BoardTask> = {
   onPersistTaskChange?: (tasks: BoardTask[]) => unknown
   /** Timeline only. */
   onToggleComplete?: (task: T) => Promise<unknown>
+  /** Timeline only. While set, the timeline accepts a drop of this draft (F030). */
+  dropDraft?: DropDraft | null
   /** Timeline only. */
   onRequestDeleteTask?: (task: T) => Promise<unknown> | void
 }

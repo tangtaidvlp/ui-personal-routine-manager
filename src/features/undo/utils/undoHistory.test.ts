@@ -221,3 +221,26 @@ describe('withoutCategory', () => {
     expect(withoutCategory(history, 'zzz')).toBe(history)
   })
 })
+
+describe('linked to-do (F030)', () => {
+  const linked = snap('a', { todoId: 'todo-1' })
+
+  it('keeps todoId in the snapshot', () => {
+    expect(toSnapshot({ id: 'a', name: 'x', startTime: '09:00', durationMinutes: 30, todoId: 'todo-1' })?.todoId).toBe('todo-1')
+  })
+
+  it('is not a change on its own', () => {
+    expect(diffTasks([linked], [snap('a', { todoId: null })])).toEqual([])
+  })
+
+  it('is sent when the task is re-created', () => {
+    expect(undoRequest(step('s', [{ before: linked, after: null }])).create[0].todoId).toBe('todo-1')
+    expect(redoRequest(step('s', [{ before: null, after: linked }])).create[0].todoId).toBe('todo-1')
+  })
+
+  it('is never sent on an update', () => {
+    const change = step('s', [{ before: linked, after: snap('a', { todoId: 'todo-1', startTime: '10:00' }) }])
+    expect(undoRequest(change).update[0]).not.toHaveProperty('todoId')
+    expect(redoRequest(change).update[0]).not.toHaveProperty('todoId')
+  })
+})

@@ -11,9 +11,13 @@ export type GoalProposal = {
   current: { goal: string; howToHelp: string | null } | null
 }
 
-/** One Buddy chat reply, with an optional goal proposal and what it changed. */
+/** A to-do Buddy proposes to delete; nothing is deleted until the user confirms (F030). */
+export type TodoDeletion = { id: string; title: string }
+
+/** One Buddy chat reply, with an optional goal proposal, to-do deletion proposal and what it changed. */
 export type BuddyReply = {
   reply: string
   goalProposal: GoalProposal | null
   changes: BuddyChange[]
+  todoDeletion: TodoDeletion[]
 }

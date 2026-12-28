@@ -12,3 +12,4 @@ export type BuddyChange =
   | { scope: 'ROUTINE'; routineType: 'DAILY' | 'WEEKEND' }
   | { scope: 'REFLECTION'; date: string }
   | { scope: 'GOALS' }
+  | { scope: 'TODO' }

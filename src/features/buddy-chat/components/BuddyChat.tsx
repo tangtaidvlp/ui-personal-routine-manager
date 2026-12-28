@@ -1,7 +1,7 @@
 import { useRef, useState, useEffect, useLayoutEffect, useCallback, type FormEvent, type ReactNode, type RefObject, type UIEvent } from 'react'
 import ReactMarkdown from 'react-markdown'
 import { nextCursor, prependOlder, toChatItems, type ChatItem } from '../utils/chatHistory.ts'
-import type { GoalProposal } from '../types/buddyReply.ts'
+import type { GoalProposal, TodoDeletion } from '../types/buddyReply.ts'
 import { fetchBuddyHistory, sendBuddyMessage } from '../api/buddyChat.ts'
 import { recordAppEvent } from '../../app-events/api/appEvents.ts'
 import { SendIcon } from '../../../components/icons/index.ts'
@@ -12,8 +12,8 @@ import { appendIfNew, useBuddyMessages } from '../utils/buddyMessages.ts'
 // Load older history when the thread is scrolled to within this many px of the top.
 const LOAD_OLDER_THRESHOLD_PX = 40
 
-/** A bubble, plus the goal proposal Buddy attached to it (shown by `renderProposal`). */
-type ChatBubble = ChatItem & { goalProposal?: GoalProposal | null }
+/** A bubble, plus the proposals Buddy attached to it (shown by the render props). */
+type ChatBubble = ChatItem & { goalProposal?: GoalProposal | null; todoDeletion?: TodoDeletion[] }
 
 function createChatMessage(role: ChatItem['role'], text: string, isError = false): ChatBubble {
   return {
@@ -31,6 +31,8 @@ export type BuddyChatProps = {
   greeting: string
   /** Renders a goal proposal under Buddy's reply (the page supplies the card, so this feature never imports one). */
   renderProposal?: (proposal: GoalProposal) => ReactNode
+  /** Renders the confirm card for to-dos Buddy proposes to delete (F030). */
+  renderTodoDeletion?: (todos: TodoDeletion[]) => ReactNode
   inputRef?: RefObject<HTMLInputElement | null>
 }
 
@@ -40,7 +42,7 @@ export type BuddyChatProps = {
  * page in view; what the reply changed is published to the pages (`publishBuddyChanges`).
  * A goal proposal (F013) in a reply is shown by `renderProposal` as a confirm card under the reply.
  */
-function BuddyChat({ userId, greeting, renderProposal, inputRef: externalInputRef }: BuddyChatProps) {
+function BuddyChat({ userId, greeting, renderProposal, renderTodoDeletion, inputRef: externalInputRef }: BuddyChatProps) {
   const [prompt, setPrompt] = useState('')
   const ownInputRef = useRef<HTMLInputElement>(null)
   const inputRef = externalInputRef ?? ownInputRef
@@ -139,8 +141,8 @@ function BuddyChat({ userId, greeting, renderProposal, inputRef: externalInputRe
       setIsSendingChat(true)
       setMessages((current) => [...current, createChatMessage('user', message)])
       setPrompt('')
-      const { reply, goalProposal, changes } = await sendBuddyMessage(userId, message, currentBuddyPage())
-      setMessages((current) => [...current, { ...createChatMessage('bot', reply), goalProposal }])
+      const { reply, goalProposal, changes, todoDeletion } = await sendBuddyMessage(userId, message, currentBuddyPage())
+      setMessages((current) => [...current, { ...createChatMessage('bot', reply), goalProposal, todoDeletion }])
       publishBuddyChanges(changes)
       recordAppEvent(userId, 'BUDDY_MESSAGE')
     } catch (error) {
@@ -181,6 +183,7 @@ function BuddyChat({ userId, greeting, renderProposal, inputRef: externalInputRe
               <ReactMarkdown>{chat.isError ? `Error: ${chat.text}` : chat.text}</ReactMarkdown>
             </div>
             {chat.goalProposal && renderProposal ? renderProposal(chat.goalProposal) : null}
+            {chat.todoDeletion?.length && renderTodoDeletion ? renderTodoDeletion(chat.todoDeletion) : null}
             <div className="ob-message-spacer"></div>
           </div>
         ))}

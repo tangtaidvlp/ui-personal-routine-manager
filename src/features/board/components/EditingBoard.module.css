@@ -209,3 +209,24 @@
     width: 56px;
   }
 }
+
+/* F030: the mark on a block scheduled from a to-do, and the ghost while one is dragged in. */
+.todoMark {
+  margin-right: var(--space-1);
+  vertical-align: -1px;
+}
+
+.dropGhost {
+  position: absolute;
+  left: 0;
+  right: 0;
+  padding: 0 var(--space-3);
+  border: 2px dashed var(--color-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  opacity: 0.9;
+}

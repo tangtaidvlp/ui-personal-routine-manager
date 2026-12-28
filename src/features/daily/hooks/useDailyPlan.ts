@@ -44,6 +44,8 @@ export function useDailyPlan(userId: string | undefined, date: string, { onChang
   // The routine on screen: the "before" of the next recorded change (F018).
   const shownRef = useRef<DailyRoutine | null>(null)
   const [savingCount, setSavingCount] = useState(0)
+  // F030: raised each time a plan is shown, so views of linked data can reload.
+  const [revision, setRevision] = useState(0)
   const historyKey = userId ? undoKey(userId, 'daily', date) : null
 
   // A response for a date the user has left must not overwrite the date now shown.
@@ -53,6 +55,7 @@ export function useDailyPlan(userId: string | undefined, date: string, { onChang
   const show = (next: DailyRoutine) => {
     shownRef.current = next
     setRoutine(next)
+    setRevision((count) => count + 1)
   }
 
   /** Reloads the plan. With `record`, the difference to what was shown becomes an undo step. */
@@ -199,5 +202,5 @@ export function useDailyPlan(userId: string | undefined, date: string, { onChang
   const now = new Date()
   const shownRoutine = routine && { ...routine, tasks: routine.tasks.map((task) => ({ ...task, completed: shownDone(task, date, now) })) }
 
-  return { routine: shownRoutine, loadError, isResetting, resetFailure, planDay, isPlanning, planFailure, refresh, history, submitTask, persistTasks, deleteTask, toggleComplete, resetDay }
+  return { routine: shownRoutine, loadError, isResetting, resetFailure, planDay, isPlanning, planFailure, refresh, history, change, revision, submitTask, persistTasks, deleteTask, toggleComplete, resetDay }
 }

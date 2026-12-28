@@ -269,3 +269,12 @@ export function LightbulbIcon(props: IconProps) {
     </Icon>
   )
 }
+
+/** To-do nav entry: two ticked lines. */
+export function ChecklistIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3 7l2 2 3-4M3 17l2 2 3-4M12 7h9M12 17h9" />
+    </Icon>
+  )
+}

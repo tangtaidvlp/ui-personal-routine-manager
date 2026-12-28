@@ -13,7 +13,7 @@ Rationale: `specs/F022-unified-buddy-chat/` (API contract `contracts/buddy-chat-
 ## Sending
 - `BuddyChat` (`userId`, `greeting`, `renderProposal`) sends with `sendBuddyMessage(userId, message, currentBuddyPage())`, then `publishBuddyChanges(reply.changes)`.
 - Every Buddy call sends the device time `localTime` "HH:mm" (`src/lib/localTime.ts` → `currentLocalTime()`) so Buddy matches morning/midday/evening (F015).
-- `utils/buddyReply.ts` parses `BuddyReply = { reply, goalProposal, changes }`; a malformed proposal or change is dropped. Proposals aren't stored: after a reload only the reply text remains.
+- `utils/buddyReply.ts` parses `BuddyReply = { reply, goalProposal, changes, todoDeletion }`; a malformed proposal or change is dropped. Proposals aren't stored: after a reload only the reply text remains.
 
 ## Page in view and changes
 - A page calls `useBuddyPage(page)` (`utils/buddyPageStore.ts`): Today/Reflection in `DailyRoutinePage`, `DefaultRoutineEditor` for the active routine, Personal Setting. Unmount resets to `OTHER`.
@@ -28,3 +28,7 @@ Rationale: `specs/F022-unified-buddy-chat/` (API contract `contracts/buddy-chat-
 - `AppShell` calls `useMorningCheckIn(user.id, …)`: one `POST /buddy/check-in` (`api/buddyCheckIn.ts`) per `userId|device date` per tab (module-level key, so StrictMode and remounts never repeat it), on mount and when the tab turns visible on a new date, after `syncTimeZone`. Errors are ignored.
 - The message goes through `publishBuddyMessage` (`utils/buddyMessages.ts`, `appendIfNew` by `seq`) to `BuddyChat`; the shell opens the panel with `auto`: focus stays put on wide screens, moves to "Close Buddy" on phone width.
 - Switch: account setting `morningCheckIn` (Profile → Preferences).
+
+## To-dos (F030)
+- `BuddyPanel` passes `renderTodoDeletion={todoDeletionRenderer()}` (`features/todo`); `BuddyChat` never imports `todo`. The card deletes only on confirm, then publishes `TODO`.
+- To-do views reload on `TODO` and `DAY` (`affectsTodos`).

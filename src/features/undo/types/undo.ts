@@ -14,6 +14,8 @@ export type TaskSnapshot = {
   /** Null = uncategorised (F026). */
   categoryId: string | null
   completed?: boolean
+  /** F030: linked to-do. Sent only when a task is re-created, so the server can relink it; never diffed. */
+  todoId?: string | null
 }
 
 /** Added: `before` is null. Removed: `after` is null. Changed: both, same id. */

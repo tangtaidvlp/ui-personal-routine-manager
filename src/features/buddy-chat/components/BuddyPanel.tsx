@@ -1,12 +1,14 @@
 import { useEffect, useRef } from 'react'
 import { BuddyIcon, PanelRightIcon, XIcon } from '../../../components/icons/index.ts'
 import { goalProposalRenderer } from '../../personal-target/components/renderGoalProposal.tsx'
+import { todoDeletionRenderer } from '../../todo/components/renderTodoDeletion.tsx'
 import { publishBuddyChanges } from '../utils/buddyChanges.ts'
 import BuddyChat from './BuddyChat.tsx'
 import styles from './BuddyPanel.module.css'
 
 const GREETING = 'Hi! I can see the page you are on. Ask me to add, move or check off tasks, or help with your goals.'
 const renderProposal = goalProposalRenderer(() => publishBuddyChanges([{ scope: 'GOALS' }]))
+const renderTodoDeletion = todoDeletionRenderer()
 
 type BuddyPanelProps = {
   userId: string
@@ -104,7 +106,7 @@ function BuddyPanel({ userId, open, onOpenChange, auto = false, isMobile = false
           )}
         </div>
         {everOpened.current ? (
-          <BuddyChat userId={userId} greeting={GREETING} renderProposal={renderProposal} inputRef={inputRef} />
+          <BuddyChat userId={userId} greeting={GREETING} renderProposal={renderProposal} renderTodoDeletion={renderTodoDeletion} inputRef={inputRef} />
         ) : null}
       </aside>
     </>
