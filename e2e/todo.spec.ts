@@ -18,7 +18,7 @@ test('to-do: add, drag to the timeline, tick, untick, undo, schedule by dialog',
 
   // Drag from the panel to 14:00 (the board is 2400px tall at zoom 1.0: 100px per hour).
   await sidebar.getByRole('link', { name: 'Today' }).click()
-  await panel.getByRole('button', { name: 'Show to-dos' }).click()
+  await page.getByRole('button', { name: 'To-dos', exact: true }).click()
   await board.locator('.ob-board-scroll').evaluate((element) => {
     element.scrollTop = 1300
   })

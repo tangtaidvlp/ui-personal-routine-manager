@@ -1,5 +1,4 @@
-import { useEffect, useId, useState, type DragEvent } from 'react'
-import { useDevicePreference } from '../../../hooks/useDevicePreference.ts'
+import { useEffect, useState, type DragEvent } from 'react'
 import { useToday } from '../../../hooks/useToday.ts'
 import { ApiError } from '../../../lib/api.ts'
 import { TASK_DRAFT_DRAG_TYPE, type DropDraft } from '../../board/types/board.ts'
@@ -13,11 +12,10 @@ import ScheduleDialog from './ScheduleDialog.tsx'
 import TodoQuickAdd from './TodoQuickAdd.tsx'
 import styles from './TodoPanel.module.css'
 
-const PANEL_KEY = 'milos.todoPanel'
-const PANEL_STATES = ['open', 'closed'] as const
 const QUICK_ADD_ID = 'todo-panel-add'
 
 type TodoPanelProps = {
+  id: string
   userId: string
   /** The day the board shows (`yyyy-MM-dd`): where a drop lands. */
   date: string
@@ -30,25 +28,16 @@ type TodoPanelProps = {
   onDropDraftChange: (draft: DropDraft | null) => void
 }
 
-/** Open to-dos beside the Today board (F030). Collapsed, it loads nothing. */
-function TodoPanel(props: TodoPanelProps) {
-  const bodyId = useId()
-  const [state, setState] = useDevicePreference(PANEL_KEY, PANEL_STATES, 'closed')
-  const isOpen = state === 'open'
-
+/** Open to-dos beside the Today board (F030). The page's date bar opens and closes it. */
+function TodoPanel({ id, ...listProps }: TodoPanelProps) {
   return (
-    <aside className={styles.panel} data-open={isOpen || undefined} aria-label="To-do list">
-      <button type="button" className="ui-btn" aria-expanded={isOpen} aria-controls={bodyId} onClick={() => setState(isOpen ? 'closed' : 'open')}>
-        {isOpen ? 'Hide to-dos' : 'Show to-dos'}
-      </button>
-      <div id={bodyId} className={styles.body}>
-        {isOpen ? <TodoPanelList {...props} /> : null}
-      </div>
+    <aside id={id} className={styles.panel} aria-label="To-do list">
+      <TodoPanelList {...listProps} />
     </aside>
   )
 }
 
-function TodoPanelList({ userId, date, canDrag, revision, change, onDropDraftChange }: TodoPanelProps) {
+function TodoPanelList({ userId, date, canDrag, revision, change, onDropDraftChange }: Omit<TodoPanelProps, 'id'>) {
   const today = useToday()
   const { todos, status, retry, refresh, create, setDone, schedule, unschedule } = useTodos(userId)
   const [scheduling, setScheduling] = useState<Todo | null>(null)
