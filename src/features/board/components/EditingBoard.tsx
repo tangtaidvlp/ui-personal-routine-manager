@@ -4,7 +4,6 @@ import styles from './EditingBoard.module.css'
 import ConfirmDialog from '../../../components/ConfirmDialog.tsx'
 import { CheckIcon, ChecklistIcon } from '../../../components/icons/index.ts'
 import { formatDuration } from '../../../utils/formatDuration.ts'
-import { formatMinutesLeft, nowAndNext } from '../utils/nowAndNext.ts'
 import {
   minutesForScrollTop,
   scrollTopForMinutes,
@@ -23,6 +22,8 @@ import { layoutLanes } from '../utils/taskLanes.ts'
 import { dropStartMinutes } from '../utils/dropStart.ts'
 import { mayCrossMidnight } from '../utils/overnight.ts'
 import BoardNotice from './BoardNotice.tsx'
+import { MOBILE_QUERY } from '../../../components/layout/useSidebar.ts'
+import { useMediaQuery } from '../../../hooks/useMediaQuery.ts'
 import BoardToolbar from './BoardToolbar.tsx'
 import { TASK_DRAFT_DRAG_TYPE, type BoardProps, type BoardTask } from '../types/board.ts'
 import { categoryName } from '../../task-category/utils/categoryName.ts'
@@ -46,14 +47,11 @@ const clamp = (value: number, min: number, max: number) => Math.max(min, Math.mi
 type DragPointer = { pointerId: number; startClientY: number }
 
 /**
- * `liveClock` (default true): the clock readout, now-line, current-task highlight and Now/Next
- * footer, always following the real time (no pause or time slider, F010). The setup screen
- * passes false: a default routine is a template with no "now", so the board opens at 06:00
- * instead (spec 003).
+ * `liveClock` (default true): now-line and current-task highlight, always following the real time (no pause or
+ * time slider, F010). The setup screen passes false: a default routine is a template with no "now", so the board
+ * opens at 06:00 instead (spec 003).
  *
- * `toolbarActions` (F002): page actions shown at the right end of the toolbar.
- * `toolbarMenuActions` (F010): page tools that fold into the toolbar's "More" menu when it is narrow.
- * `showFooter` (F002, default = liveClock): the "Now … · N min left / Next: … at HH:MM" footer.
+ * The tools row (`toolbar*`, `history`, `onAddTask`) sits above the timeline, under it on phones.
  *
  * Side by side (F007 R11/R12), a parent can share one toolbar between boards:
  * `showToolbar` false hides this board's toolbar; `clock` (from useBoardClock) replaces
@@ -71,7 +69,8 @@ function EditingBoard<T extends BoardTask>({
   toolbarStart = null,
   toolbarActions = null,
   toolbarMenuActions = null,
-  showFooter = liveClock,
+  history,
+  onAddTask,
   onRequestCreateTask,
   onRequestEditTask,
   onPersistTaskChange,
@@ -95,6 +94,7 @@ function EditingBoard<T extends BoardTask>({
   const { currentTime } = clock
   // One zoom level shared by every board and saved to the account (specs/F006 FR-010, FR-011).
   const { zoom: zoomLevel } = useBoardZoom()
+  const isPhone = useMediaQuery(MOBILE_QUERY)
   const [deleteConfirmTask, setDeleteConfirmTask] = useState<T | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
   const [isToggling, setIsToggling] = useState(new Set<string | undefined>())
@@ -194,8 +194,6 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
   }, [])
 
   useEffect(() => () => clearPress(), [])
-
-  const footer = liveClock && showFooter ? nowAndNext(tasks, currentTime) : null
 
   const toggleTaskCompletion = async (task: T, index: number, event: MouseEvent) => {
     event.stopPropagation()
@@ -420,25 +418,28 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
   const draggedTask = drag ? tasks.find((task) => task.id === drag.taskId) : undefined
   const draggedShown = draggedTask ? positionOf(draggedTask) : null
 
-  // The overview is a sibling card above the board (every parent stacks the board in a column).
+  const toolbar = showToolbar ? (
+    <div className={styles.toolbarWrap} inert={isPending}>
+      <BoardToolbar
+        pushMode={pushMode}
+        onTogglePushMode={togglePushMode}
+        onResetDay={onResetDay}
+        resetDisabled={resetDisabled}
+        start={toolbarStart}
+        actions={toolbarActions}
+        history={history}
+        onAddTask={onAddTask}
+        menuActions={toolbarMenuActions}
+      />
+    </div>
+  ) : null
+
+  // The overview is a sibling above the board (every parent stacks the board in a column).
   return (
     <>
       <DayCategoryBar tasks={tasks} categories={categories} />
       <section className="ob-timeline-board" aria-label="Timeline board" aria-busy={isPending}>
-        {showToolbar && (
-          <div className={styles.toolbarWrap} inert={isPending}>
-            <BoardToolbar
-              clock={liveClock ? clock : null}
-              pushMode={pushMode}
-              onTogglePushMode={togglePushMode}
-              onResetDay={onResetDay}
-              resetDisabled={resetDisabled}
-              start={toolbarStart}
-              actions={toolbarActions}
-              menuActions={toolbarMenuActions}
-            />
-          </div>
-        )}
+        {!isPhone && toolbar}
 
         <div ref={setScrollContainer} className="ob-board-scroll">
           <div
@@ -664,25 +665,7 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
           </div>
         )}
 
-        {footer && (
-          <div className={styles.footer} aria-live="polite">
-            <span className={styles.footerNow}>
-              {footer.now ? (
-                <>
-                  <span className={styles.footerLabel}>Now</span>
-                  <strong>{footer.now.name}</strong> · {formatMinutesLeft(footer.now.minutesLeft)}
-                </>
-              ) : (
-                <span className={styles.footerLabel}>Nothing scheduled right now</span>
-              )}
-            </span>
-            {footer.next ? (
-              <span className="ob-board-footer-next">
-                Next: {footer.next.name} at {footer.next.startTime}
-              </span>
-            ) : null}
-          </div>
-        )}
+        {isPhone && toolbar}
 
         <BoardNotice message={notice} tone="error" onDismiss={dismissNotice} />
 

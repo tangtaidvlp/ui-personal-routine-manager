@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { registerAndOnboard } from './helpers.ts'
+import { registerAndOnboard, openAddTask } from './helpers.ts'
 
 /** F016 Radial 24H View (specs/.done.F016-radial-24h-view/quickstart.md rows 1-6). */
 
@@ -8,7 +8,7 @@ test('Today circle view', async ({ page }) => {
   await registerAndOnboard(page)
   const board = page.locator('.dr-canvas-card')
 
-  await board.getByRole('button', { name: '+ Add task' }).click()
+  await openAddTask(board)
   const dialog = page.getByRole('dialog')
   await dialog.getByPlaceholder('e.g. Morning walk').fill('Circle task')
   await dialog.locator('input[type="time"]').fill('09:00')
@@ -33,7 +33,7 @@ test('Today circle view', async ({ page }) => {
   await expect(page.getByRole('button', { name: /^Circle task, 09:00 to/ })).toBeVisible()
 
   // A second task at 09:45: dragging past it must still save (the arc order in the DOM must not move the dragged arc).
-  await board.getByRole('button', { name: '+ Add task' }).click()
+  await openAddTask(board)
   await dialog.getByPlaceholder('e.g. Morning walk').fill('Blocker')
   await dialog.locator('input[type="time"]').fill('09:45')
   await dialog.locator('button[type="submit"]').click()
@@ -79,7 +79,7 @@ test('Default routine circle view', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Circle', exact: true })).toHaveAttribute('aria-pressed', 'true')
 
   const dialog = page.getByRole('dialog')
-  await page.locator('.ob-canvas-card').getByRole('button', { name: '+ Add task' }).click()
+  await openAddTask(page.locator('.ob-canvas-card'))
   await dialog.getByPlaceholder('e.g. Morning walk').fill('Weekday only')
   await dialog.locator('input[type="time"]').fill('05:00')
   await dialog.locator('button[type="submit"]').click()
@@ -99,7 +99,7 @@ test('Default routine circle view', async ({ page }) => {
 
 async function addCircleTask(page: Page, name: string, start: string, overlay = false) {
   const dialog = page.getByRole('dialog')
-  await page.locator('.dr-canvas-card').getByRole('button', { name: '+ Add task' }).click()
+  await openAddTask(page.locator('.dr-canvas-card'))
   await dialog.getByPlaceholder('e.g. Morning walk').fill(name)
   await dialog.locator('input[type="time"]').fill(start)
   if (overlay) await dialog.getByRole('switch', { name: /Overlay/ }).check()
@@ -143,7 +143,7 @@ test('Circle: Push mode pushes tasks, stops at 24:00 and stays on across views',
   await addCircleTask(page, 'Late B', '23:00')
   await page.getByRole('button', { name: 'Circle', exact: true }).click()
 
-  const pushMode = page.locator('.ob-board-toolbar').getByRole('button', { name: /Push mode/ })
+  const pushMode = page.getByRole('group', { name: 'Timeline controls' }).getByRole('button', { name: /Push mode/ })
   await pushMode.click()
   await expect(pushMode).toHaveAttribute('aria-pressed', 'true')
 
@@ -156,7 +156,7 @@ test('Circle: Push mode pushes tasks, stops at 24:00 and stays on across views',
   await expect(circleTask(page, 'Push B', '10:30')).toBeVisible()
 
   // The reload reset Push mode: turn it on again. No room: dragging Late A two hours later says so and closes the gap up to Late B.
-  await page.locator('.ob-board-toolbar').getByRole('button', { name: /Push mode/ }).click()
+  await page.getByRole('group', { name: 'Timeline controls' }).getByRole('button', { name: /Push mode/ }).click()
   await dragCircleArc(page, 22 * 60 + 15, 120, false)
   await expect(page.getByText('No space left to push. The day ends at 24:00.')).toBeVisible()
   await page.mouse.up()
@@ -165,9 +165,9 @@ test('Circle: Push mode pushes tasks, stops at 24:00 and stays on across views',
 
   // Push mode is kept when switching to the Timeline and back.
   await page.getByRole('button', { name: 'Timeline', exact: true }).click()
-  await expect(page.locator('.ob-board-toolbar').getByRole('button', { name: /Push mode/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('group', { name: 'Timeline controls' }).getByRole('button', { name: /Push mode/ })).toHaveAttribute('aria-pressed', 'true')
   await page.getByRole('button', { name: 'Circle', exact: true }).click()
-  await expect(page.locator('.ob-board-toolbar').getByRole('button', { name: /Push mode/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('group', { name: 'Timeline controls' }).getByRole('button', { name: /Push mode/ })).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('Circle: Overlay-off tasks swap, and a 4th task at one moment is refused', async ({ page }) => {

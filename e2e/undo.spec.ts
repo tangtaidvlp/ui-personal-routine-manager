@@ -1,12 +1,12 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { registerAndOnboard } from './helpers.ts'
+import { registerAndOnboard, openAddTask } from './helpers.ts'
 
 /** F018 (specs/.done.F018-undo-action): undo and redo of routine changes on Today and the Default routine page. */
 
 const taskIn = (scope: Locator, name: string) => scope.locator('.ob-board-task').filter({ hasText: name })
 
 async function addTask(page: Page, scope: Locator, name: string, time: string) {
-  await scope.getByRole('button', { name: '+ Add task' }).first().click()
+  await openAddTask(scope)
   const dialog = page.getByRole('dialog')
   await dialog.getByPlaceholder('e.g. Morning walk').fill(name)
   await dialog.locator('input[type="time"]').fill(time)
@@ -79,6 +79,7 @@ test('undo and redo my own edits', async ({ page }) => {
 test('undo buttons fit a 320px screen', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 })
   await registerAndOnboard(page)
+  await page.getByRole('group', { name: 'Timeline controls' }).getByRole('button', { name: 'More' }).click()
   await expect(page.getByRole('button', { name: 'Undo', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Redo', exact: true })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)

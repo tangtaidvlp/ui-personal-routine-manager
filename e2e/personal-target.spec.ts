@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { registerAndOnboard } from './helpers.ts'
+import { registerAndOnboard, openAddTask } from './helpers.ts'
 
 /** F013 US1: keep up to 3 goals on the Personal Setting page (quickstart A1–A4). */
 test('personal setting: add, edit, limit and delete goals', async ({ page }) => {
@@ -129,7 +129,7 @@ test('personal setting: a category is used on a task and its deletion clears it'
 
   await page.locator('.app-sidebar').getByRole('link', { name: 'Today' }).click()
   const board = page.locator('.dr-canvas-card')
-  await board.getByRole('button', { name: '+ Add task' }).click()
+  await openAddTask(board)
   const dialog = page.getByRole('dialog')
   await dialog.getByPlaceholder('e.g. Morning walk').fill('Write report')
   await dialog.getByRole('radio', { name: 'Deep focus' }).check({ force: true })

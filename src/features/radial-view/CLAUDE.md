@@ -20,5 +20,5 @@ Rationale and design: `specs/.done.F016-radial-24h-view/` (`resources/*-elegant.
 - Colours are `--color-clock-*` tokens; rules in `RadialDayChart.module.css`; icons in `DayNightIcons.tsx`.
 
 ## View choice
-- `BoardViewSwitch` (Timeline | Circle) in the page header. Stored per device in `localStorage["milos.boardView"]` (`vertical` | `radial`) via `src/lib/devicePreference.ts` + `src/hooks/useDevicePreference.ts`.
+- `BoardViewSwitch` (Timeline | Circle) in the page header; on phones, icons only at the left of the tools row. Stored per device in `localStorage["milos.boardView"]` (`vertical` | `radial`) via `src/lib/devicePreference.ts` + `src/hooks/useDevicePreference.ts`.
 - Used by Today (incl. Reflection compare, `CompareBoards` `view` prop) and Default routine. Onboarding always shows the timeline (`DefaultRoutineEditor` `view` prop).

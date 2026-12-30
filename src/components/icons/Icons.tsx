@@ -52,7 +52,7 @@ export function ChevronRightIcon(props: IconProps) {
   )
 }
 
-/** Add task (FAB), zoom in. */
+/** Add a task, zoom in. */
 export function PlusIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -284,6 +284,15 @@ export function UserIcon(props: IconProps) {
   return (
     <Icon {...props}>
       <path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4.5 20a7.5 7.5 0 0 1 15 0" />
+    </Icon>
+  )
+}
+
+/** "More" actions (three dots). */
+export function MoreIcon(props: IconProps) {
+  return (
+    <Icon variant="fill" {...props}>
+      <path d="M5.5 10.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zM12 10.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zM18.5 10.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z" />
     </Icon>
   )
 }

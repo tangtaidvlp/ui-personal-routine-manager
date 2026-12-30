@@ -3,25 +3,27 @@
 Timeline board, toolbar and task dialog, shared by Today, Default routine, Onboarding and the Circle view. Rationale: `specs/.done.003-onboarding-time-live-off/`, `specs/.done.T002-improvement-for-ux-at-timeline-change/`, F010, F011, F017, F019 under `specs/.done.*`.
 
 ## Imports
-- The board never imports `undo`; pages pass `UndoRedoButtons` as `toolbarStart`.
+- The board never imports `undo`; pages pass their undo controls as the `history` prop (`BoardHistory` in `types/board.ts`).
 
 ## Live clock (F010)
 - `liveClock` prop, default `true`; always real time (no Pause/Resume, no slider); `useBoardClock` refreshes when the tab turns visible.
-- `liveClock={false}` (setup screens): no clock readout, now-line, current-task highlight or Now/Next footer; opens at 06:00, again on each Weekday/Weekend switch.
+- `liveClock={false}` (setup screens): no now-line or current-task highlight; opens at 06:00, again on each Weekday/Weekend switch.
 - With the live clock (Today) the board scrolls to now once per mount; ticks, zoom, saves and date changes never move the view. Zoom keeps the top time in place in both modes.
 - Zoom is the one shared account setting `useBoardZoom()` (`features/settings/`).
-- Footer Now/Next: `utils/nowAndNext.ts`.
 
 ## Optional props (contract in `types/board.ts`)
-- `toolbarStart` (F018), `toolbarActions`, `toolbarMenuActions`, `showToolbar`, `clock`, `onResetDay`, `resetDisabled`, `scrollContainerRef`, `showCompletion`.
+- `toolbarStart`, `toolbarActions`, `toolbarMenuActions`, `history`, `onAddTask`, `showToolbar`, `clock`, `onResetDay`, `resetDisabled`, `scrollContainerRef`, `showCompletion`.
 - `pushMode` + `onTogglePushMode` (F019): the page owns Push mode so it survives Timeline ↔ Circle; absent = the board keeps its own.
 - `EditingBoard` ignores `label`; it always announces "Timeline board".
 
-## Toolbar (`BoardToolbar`, `ToolbarMoreMenu`)
-- `actions` always show. Zoom, Push mode, Reset day (only with `onResetDay`) and `menuActions` (setup boards: Copy Weekday to Weekend) fold into a "More" disclosure when the toolbar's own width is ≤ 850px (container query in `App.css`; measured from the full Today toolbar plus Undo/Redo).
-- Those tools render in both places; CSS shows one. `showZoom={false}` hides zoom (Circle view); Push mode shows on both.
+## Tools row (F033: `BoardToolbar`, `ToolsMenu`, `toolControls`)
+- One row: `start` at the left (Today: To-do list; phones: Timeline/Circle), `actions` (Reflection) beside one bordered box at the right: Undo, Redo | zoom | Push mode | "More". No clock, "Add task" or Reset day button.
+- Above the timeline on wide screens, under it on phones (≤ 760px), where the box holds only Push mode and "More".
+- "More": Add a task (`onAddTask`), page items (`toolbarMenuActions`: plain buttons), Reset day (only with `onResetDay`). Wide: `MenuButton`; phones: `PhoneCard` that also holds Undo, Redo and zoom (zoom keeps it open).
+- Narrow wide-screen row (container query `board-toolbar`): the Push label hides first (540px; 660px with `actions`), then Undo/Redo and zoom move into "More" (440px; same width in both module files).
+- `showZoom={false}` hides zoom (Circle view). The "More" button carries `data-tour="add-task"` when it offers Add a task.
 - The container query traps fixed elements: render notices outside the toolbar.
-- `.ob-board-scroll` uses `isolation: isolate` so board layers stay under an open panel.
+- `.ob-board-scroll` uses `isolation: isolate` so board layers stay under an open menu.
 
 ## Drag (T002; session and rules in `hooks/useTaskDrag.ts` + pure `utils/dragSession.ts`, shared with Circle)
 - Touch: hold 100 ms (5 px tolerance) arms a drag. Mouse: arms after moving 5 px (`.is-dragging`). Tap opens the task. A swipe scrolls (`touch-action: pan-y`); a non-passive `touchmove` stops page scroll while armed.
@@ -57,7 +59,7 @@ Timeline board, toolbar and task dialog, shared by Today, Default routine, Onboa
 - `showOverlay` (default `true`; Today passes `false` for the Reality dialog): an Overlay switch (`role="switch"`) saved as `overlay` on create and edit.
 
 ## Day overview (F027)
-- `components/DayCategoryBar.tsx`: storage-style bar of planned time per category (hours inside wide segments, free time) + legend. No card or title.
+- `components/DayCategoryBar.tsx`: 18px bar of planned time per category (every part shows its length, free time last) + legend (2 columns on phones), then a divider. No card or title.
 - Both boards (`EditingBoard`, `RadialBoard`) render it as a sibling above the board, since every parent stacks the board in a column.
 - Math in `utils/dayCategoryShare.ts`: planned time, not done; unknown category = Uncategorised; scale = max(24 h, planned). Colours as Analytics (`usePalette`).
 

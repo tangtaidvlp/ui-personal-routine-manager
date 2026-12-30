@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { registerAndOnboard, trackAppConfig } from './helpers.ts'
+import { registerAndOnboard, trackAppConfig, openAddTask } from './helpers.ts'
 
 /**
  * F007 daily reflection (specs/.done.F007-reflection/quickstart.md scenarios 1, 2, 4, 6 and 9–13):
@@ -18,7 +18,7 @@ async function onboardWhenReflectionOn(page: Page) {
 const NARROW = { width: 900, height: 800 }
 const WIDE = { width: 1400, height: 900 }
 
-async function addTask(page: Page, addButton: Locator, name: string, start: string, minutes: number) {
+async function addTask(page: Page, addButton: Pick<Locator, 'click'>, name: string, start: string, minutes: number) {
   await addButton.click()
   const dialog = page.getByRole('dialog')
   await dialog.getByPlaceholder('e.g. Morning walk').fill(name)
@@ -30,8 +30,8 @@ async function addTask(page: Page, addButton: Locator, name: string, start: stri
 }
 
 const reflectionToggle = (page: Page) => page.getByRole('button', { name: 'Reflection', exact: true })
-const singleAdd = (page: Page) => page.locator('.dr-canvas-card').getByRole('button', { name: '+ Add task' })
-/** Task cards inside a board area (the Now/Next footer can repeat a task's name). */
+const singleAdd = (page: Page) => ({ click: () => openAddTask(page.locator('.dr-canvas-card')) })
+/** Task cards inside a board area. */
 const cards = (scope: Locator) => scope.locator('.ob-board-task')
 const strip = (page: Page) => page.getByRole('region', { name: 'Plan vs reality' })
 
@@ -43,7 +43,7 @@ test('narrow: the toggle swaps the board, copies the plan once and shows a statu
 
   // No tabs any more; the toggle lives in the board toolbar.
   await expect(page.getByRole('tab', { name: 'Reality' })).toHaveCount(0)
-  await expect(page.locator('.ob-board-toolbar').getByRole('button', { name: 'Reflection' })).toBeVisible()
+  await expect(page.getByRole('group', { name: 'Timeline controls' }).getByRole('button', { name: 'Reflection' })).toBeVisible()
   await expect(toggle).toHaveAttribute('aria-pressed', 'false')
 
   await addTask(page, singleAdd(page), 'Morning walk', '07:00', 30)
@@ -106,7 +106,7 @@ test('wide: plan and reality side by side, both editable, scrolling together', a
   await expect(reality.getByRole('button', { name: 'Mark as done' })).toHaveCount(0)
   await expect(plan.getByRole('button', { name: 'Mark as done' })).toHaveCount(1)
   // One shared toolbar with the toggle.
-  await expect(page.locator('.ob-board-toolbar')).toHaveCount(1)
+  await expect(page.getByRole('group', { name: 'Timeline controls' })).toHaveCount(1)
   await expect(reflectionToggle(page)).toHaveAttribute('aria-pressed', 'true')
 
   // Reality edits stay in reality.

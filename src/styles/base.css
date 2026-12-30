@@ -216,20 +216,6 @@ a {
   white-space: nowrap;
 }
 
-.ui-pill-success {
-  border-color: transparent;
-  background: var(--color-success-soft);
-  color: var(--color-success);
-}
-
-.ui-pill-success::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
 /* ── Segmented control: every "pick one" switch ── */
 
 .ui-segmented {
@@ -261,7 +247,7 @@ a {
 }
 
 /* Phones: icon only. The label stays for screen readers. */
-@media (max-width: 430px) {
+@media (max-width: 760px) {
   .bvs-label {
     position: absolute;
     width: 1px;

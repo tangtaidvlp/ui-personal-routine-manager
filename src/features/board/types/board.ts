@@ -28,6 +28,20 @@ export type BoardRoutine<T extends BoardTask = BoardTask> = {
   tasks?: T[]
 }
 
+/** Undo/Redo as the toolbar shows it. The board never imports `undo`; its controls fit this shape. */
+export type BoardHistory = {
+  canUndo: boolean
+  canRedo: boolean
+  undoLabel: string | null
+  redoLabel: string | null
+  /** A step is being applied. */
+  busy: boolean
+  /** Another change is saving. */
+  blocked: boolean
+  undo: () => unknown
+  redo: () => unknown
+}
+
 /** Where a click on the empty timeline asks for a new task. */
 export type TaskDraft = { name: string; startTime: string; durationMinutes: number }
 
@@ -48,20 +62,22 @@ export type BoardProps<T extends BoardTask = BoardTask> = {
   categories?: TaskCategory[]
   /** Accessible name. `RadialBoard` uses it; `EditingBoard` ignores it and always says "Timeline board". */
   label?: string
-  /** Default true. False = setup board: no clock readout, now-line, current-task highlight or footer. */
+  /** Default true. False = setup board: no now-line or current-task highlight. */
   liveClock?: boolean
-  /** Now/Next footer. Default = `liveClock`. Timeline only. */
-  showFooter?: boolean
   /** False hides this board's toolbar (a parent shares one toolbar between boards). */
   showToolbar?: boolean
   /** A shared clock (from `useBoardClock`) replaces the board's own. */
   clock?: BoardClock
-  /** Page controls at the left end of the toolbar, after the clock (F018: Undo/Redo). */
+  /** Page control at the left end of the toolbar (Today: To-do list; phones: Timeline/Circle). */
   toolbarStart?: ReactNode
-  /** Page actions at the right end of the toolbar. */
+  /** Page controls beside the tools box. */
   toolbarActions?: ReactNode
-  /** Page tools that fold into the toolbar's "More" menu when it is narrow. */
+  /** Page items in the toolbar's "More" menu: plain buttons. */
   toolbarMenuActions?: ReactNode
+  /** Absent = no Undo/Redo. */
+  history?: BoardHistory
+  /** "Add a task" in the "More" menu; absent = no such item. */
+  onAddTask?: () => void
   onResetDay?: () => void
   resetDisabled?: boolean
   /** Default true. False hides the "Mark as done" checks (Reality board). */

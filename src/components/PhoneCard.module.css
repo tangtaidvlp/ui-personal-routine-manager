@@ -1,0 +1,25 @@
+.card {
+  position: fixed;
+  top: auto;
+  right: var(--space-4);
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  left: var(--space-4);
+  width: auto;
+  max-width: none;
+  max-height: calc(100dvh - 2 * var(--space-4) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-card);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  overflow-y: auto;
+}
+
+.card::backdrop {
+  background: var(--color-bg-overlay);
+}
+
+.content {
+  padding: var(--space-3);
+}
