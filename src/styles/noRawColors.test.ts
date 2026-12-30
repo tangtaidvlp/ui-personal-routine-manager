@@ -13,10 +13,7 @@ const RAW_COLOR = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/
 const EXTENSIONS = /\.(css|ts|tsx|jsx)$/
 const SKIP = new Set(['styles/tokens.css'])
 
-/** Third-party brand marks keep their official colours (Google, Facebook, Apple logos). */
 const ALLOWED: Record<string, (line: string) => boolean> = {
-  'features/auth/pages/AuthPage.tsx': (line) =>
-    /fill="#(4285F4|34A853|FBBC05|EA4335|1877F2)"/.test(line),
   // <input type="color"> only accepts a literal #rrggbb value; this is task data, not styling (specs/F005).
   'features/palette/components/PaletteSwatches.tsx': (line) => /const CUSTOM_DEFAULT = '#[0-9A-F]{6}'/.test(line),
 }
