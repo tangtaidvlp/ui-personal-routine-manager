@@ -1,7 +1,10 @@
-/** Pure geometry for the radial 24h view (specs/F016). Angles are degrees: 0 = midnight at the top, clockwise. */
+/** Pure geometry for the radial 24h view (specs/F016). Angles are degrees: 0 = the top, clockwise. */
 import { mayCrossMidnight } from '../../board/utils/overnight.ts'
 
 export const MINUTES_PER_DAY = 1440
+
+/** The time at the top of the clock: the night is the left half, the day the right one. */
+const TOP_OF_CLOCK_MINUTES = 360
 
 /** `H:mm`, `HH:mm` or `HH:mm:ss` → minutes since midnight; anything else → null. */
 export function parseStartMinutes(startTime: string): number | null {
@@ -15,7 +18,7 @@ export function parseStartMinutes(startTime: string): number | null {
 
 /** Minutes since midnight → angle in [0, 360). */
 export function minutesToAngle(minutes: number): number {
-  const angle = ((minutes / MINUTES_PER_DAY) * 360) % 360
+  const angle = (((minutes - TOP_OF_CLOCK_MINUTES) / MINUTES_PER_DAY) * 360) % 360
   return angle < 0 ? angle + 360 : angle
 }
 

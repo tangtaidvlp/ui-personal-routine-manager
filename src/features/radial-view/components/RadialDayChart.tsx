@@ -182,13 +182,13 @@ function RadialDayChart<T extends RadialTask>({
     const bandWidth = radius - track - discRadius
     const showIcons = bandWidth >= MIN_BAND_FOR_ICONS
     const showLabels = bandWidth >= MIN_BAND_FOR_LABELS
-    // Icon and label sit near the outer edge of their half (night: top, day: bottom), as in the sketch;
+    // Icon and label sit near the outer edge of their half (night: left, day: right), as in the sketch;
     // without the label the icon is centred in the band.
     const iconSize = clamp(bandWidth * 0.35, 14, 24)
-    const nightIcon = pointAt(cx, cy, radius - track - bandWidth * (showLabels ? 0.35 : 0.5), 0)
-    const nightText = pointAt(cx, cy, radius - track - bandWidth * 0.72, 0)
-    const dayIcon = pointAt(cx, cy, radius - track - bandWidth * (showLabels ? 0.63 : 0.5), 180)
-    const dayText = pointAt(cx, cy, radius - track - bandWidth * 0.26, 180)
+    const nightIcon = pointAt(cx, cy, radius - track - bandWidth * (showLabels ? 0.35 : 0.5), 270)
+    const nightText = pointAt(cx, cy, radius - track - bandWidth * 0.72, 270)
+    const dayIcon = pointAt(cx, cy, radius - track - bandWidth * (showLabels ? 0.63 : 0.5), 90)
+    const dayText = pointAt(cx, cy, radius - track - bandWidth * 0.26, 90)
     const { lanes, laneCount } = assignLanes(items)
     const arcs = items.map((item, index) => {
       const band = laneBand(lanes.get(item.id) ?? 0, laneCount, radius - track, radius)
@@ -231,7 +231,7 @@ function RadialDayChart<T extends RadialTask>({
     })
 
     const marks = Array.from({ length: 24 }, (_, hour) => {
-      const angle = hour * 15
+      const angle = minutesToAngle(hour * 60)
       const major = hour % 6 === 0
       const half = major ? '' : hour > 6 && hour < 18 ? styles.day : styles.night
       return {
@@ -355,10 +355,10 @@ function RadialDayChart<T extends RadialTask>({
     <figure className={`rv-chart ${layout.stacked ? 'is-stacked' : 'is-ring'}`} aria-label={label} data-board-view="radial">
       <div className="rv-clock" style={{ width: layout.boxWidth, height: layout.boxHeight }}>
         <svg className="rv-svg" width={layout.boxWidth} height={layout.boxHeight} aria-hidden="true">
-          <path className={styles.bandNight} d={annulusPath(cx, cy, discRadius, radius - track, 270, 180)} />
-          <path className={styles.bandDay} d={annulusPath(cx, cy, discRadius, radius - track, 90, 180)} />
-          <path className={styles.trackNight} d={arcPath(cx, cy, radius - track / 2, 270, 180)} strokeWidth={track} />
-          <path className={styles.trackDay} d={arcPath(cx, cy, radius - track / 2, 90, 180)} strokeWidth={track} />
+          <path className={styles.bandNight} d={annulusPath(cx, cy, discRadius, radius - track, 180, 180)} />
+          <path className={styles.bandDay} d={annulusPath(cx, cy, discRadius, radius - track, 0, 180)} />
+          <path className={styles.trackNight} d={arcPath(cx, cy, radius - track / 2, 180, 180)} strokeWidth={track} />
+          <path className={styles.trackDay} d={arcPath(cx, cy, radius - track / 2, 0, 180)} strokeWidth={track} />
           {layout.showIcons ? (
             <>
               <MoonIcon className={styles.moon} x={layout.nightIcon.x} y={layout.nightIcon.y} size={layout.iconSize} />

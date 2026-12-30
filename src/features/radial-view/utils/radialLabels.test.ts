@@ -46,7 +46,7 @@ describe('layoutLabels', () => {
     expect(Math.max(...quickYs)).toBeGreaterThan(idealMid)
   })
 
-  it('moves an overflow label to the other side only when it is near midnight or noon', () => {
+  it('moves an overflow label to the other side only when it is near the top or bottom', () => {
     const small = { ...opts, top: cy - 100, bottom: cy + 100 } // capacity 4 per side
     const right = [60, 120, 180, 240].map((m, i) => ({ id: `r${i}`, angle: angleOf(m) }))
     const nearNoon = layoutLabels([...right, { id: 'noon', angle: 170 }], small)

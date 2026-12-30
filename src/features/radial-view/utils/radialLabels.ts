@@ -1,4 +1,4 @@
-/** Pure label placement around the radial 24h clock (specs/F016 research R3). Angles: 0 = midnight at the top, clockwise. */
+/** Pure label placement around the radial 24h clock (specs/F016 research R3). Angles: 0 = the top, clockwise. */
 
 export type LabelSide = 'left' | 'right'
 export type LabelPlacement = { id: string; side: LabelSide; y: number }
@@ -14,7 +14,7 @@ type LabelOptions = {
   bottom: number
 }
 
-/** A label only switches to the other side when its angle is this close to midnight or noon (short leader). */
+/** A label only switches to the other side when its angle is this close to the top or bottom (short leader). */
 export const MAX_MOVE_DEGREES = 30
 
 /**
