@@ -3,17 +3,6 @@ import Icon, { type IconProps } from './Icon'
 /* Milos icon set, exported from the "Milos – Personal Routine Manager" Figma file.
    All icons use a 24×24 grid and currentColor. */
 
-/** Buddy: a large curved spark with two small ones (launcher and chat avatar). */
-export function BuddyIcon(props: IconProps) {
-  return (
-    <Icon variant="fill" {...props}>
-      <path d="M10 5Q11 12 18 13Q11 14 10 21Q9 14 2 13Q9 12 10 5Z" />
-      <path d="M18.5 2Q19 5 22 5.5Q19 6 18.5 9Q18 6 15 5.5Q18 5 18.5 2Z" />
-      <path d="M19.5 16.5Q19.8 18.7 22 19Q19.8 19.3 19.5 21.5Q19.2 19.3 17 19Q19.2 18.7 19.5 16.5Z" />
-    </Icon>
-  )
-}
-
 /** Spark with a small companion star (intro slide 4: "Let Routine Buddy do the work"). */
 export function SparklesIcon(props: IconProps) {
   return (
@@ -27,9 +16,35 @@ export function SparklesIcon(props: IconProps) {
 /** Send message (chat composer, mobile chat button). */
 export function SendIcon(props: IconProps) {
   return (
+    <Icon variant="fill" {...props}>
+      <path d="M4 4.5l17 7.5-17 7.5L6.5 12z" />
+    </Icon>
+  )
+}
+
+/** Thumbs-up: the composer's button and the large one sent. */
+export function ThumbIcon(props: IconProps) {
+  return (
+    <Icon variant="fill" stroke="currentColor" strokeLinejoin="round" {...props}>
+      <path d="M7.5 11l3.7-7a2.2 2.2 0 0 1 2.3 2.5l-.6 3.5h4.6a2 2 0 0 1 2 2.4l-1.1 5.9a2 2 0 0 1-2 1.7H7.5zM7.5 11H4.5v9h3" />
+    </Icon>
+  )
+}
+
+/** Adds a smile to the message. */
+export function SmileIcon(props: IconProps) {
+  return (
+    <Icon strokeWidth={1.9} {...props}>
+      <path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM8.5 14.2q3.5 3 7 0M9 9.5v.5M15 9.5v.5" />
+    </Icon>
+  )
+}
+
+/** Close the Buddy card (phone). */
+export function ChevronDownIcon(props: IconProps) {
+  return (
     <Icon {...props}>
-      <path d="M22 2L11 13" />
-      <path d="M22 2L15 22l-4-9-9-4 20-7z" />
+      <path d="M6 9.5l6 6 6-6" />
     </Icon>
   )
 }

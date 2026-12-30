@@ -1,19 +1,17 @@
-import { useRef, useState, useEffect, useLayoutEffect, useCallback, type FormEvent, type ReactNode, type RefObject, type UIEvent } from 'react'
-import ReactMarkdown from 'react-markdown'
+import { useRef, useState, useEffect, useLayoutEffect, useCallback, type ReactNode, type RefObject, type UIEvent } from 'react'
 import { nextCursor, prependOlder, toChatItems, type ChatItem } from '../utils/chatHistory.ts'
 import type { GoalProposal, TodoDeletion } from '../types/buddyReply.ts'
 import { fetchBuddyHistory, sendBuddyMessage } from '../api/buddyChat.ts'
 import { recordAppEvent } from '../../app-events/api/appEvents.ts'
-import { SendIcon } from '../../../components/icons/index.ts'
 import { currentBuddyPage } from '../utils/buddyPageStore.ts'
 import { publishBuddyChanges } from '../utils/buddyChanges.ts'
 import { appendIfNew, useBuddyMessages } from '../utils/buddyMessages.ts'
+import ChatComposer from './ChatComposer.tsx'
+import ChatThread, { type ChatBubble, type HistoryState } from './ChatThread.tsx'
+import styles from './BuddyChat.module.css'
 
 // Load older history when the thread is scrolled to within this many px of the top.
 const LOAD_OLDER_THRESHOLD_PX = 40
-
-/** A bubble, plus the proposals Buddy attached to it (shown by the render props). */
-type ChatBubble = ChatItem & { goalProposal?: GoalProposal | null; todoDeletion?: TodoDeletion[] }
 
 function createChatMessage(role: ChatItem['role'], text: string, isError = false): ChatBubble {
   return {
@@ -21,10 +19,9 @@ function createChatMessage(role: ChatItem['role'], text: string, isError = false
     role,
     text,
     isError,
+    sentAt: new Date().toISOString(),
   }
 }
-
-type HistoryState = { status: 'idle' | 'loading' | 'error'; hasMore: boolean; nextBefore: number | null }
 
 export type BuddyChatProps = {
   userId: string
@@ -46,7 +43,7 @@ function BuddyChat({ userId, greeting, renderProposal, renderTodoDeletion, input
   const [prompt, setPrompt] = useState('')
   const ownInputRef = useRef<HTMLInputElement>(null)
   const inputRef = externalInputRef ?? ownInputRef
-  const [messages, setMessages] = useState<ChatBubble[]>([createChatMessage('bot', greeting)])
+  const [messages, setMessages] = useState<ChatBubble[]>([{ id: 'greeting', role: 'bot', text: greeting, isError: false }])
   const [isSendingChat, setIsSendingChat] = useState(false)
   const threadRef = useRef<HTMLDivElement>(null)
   // History paging (F004). status: 'idle' | 'loading' | 'error'
@@ -128,14 +125,8 @@ function BuddyChat({ userId, greeting, renderProposal, renderTodoDeletion, input
     }
   }
 
-  const handleSubmitChat = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-
-    const message = prompt.trim()
-    if (!message || isSendingChat) {
-      inputRef.current?.focus()
-      return
-    }
+  const send = async (message: string) => {
+    if (isSendingChat) return
 
     try {
       setIsSendingChat(true)
@@ -157,62 +148,18 @@ function BuddyChat({ userId, greeting, renderProposal, renderTodoDeletion, input
   }
 
   return (
-    <div className="ob-buddy-chat">
-      <div
-        className="ob-buddy-thread"
-        ref={threadRef}
-        role="log"
-        aria-live="polite"
-        aria-label="Buddy conversation"
+    <div className={styles.chat}>
+      <ChatThread
+        messages={messages}
+        history={history}
+        isSending={isSendingChat}
+        threadRef={threadRef}
         onScroll={handleThreadScroll}
-      >
-        {history.status === 'loading' && (
-          <p className="ob-history-status" role="status">Loading earlier messages…</p>
-        )}
-        {history.status === 'error' && (
-          <p className="ob-history-status ob-history-notice" role="status">Couldn&apos;t load earlier messages.</p>
-        )}
-        {history.status !== 'loading' && history.hasMore && (
-          <button type="button" className="ob-history-more" onClick={loadOlder}>
-            Show earlier messages
-          </button>
-        )}
-        {messages.map((chat) => (
-          <div key={chat.id}>
-            <div className={`ob-message ${chat.role === 'user' ? 'user' : 'bot'}`}>
-              <ReactMarkdown>{chat.isError ? `Error: ${chat.text}` : chat.text}</ReactMarkdown>
-            </div>
-            {chat.goalProposal && renderProposal ? renderProposal(chat.goalProposal) : null}
-            {chat.todoDeletion?.length && renderTodoDeletion ? renderTodoDeletion(chat.todoDeletion) : null}
-            <div className="ob-message-spacer"></div>
-          </div>
-        ))}
-        {isSendingChat && (
-          <div className="ob-message bot ob-typing" role="status" aria-label="Buddy is typing">
-            <span className="ob-typing-dot" />
-            <span className="ob-typing-dot" />
-            <span className="ob-typing-dot" />
-          </div>
-        )}
-      </div>
-
-      <form className="ob-buddy-input-wrap" onSubmit={handleSubmitChat}>
-        <input
-          ref={inputRef}
-          type="text"
-          value={prompt}
-          onChange={(event) => setPrompt(event.target.value)}
-          className="ob-buddy-input"
-          aria-label="Message Buddy"
-          placeholder="Ask Buddy anything…"
-          maxLength={2000}
-          readOnly={isSendingChat}
-          aria-busy={isSendingChat}
-        />
-        <button type="submit" className="ob-send-btn" aria-label="Send message" disabled={isSendingChat}>
-          <SendIcon size={16} />
-        </button>
-      </form>
+        onLoadOlder={loadOlder}
+        renderProposal={renderProposal}
+        renderTodoDeletion={renderTodoDeletion}
+      />
+      <ChatComposer value={prompt} onChange={setPrompt} onSend={(message) => void send(message)} isSending={isSendingChat} inputRef={inputRef} />
     </div>
   )
 }

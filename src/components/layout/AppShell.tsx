@@ -73,7 +73,7 @@ function AppShell({ onLogout }: AppShellProps) {
       {isMobile ? null : (
         <Sidebar user={user} isCollapsed={isCollapsed} onToggleCollapsed={toggleCollapsed} onReplayTour={replayTour} />
       )}
-      <main className="app-shell-main" inert={(isMobile && buddyOpen) || undefined}>
+      <main className="app-shell-main">
         <Outlet context={outletContext} />
       </main>
       {user?.id ? (
@@ -88,7 +88,7 @@ function AppShell({ onLogout }: AppShellProps) {
         />
       ) : null}
       {isMobile ? (
-        <TabBar isBuddyOpen={buddyOpen} onOpenBuddy={() => setBuddyOpenByUser(true)} buddyRef={buddyLauncherRef} isInert={buddyOpen} />
+        <TabBar isBuddyOpen={buddyOpen} onOpenBuddy={() => setBuddyOpenByUser(true)} buddyRef={buddyLauncherRef} />
       ) : null}
       <IntroSlides state={walkthrough.state} dispatch={walkthrough.dispatch} />
     </div>

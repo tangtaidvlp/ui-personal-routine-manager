@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { BuddyFace, ChevronLeftIcon } from '../icons/index.ts'
+import { isBuddyAsleep } from '../../features/buddy-chat/utils/isBuddyAsleep.ts'
 import { isUnderMore } from './navEntries.ts'
 import { useShellContext } from './shellContext.ts'
 
@@ -45,7 +46,7 @@ function PageHeader({ children, actions }: PageHeaderProps) {
               aria-controls="buddy-panel"
               onClick={openBuddy}
             >
-              <BuddyFace size={28} />
+              <BuddyFace size={28} isAsleep={isBuddyAsleep()} />
             </button>
           ) : null}
         </div>

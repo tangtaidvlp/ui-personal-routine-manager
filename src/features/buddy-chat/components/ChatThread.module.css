@@ -1,0 +1,192 @@
+.thread {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+/* A short thread sits at the bottom, next to the message field. */
+.rows {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 100%;
+  padding: var(--space-4) 14px 10px;
+}
+
+.note {
+  margin: 0 0 var(--space-3);
+  text-align: center;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.more {
+  align-self: center;
+  margin-bottom: var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  color: var(--color-accent-text);
+  cursor: pointer;
+}
+
+.time {
+  margin: 0;
+  padding: 18px 0 10px;
+  text-align: center;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
+}
+
+.message {
+  margin-top: 3px;
+}
+
+.message[data-first] {
+  margin-top: var(--space-3);
+}
+
+.time + .message {
+  margin-top: 0;
+}
+
+.line {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.message[data-side='user'] .line {
+  justify-content: flex-end;
+}
+
+.face {
+  width: 28px;
+  flex-shrink: 0;
+}
+
+.bubble {
+  max-width: 78%;
+  min-width: 0;
+  padding: var(--space-2) 13px;
+  border-radius: 19px;
+  font-size: var(--font-size-md);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.message[data-side='bot'] .bubble {
+  border-top-left-radius: 6px;
+  border-bottom-left-radius: 6px;
+  background: var(--color-buddy-bg);
+  color: var(--color-text-primary);
+}
+
+.message[data-side='user'] .bubble {
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+}
+
+.message[data-side='bot'][data-first] .bubble {
+  border-top-left-radius: 19px;
+}
+
+.message[data-side='bot'][data-last] .bubble {
+  border-bottom-left-radius: 19px;
+}
+
+.message[data-side='user'][data-first] .bubble {
+  border-top-right-radius: 19px;
+}
+
+.message[data-side='user'][data-last] .bubble {
+  border-bottom-right-radius: 19px;
+}
+
+.message .bubble[data-error] {
+  color: var(--color-danger);
+}
+
+/* Markdown brings its own margins; a bubble has only its padding. */
+.bubble p,
+.bubble ul,
+.bubble ol,
+.bubble pre {
+  margin: 0;
+}
+
+.bubble > * + * {
+  margin-top: var(--space-2);
+}
+
+.bubble ul,
+.bubble ol {
+  padding-left: var(--space-5);
+}
+
+.bubble pre {
+  white-space: pre-wrap;
+}
+
+.like {
+  color: var(--color-accent-text);
+}
+
+/* Cards line up with Buddy's bubbles, past the face. */
+.cards {
+  padding-left: 36px;
+}
+
+.typing {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 19px;
+  background: var(--color-buddy-bg);
+}
+
+.dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-now);
+  animation: bounce 1.2s infinite ease-in-out;
+}
+
+.dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes bounce {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
