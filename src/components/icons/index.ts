@@ -30,3 +30,4 @@ export {
   UndoIcon,
   XIcon,
 } from './Icons'
+export { BuddyFace, DefaultAvatar, MilosLogo } from './brand'
