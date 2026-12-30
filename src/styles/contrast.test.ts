@@ -46,6 +46,12 @@ const AA_PAIRS: [string, string][] = [
   ['--color-praise-text', '--color-praise-bg'],
   ['--color-text-primary', '--color-accent-soft'],
   ['--color-text-secondary', '--color-accent-soft'],
+  // Lessons paper.
+  ['--color-paper-ink', '--color-paper'],
+  ['--color-paper-muted', '--color-paper'],
+  ['--color-danger', '--color-paper'],
+  // The Write button.
+  ['--color-bg-surface', '--color-text-primary'],
   // Picked category buttons.
   ...['green', 'orange', 'blue', 'purple', 'slate', 'grey', 'peach', 'pink', 'none'].map(
     (id): [string, string] => ['--color-text-on-accent', `--color-category-picked-${id}`],

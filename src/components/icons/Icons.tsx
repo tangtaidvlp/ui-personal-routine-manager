@@ -66,6 +66,15 @@ export function PlusIcon(props: IconProps) {
   )
 }
 
+/** Write. */
+export function PencilIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4 20l1.2-4.7L16.1 4.4a1.7 1.7 0 0 1 2.4 0l1.1 1.1a1.7 1.7 0 0 1 0 2.4L8.7 18.8zM13.8 6.7l3.5 3.5" />
+    </Icon>
+  )
+}
+
 /** Zoom out. */
 export function MinusIcon(props: IconProps) {
   return (
