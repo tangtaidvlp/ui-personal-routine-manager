@@ -3,7 +3,7 @@
 Rationale: `specs/.done.F018-undo-action/`.
 
 ## Imports
-- May import `features/board`. Never imports `daily`, `default-routine` or pages. The board never imports undo; pages pass `UndoRedoButtons` as the board's `toolbarStart`.
+- May import `features/board`. Never imports `daily`, `default-routine` or pages. The board never imports undo; pages pass `useUndoRedo` controls as the board's `history` prop.
 
 ## Scope
 - Undo/Redo for the plan on Today (off while reflection mode is on, Compare included) and the Weekday/Weekend routines (Default routine page and onboarding).
@@ -21,5 +21,5 @@ Rationale: `specs/.done.F018-undo-action/`.
 
 ## UI
 - Shortcuts (`useUndoShortcuts`, `utils/undoShortcut.ts`): Cmd/Ctrl+Z, Cmd/Ctrl+Shift+Z, Cmd/Ctrl+Y; ignored in text fields and while an `aria-modal` dialog is open.
-- `UndoRedoButtons` sit at the toolbar's left end (after the clock) so "More" stays last. `UndoNotices` render outside the toolbar (its container query traps fixed elements).
+- Undo/Redo buttons belong to the board's tools box and "More" (`board/components/toolControls.tsx`). `UndoNotices` render outside the toolbar (its container query traps fixed elements).
 - F030: `TaskSnapshot.todoId` is not diffed; it is sent only on `create[]`, so the server relinks the to-do.
