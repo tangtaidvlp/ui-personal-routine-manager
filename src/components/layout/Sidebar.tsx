@@ -55,7 +55,7 @@ function Sidebar({ user, isCollapsed, onToggleCollapsed, onReplayTour }: Sidebar
       <div className="app-sidebar-bottom">
         <ThemeControl variant="sidebar" isVertical={isCollapsed} />
         <MenuButton
-          label="Account"
+          label={`Account: ${displayName}`}
           className="app-account"
           placement="up"
           isCurrent={pathname === '/profile'}

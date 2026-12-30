@@ -14,7 +14,6 @@ type LoadStatus = 'loading' | 'ready' | 'error'
 
 const WRITE_BUTTON_ID = 'lesson-write'
 const lessonButtonId = (lessonId: string) => `lesson-${lessonId}`
-const LESSON_NAME_LENGTH = 40
 
 /** Lessons: short notes the user keeps about themselves (specs/F029-self-lessons). Buddy does not read them yet. */
 function LessonsPage() {
@@ -152,14 +151,13 @@ function LessonsPage() {
                         id={lessonButtonId(lesson.id)}
                         className={styles.row}
                         onClick={() => setEditing(lesson)}
-                        aria-label={`Change lesson: ${lesson.text.slice(0, LESSON_NAME_LENGTH)}`}
-                        aria-describedby={`${lessonButtonId(lesson.id)}-date ${lessonButtonId(lesson.id)}-text`}
                       >
                         <span className={styles.dot} aria-hidden="true" />
-                        <span id={`${lessonButtonId(lesson.id)}-date`} className={styles.date}>
+                        <span className="visually-hidden">Change lesson:</span>
+                        <span className={styles.date}>
                           {formatLessonDate(lesson.createdAt)}
                         </span>
-                        <span id={`${lessonButtonId(lesson.id)}-text`} className={styles.text}>
+                        <span className={styles.text}>
                           {lesson.text}
                         </span>
                       </button>
