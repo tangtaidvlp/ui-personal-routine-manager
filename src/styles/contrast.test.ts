@@ -39,6 +39,8 @@ const AA_PAIRS: [string, string][] = [
   ['--color-text-primary', '--color-buddy-bg'],
   ['--color-text-on-accent', '--color-now'],
   ['--color-accent-text', '--color-bg-surface'],
+  // Circle: the Done pill.
+  ['--color-text-on-accent', '--color-clock-done-bg'],
   // Analytics rows.
   ['--color-text-primary', '--color-praise-bg'],
   ['--color-praise-text', '--color-praise-bg'],
@@ -63,7 +65,6 @@ describe.each(Object.entries(THEMES))('design token contrast (%s theme)', (_them
   })
 
   it.each([
-    ['--color-clock-sun', '--color-clock-day-band'],
     ['--color-clock-night-tone', '--color-bg-surface'],
     ['--color-clock-day-tone', '--color-bg-surface'],
   ])('%s on %s reaches 3:1', (fg, bg) => {

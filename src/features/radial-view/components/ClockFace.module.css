@@ -1,0 +1,97 @@
+.nightBand {
+  fill: var(--color-clock-night-band);
+}
+
+.dayBand {
+  fill: var(--color-clock-day-band);
+}
+
+.nightTrack,
+.dayTrack {
+  fill: none;
+}
+
+.nightTrack {
+  stroke: var(--color-clock-night-track);
+}
+
+.dayTrack {
+  stroke: var(--color-clock-day-track);
+}
+
+.nightInk {
+  color: var(--color-clock-night-ink);
+  fill: var(--color-clock-night-ink);
+}
+
+.dayInk {
+  color: var(--color-clock-day-ink);
+  fill: var(--color-clock-day-ink);
+}
+
+/* The icons are outlines: the ink colour above is for their strokes. */
+g.nightInk,
+g.dayInk {
+  fill: none;
+}
+
+.halfLabel {
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.night {
+  --tick-color: var(--color-clock-night-tone);
+  --number-color: var(--color-clock-night-tone);
+}
+
+.day {
+  --tick-color: var(--color-clock-day-tone);
+  --number-color: var(--color-clock-day-tone);
+}
+
+.major {
+  --tick-color: var(--color-text-secondary);
+  --number-color: var(--color-text-primary);
+}
+
+.tick,
+.minorTick {
+  stroke: var(--tick-color);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.minorTick {
+  stroke-width: 1;
+  opacity: 0.45;
+}
+
+.major .tick {
+  stroke-width: 2;
+}
+
+.hour {
+  fill: var(--number-color);
+  paint-order: stroke;
+  stroke: var(--color-bg-surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.major .hour {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+.hand line {
+  stroke: var(--color-clock-hand);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.hand circle {
+  fill: var(--color-clock-hand);
+}

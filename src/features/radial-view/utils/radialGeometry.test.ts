@@ -18,13 +18,14 @@ describe('parseStartMinutes', () => {
 })
 
 describe('minutesToAngle / pointAt', () => {
-  it('maps minutes to degrees from the top, clockwise', () => {
-    expect(minutesToAngle(0)).toBe(0)
-    expect(minutesToAngle(360)).toBe(90)
-    expect(minutesToAngle(720)).toBe(180)
-    expect(minutesToAngle(1440)).toBe(0)
-    expect(minutesToAngle(2160)).toBe(180)
-    expect(minutesToAngle(-360)).toBe(270)
+  it('puts 06:00 at the top, clockwise: 12 right, 18 bottom, 00 left', () => {
+    expect(minutesToAngle(360)).toBe(0)
+    expect(minutesToAngle(720)).toBe(90)
+    expect(minutesToAngle(1080)).toBe(180)
+    expect(minutesToAngle(0)).toBe(270)
+    expect(minutesToAngle(1440)).toBe(270)
+    expect(minutesToAngle(2160)).toBe(90)
+    expect(minutesToAngle(-360)).toBe(180)
   })
 
   it('puts 0° at the top and 90° on the right', () => {

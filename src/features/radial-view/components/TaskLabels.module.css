@@ -1,0 +1,164 @@
+.leader,
+.item {
+  --task-accent: var(--task-accent-light, var(--color-text-secondary));
+}
+
+:root[data-theme='dark'] .leader,
+:root[data-theme='dark'] .item {
+  --task-accent: var(--task-accent-dark, var(--color-text-secondary));
+}
+
+.leader {
+  fill: none;
+  stroke: var(--task-accent);
+  stroke-width: 1;
+}
+
+.leader[data-current] {
+  stroke: var(--color-accent);
+}
+
+.ring,
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Only the list scrolls, so the clock above it stays in view. */
+.list {
+  flex: 0 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  max-width: 440px;
+  min-height: 96px;
+  overflow-y: auto;
+}
+
+.ring .item {
+  position: absolute;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.ring .item[data-side='left'] {
+  justify-content: flex-end;
+}
+
+.item {
+  flex: none;
+  min-width: 0;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  box-sizing: border-box;
+  min-width: 24px;
+  max-width: 100%;
+  padding: 0 calc(var(--space-2) + 2px);
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  text-align: left;
+  pointer-events: auto;
+}
+
+.list .row {
+  width: 100%;
+  min-height: 48px;
+  padding: 5px var(--space-3);
+}
+
+.ring [data-side='left'] .row {
+  align-items: flex-end;
+  text-align: right;
+}
+
+button.row {
+  cursor: pointer;
+}
+
+button.row:hover {
+  background: var(--color-bg-subtle);
+}
+
+button.row:focus-visible {
+  outline: 2px solid var(--color-accent-text);
+  outline-offset: -2px;
+}
+
+.nameLine,
+.name,
+.time {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.nameLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.name,
+.time {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The task's own colour with its lightness capped, so that any palette or custom colour reads (4.5:1). */
+.name {
+  color: oklch(from var(--task-accent) min(l, 0.51) c h);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  line-height: 18px;
+}
+
+:root[data-theme='dark'] .name {
+  color: oklch(from var(--task-accent) max(l, 0.74) c h);
+}
+
+.time {
+  font-size: var(--font-size-xs);
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.done {
+  flex: none;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-clock-done-bg);
+  color: var(--color-text-on-accent);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: 18px;
+}
+
+/* Current task: solid blue with white text, like its arc and the middle's pill. */
+.item[data-current] .row {
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+}
+
+.item[data-current] .row .name {
+  color: var(--color-text-on-accent);
+}
+
+.item[data-current] button.row:focus-visible {
+  outline-color: var(--color-text-on-accent);
+}
