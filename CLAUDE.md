@@ -16,7 +16,7 @@ pnpm build:milos      # Build then copy dist/ → milos-ui-1.0.0/ (for external 
 pnpm lint             # Run oxlint on src/
 pnpm preview          # Preview production build locally
 pnpm test             # Vitest: logic tests (*.test.ts, Node) + React component tests (*.test.tsx, jsdom)
-pnpm test:e2e         # Playwright, headless Chromium (e2e/); needs backend + `pnpm dev` running
+pnpm test:e2e         # Playwright, headless Chromium (e2e/); needs backend, Mailpit on 8025 and `pnpm dev` running
 ```
 
 ## Testing
@@ -40,7 +40,7 @@ Rules:
 - **Workflow:** a built or changed feature updates its Playwright journey and adds unit tests for new logic. Before committing: `pnpm lint && pnpm test`, plus `pnpm test:e2e` for touched journeys.
 - `src/test/setupDom.ts` adds jest-dom matchers and cleanup only when a DOM exists. Test files are type-checked by `tsconfig.test.json` (`*.test.tsx`, `src/test/`, `e2e/`); `tsconfig.app.json` excludes them.
 
-E2E setup: backend with `SPRING_PROFILES_ACTIVE=fast SPRING_AI_ACTIVE=false ./gradlew bootRun` (reflection stays off), then `pnpm dev`, then `pnpm test:e2e`. First time: `pnpm exec playwright install chromium`.
+E2E setup: backend with `SPRING_PROFILES_ACTIVE=fast SPRING_AI_ACTIVE=false ./gradlew bootRun` (reflection stays off), with Mailpit running (inbox on 8025, from the backend's `docker-compose.yml`), then `pnpm dev`, then `pnpm test:e2e`. First time: `pnpm exec playwright install chromium`.
 
 Visual polish is checked by hand with the feature's `quickstart.md`.
 
