@@ -10,8 +10,8 @@ test('Today circle view', async ({ page }) => {
 
   await openAddTask(board)
   const dialog = page.getByRole('dialog')
-  await dialog.getByPlaceholder('e.g. Morning walk').fill('Circle task')
-  await dialog.locator('input[type="time"]').fill('09:00')
+  await dialog.getByRole('textbox', { name: 'Task name' }).fill('Circle task')
+  await dialog.getByRole('textbox', { name: 'Start time' }).fill('09:00')
   await dialog.locator('button[type="submit"]').click()
   await expect(dialog).toBeHidden()
 
@@ -34,8 +34,8 @@ test('Today circle view', async ({ page }) => {
 
   // A second task at 09:45: dragging past it must still save (the arc order in the DOM must not move the dragged arc).
   await openAddTask(board)
-  await dialog.getByPlaceholder('e.g. Morning walk').fill('Blocker')
-  await dialog.locator('input[type="time"]').fill('09:45')
+  await dialog.getByRole('textbox', { name: 'Task name' }).fill('Blocker')
+  await dialog.getByRole('textbox', { name: 'Start time' }).fill('09:45')
   await dialog.locator('button[type="submit"]').click()
   await expect(dialog).toBeHidden()
   await expect(page.getByRole('button', { name: /^Blocker, 09:45 to/ })).toBeVisible()
@@ -80,8 +80,8 @@ test('Default routine circle view', async ({ page }) => {
 
   const dialog = page.getByRole('dialog')
   await openAddTask(page.locator('.ob-canvas-card'))
-  await dialog.getByPlaceholder('e.g. Morning walk').fill('Weekday only')
-  await dialog.locator('input[type="time"]').fill('05:00')
+  await dialog.getByRole('textbox', { name: 'Task name' }).fill('Weekday only')
+  await dialog.getByRole('textbox', { name: 'Start time' }).fill('05:00')
   await dialog.locator('button[type="submit"]').click()
   await expect(dialog).toBeHidden()
   const label = page.getByRole('button', { name: /^Weekday only, 05:00 to/ })
@@ -100,9 +100,9 @@ test('Default routine circle view', async ({ page }) => {
 async function addCircleTask(page: Page, name: string, start: string, overlay = false) {
   const dialog = page.getByRole('dialog')
   await openAddTask(page.locator('.dr-canvas-card'))
-  await dialog.getByPlaceholder('e.g. Morning walk').fill(name)
-  await dialog.locator('input[type="time"]').fill(start)
-  if (overlay) await dialog.getByRole('switch', { name: /Overlay/ }).check()
+  await dialog.getByRole('textbox', { name: 'Task name' }).fill(name)
+  await dialog.getByRole('textbox', { name: 'Start time' }).fill(start)
+  if (overlay) await dialog.getByRole('switch', { name: 'Can overlap other tasks' }).check()
   await dialog.locator('button[type="submit"]').click()
   await expect(dialog).toBeHidden()
 }
