@@ -5,7 +5,7 @@ type HowItWorksButtonProps = {
 /** Top-bar link that replays the instructions on demand (spec US4, FR-012). */
 function HowItWorksButton({ onClick }: HowItWorksButtonProps) {
   return (
-    <button type="button" className="wt-how-btn" onClick={onClick}>
+    <button type="button" className="ui-btn ui-btn-ghost" onClick={onClick}>
       How it works
     </button>
   )

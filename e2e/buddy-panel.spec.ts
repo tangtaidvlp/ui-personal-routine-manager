@@ -42,7 +42,7 @@ test('one conversation follows the user across pages; the panel keeps its state'
   await expect(messageBox(page)).toHaveValue('unsent text')
 
   // The per-page chats are gone (SC-004).
-  await expect(page.getByRole('button', { name: /Chat with Routine Buddy|Show Buddy chat|Hide Buddy chat/ })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /Chat with Buddy|Show Buddy chat|Hide Buddy chat/ })).toHaveCount(0)
 
   // Hide returns focus to the face in the header; the choice survives a reload; opening again keeps the stored messages.
   await hideBuddy(page).click()

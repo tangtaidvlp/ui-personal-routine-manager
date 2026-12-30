@@ -43,7 +43,7 @@ export type BoardHistory = {
 }
 
 /** Where a click on the empty timeline asks for a new task. */
-export type TaskDraft = { name: string; startTime: string; durationMinutes: number }
+export type TaskDraft = { name: string; startTime: string; durationMinutes: number; color?: string }
 
 /** The drag data type that marks a native drag as a task to drop on the timeline (F030). */
 export const TASK_DRAFT_DRAG_TYPE = 'application/x-milos-task-draft'

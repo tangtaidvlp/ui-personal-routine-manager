@@ -58,20 +58,15 @@
   --color-alpha-black-32: rgba(0, 0, 0, 0.32);
 
   /* Not restyled yet: each goes away with the screen that still uses it */
-  --color-azure-50: #E8F1FC;
   --color-azure-300: #4DB8FF;
   --color-azure-600: #1A6FD4;
   --color-red-50: #FCEDED;
   --color-red-500: #E5484D;
   --color-green-50: #E3F5EE;
-  --color-green-200: #7CCCAE;
   --color-green-500: #10A36B;
   --color-purple-50: #F0ECFB;
   --color-purple-500: #7C5CD6;
-  --color-peach-300: #EEB692;
   --color-orange-500: #E07B39;
-  --color-yellow-400: #FFC94A;
-  --color-yellow-500: #E9AE2C;
   --color-ink-950: #0E131A;
 
   /* Dark theme primitives */
@@ -95,12 +90,10 @@
   --color-pink-dark-400: #EE6F8C;
   --color-pink-dark-soft: #392935;
   --color-azure-dark-600: #1F74D8;
-  --color-azure-dark-soft: #213145;
   --color-red-dark-400: #F0686C;
   --color-red-dark-soft: #392830;
   --color-green-dark-400: #34C98E;
   --color-green-dark-soft: #1B3836;
-  --color-green-dark-muted: #2F7A5E;
   --color-purple-dark-400: #9D84EA;
   --color-purple-dark-soft: #2C2D45;
   --color-alpha-black-35: rgba(0, 0, 0, 0.35);
@@ -137,9 +130,6 @@
   --color-accent-text: var(--color-blue-800);
   --color-accent-subtle: var(--color-blue-25);
   --color-accent-bright: var(--color-azure-300);
-  --color-highlight: var(--color-yellow-400);
-  /* Text on --color-highlight: always dark, in both themes (white on yellow is ~1.6:1). */
-  --color-text-on-highlight: var(--color-ink-950);
 
   /* Status */
   --color-danger: var(--color-red-700);
@@ -147,7 +137,6 @@
   --color-danger-soft: var(--color-red-50);
   --color-success: var(--color-green-500);
   --color-success-soft: var(--color-green-50);
-  --color-success-muted: var(--color-green-200);
 
   /* Board */
   --color-now-line: var(--color-orange-600);
@@ -189,13 +178,6 @@
   --color-clock-day-tone: #75603F;
   --color-clock-hand: #FF3B30;
   --color-clock-done-bg: #0C7D53;
-
-  /* Illustration (auth hero) */
-  --color-illustration-sky: var(--color-azure-50);
-  --color-illustration-line: var(--color-accent-bright);
-  --color-illustration-skin: var(--color-peach-300);
-  --color-illustration-shirt: var(--color-danger-strong);
-  --color-illustration-trousers: var(--color-accent);
 
   /* Focus */
   --focus-ring: 0 0 0 2px var(--color-bg-surface), 0 0 0 4px var(--color-accent-text);
@@ -292,8 +274,6 @@
   --color-accent-soft: var(--color-blue-dark-soft);
   --color-accent-text: var(--color-blue-dark-text);
   --color-accent-subtle: var(--color-navy-875);
-  /* Deeper amber so the yellow doesn't glare on the dark surfaces */
-  --color-highlight: var(--color-yellow-500);
 
   /* Status */
   --color-danger: var(--color-red-dark-300);
@@ -301,7 +281,6 @@
   --color-danger-soft: var(--color-red-dark-soft);
   --color-success: var(--color-green-dark-400);
   --color-success-soft: var(--color-green-dark-soft);
-  --color-success-muted: var(--color-green-dark-muted);
 
   /* Board */
   --color-now-line: var(--color-orange-dark-400);
@@ -322,9 +301,6 @@
   --color-clock-day-track: #342A1D;
   --color-clock-night-tone: #9AA5D6;
   --color-clock-day-tone: #C4A574;
-
-  /* Illustration (auth hero) */
-  --color-illustration-sky: var(--color-azure-dark-soft);
 
   /* Shadow: stronger so it shows on dark backgrounds */
   --shadow-sm: 0 1px 2px var(--color-alpha-black-35);

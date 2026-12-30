@@ -2,16 +2,15 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { TOUR_STEPS } from '../content/walkthroughContent.ts'
 import { useDialogFocus } from '../hooks/useDialogFocus.ts'
 import { placeCard, type CardPlacement, type Rect } from '../utils/placeCard.ts'
-import { TOUR_STEP_COUNT, type WalkthroughEvent, type WalkthroughState } from '../types/walkthrough.ts'
-
-type MobileView = 'board' | 'chat'
+import { TOUR_STEP_COUNT, type WalkthroughEvent, type SetupView, type WalkthroughState } from '../types/walkthrough.ts'
+import styles from './GuidedTour.module.css'
 
 type GuidedTourProps = {
   state: WalkthroughState
   dispatch: (event: WalkthroughEvent) => void
   /** Current setup-screen view on phones, so it can be restored when the tour ends. */
-  mobileView?: MobileView
-  onMobileViewChange?: (view: MobileView) => void
+  mobileView?: SetupView
+  onMobileViewChange?: (view: SetupView) => void
 }
 
 const PHONE_QUERY = '(max-width: 760px)'
@@ -63,7 +62,7 @@ function GuidedTour({ state, dispatch, mobileView, onMobileViewChange }: GuidedT
   useDialogFocus(cardRef, isOpen)
 
   // Remember the phone view from before the tour and restore it afterwards (research R10).
-  const viewBeforeTour = useRef<MobileView | undefined>(undefined)
+  const viewBeforeTour = useRef<SetupView | undefined>(undefined)
   useEffect(() => {
     if (!isOpen) return
     viewBeforeTour.current = mobileView
@@ -160,23 +159,23 @@ function GuidedTour({ state, dispatch, mobileView, onMobileViewChange }: GuidedT
   const arrowStyle: CSSProperties = arrowVertical ? { top: placement?.arrowOffset } : { left: placement?.arrowOffset }
 
   return (
-    <div className="wt-tour-root">
+    <div className={styles.root}>
       {/* Swallows clicks on the dimmed page so the tour can't be closed or bypassed by accident. */}
-      <div className="wt-tour-blocker" aria-hidden="true" />
+      <div className={styles.blocker} aria-hidden="true" />
 
       {targetRect ? (
         <div
-          className="wt-spotlight"
+          className={styles.spotlight}
           aria-hidden="true"
           style={{ top: targetRect.top, left: targetRect.left, width: targetRect.width, height: targetRect.height }}
         />
       ) : (
-        <div className="wt-spotlight wt-spotlight--none" aria-hidden="true" />
+        <div className={`${styles.spotlight} ${styles.spotlightNone}`} aria-hidden="true" />
       )}
 
       <div
         ref={cardRef}
-        className={`wt-tour-card${phone ? ' wt-tour-sheet' : ''}`}
+        className={phone ? `${styles.card} ${styles.sheet}` : styles.card}
         data-side={side}
         style={cardStyle}
         role="dialog"
@@ -184,41 +183,41 @@ function GuidedTour({ state, dispatch, mobileView, onMobileViewChange }: GuidedT
         aria-label={`Tour step ${index + 1} of ${TOUR_STEP_COUNT}`}
         tabIndex={-1}
       >
-        {side !== 'center' && <span className="wt-tour-arrow" style={arrowStyle} aria-hidden="true" />}
+        {side !== 'center' && <span className={styles.arrow} style={arrowStyle} aria-hidden="true" />}
 
-        <div className="wt-tour-progress">
-          <span className="wt-tour-count">
+        <div className={styles.progress}>
+          <span className={styles.count}>
             {index + 1} of {TOUR_STEP_COUNT}
           </span>
-          <span className="wt-tour-segs" aria-hidden="true">
+          <span className={styles.segments} aria-hidden="true">
             {TOUR_STEPS.map((s, i) => (
-              <span key={s.target} className={`wt-tour-seg${i <= index ? ' wt-tour-seg--done' : ''}`} />
+              <span key={s.target} className={styles.segment} data-done={i <= index} />
             ))}
           </span>
         </div>
 
-        <p className="wt-tour-text" aria-live="polite">
+        <p className={styles.text} aria-live="polite">
           {step.text}
         </p>
 
-        <div className="wt-tour-footer">
+        <div className={styles.footer}>
           {!isLast && (
-            <button type="button" className="wt-btn-text wt-tour-end" onClick={() => dispatch({ type: 'END' })}>
+            <button type="button" className={`ui-btn ui-btn-ghost ${styles.end}`} onClick={() => dispatch({ type: 'END' })}>
               End tour
             </button>
           )}
-          <div className="wt-tour-actions">
+          <div className={styles.actions}>
             {!isFirst && (
-              <button type="button" className="wt-btn-outline" onClick={() => dispatch({ type: 'BACK' })}>
+              <button type="button" className="ui-btn" onClick={() => dispatch({ type: 'BACK' })}>
                 Back
               </button>
             )}
             {isLast ? (
-              <button type="button" className="wt-btn-primary" onClick={() => dispatch({ type: 'END' })}>
+              <button type="button" className="ui-btn ui-btn-primary" onClick={() => dispatch({ type: 'END' })}>
                 Got it
               </button>
             ) : (
-              <button type="button" className="wt-btn-primary" onClick={() => dispatch({ type: 'NEXT' })}>
+              <button type="button" className="ui-btn ui-btn-primary" onClick={() => dispatch({ type: 'NEXT' })}>
                 Next
               </button>
             )}

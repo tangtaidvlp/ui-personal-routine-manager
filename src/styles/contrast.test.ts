@@ -30,7 +30,8 @@ const AA_PAIRS: [string, string][] = [
   ['--color-text-on-accent', '--color-accent'],
   ['--color-accent-text', '--color-accent-soft'],
   ['--color-danger', '--color-bg-surface'],
-  ['--color-text-on-highlight', '--color-highlight'],
+  // Sign-up success message.
+  ['--color-praise-text', '--color-success-soft'],
   ['--color-text-secondary', '--color-bg-app'],
   ['--color-text-secondary', '--color-bg-subtle'],
   ['--color-text-primary', '--color-buddy-bg'],

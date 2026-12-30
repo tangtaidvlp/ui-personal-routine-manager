@@ -8,7 +8,7 @@ import DefaultRoutinePage from '../features/default-routine/pages/DefaultRoutine
 import AnalyticsPage from '../features/analytics/pages/AnalyticsPage.tsx'
 import AppShell from '../components/layout/AppShell.tsx'
 import MorePage from '../components/layout/MorePage.tsx'
-import OnboardingPage from '../features/onboarding/pages/OnboardingPage.jsx'
+import OnboardingPage from '../features/onboarding/pages/OnboardingPage.tsx'
 import AuthContext from '../context/AuthContext.ts'
 import ProfilePage from '../features/profile/pages/ProfilePage.tsx'
 import TodoPage from '../features/todo/pages/TodoPage.tsx'
@@ -18,7 +18,7 @@ import SettingsSaveNotice from '../features/settings/components/SettingsSaveNoti
 
 function LoadingScreen() {
   return (
-    <div className="page" style={{ justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
       <div style={{ color: 'var(--color-accent)', fontSize: '18px', display: 'flex', alignItems: 'center', gap: '8px' }}>
         <svg className="spinner" viewBox="0 0 24 24" style={{ width: '32px', height: '32px' }}>
           <circle className="path" cx="12" cy="12" r="10" fill="none" strokeWidth="3" />

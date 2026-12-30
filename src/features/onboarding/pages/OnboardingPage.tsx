@@ -4,38 +4,31 @@ import { completeOnboarding } from '../api/completeOnboarding.ts'
 import DefaultRoutineEditor from '../../default-routine/components/DefaultRoutineEditor.tsx'
 import BuddyChat from '../../buddy-chat/components/BuddyChat.tsx'
 import BuddyHeader from '../../buddy-chat/components/BuddyHeader.tsx'
-import { SendIcon } from '../../../components/icons/index.ts'
+import { BuddyFace, MilosLogo } from '../../../components/icons/index.ts'
 import { goalProposalRenderer } from '../../personal-target/components/renderGoalProposal.tsx'
 import { useWalkthrough } from '../../walkthrough/hooks/useWalkthrough.ts'
 import IntroSlides from '../../walkthrough/components/IntroSlides.tsx'
 import GuidedTour from '../../walkthrough/components/GuidedTour.tsx'
 import HowItWorksButton from '../../walkthrough/components/HowItWorksButton.tsx'
+import type { SetupView } from '../../walkthrough/types/walkthrough.ts'
 import ThemeControl from '../../../components/ThemeControl.tsx'
+import type { AuthUser } from '../../../context/AuthContext.ts'
+import styles from './OnboardingPage.module.css'
 
 const renderProposal = goalProposalRenderer()
 
 const BUDDY_GREETING =
-  'Hi! I\'m your Routine Buddy. Tell me about your day, like "I wake up at 7:00 and work 9 to 5", and I\'ll build the routine. Or tap an empty time to add a task yourself.'
+  'Hi! I\'m Buddy. Tell me about your day, like "I wake up at 7:00 and work 9 to 5", and I\'ll build the routine. Or tap an empty time to add a task yourself.'
 
-function BrandMark() {
-  return (
-    <div className="ob-brand">
-      <span className="app-brand-mark" aria-hidden="true">M</span>
-      <span className="app-brand-name">Milos</span>
-    </div>
-  )
+type OnboardingPageProps = {
+  user: AuthUser
+  onComplete: () => void
 }
 
-/**
- * @param {{
- *   user: { id?: string; email?: string } | null,
- *   onComplete: () => void,
- * }} props
- */
-function OnboardingPage({ user, onComplete }) {
+function OnboardingPage({ user, onComplete }: OnboardingPageProps) {
   const [isCompleting, setIsCompleting] = useState(false)
-  const [completeError, setCompleteError] = useState(null)
-  const [mobileView, setMobileView] = useState('board')
+  const [completeError, setCompleteError] = useState<string | null>(null)
+  const [mobileView, setMobileView] = useState<SetupView>('board')
 
   const handleComplete = async () => {
     if (!user?.id) {
@@ -68,16 +61,21 @@ function OnboardingPage({ user, onComplete }) {
   return (
     <DefaultRoutineEditor
       userId={user?.id}
-      className="ob-page"
+      className={styles.page}
       mobileView={mobileView}
       renderHeader={(switcher) => (
-        <header className="ob-topbar">
-          <BrandMark />
-          <div className="ob-top-actions">
+        <header className={styles.header}>
+          <div className={styles.brand}>
+            <MilosLogo size={32} />
+            <span className={styles.name}>Milos</span>
+          </div>
+          <div className={styles.help}>
             <HowItWorksButton onClick={() => walkthrough.open('onboarding')} />
             <ThemeControl variant="compact" />
+          </div>
+          <div className={styles.actions}>
             {switcher}
-            <button type="button" className="ui-btn ui-btn-primary ob-ready-btn" onClick={handleComplete} data-tour="finish">
+            <button type="button" className={`ui-btn ui-btn-primary ${styles.ready}`} onClick={handleComplete} data-tour="finish">
               {isCompleting ? 'Saving...' : 'Ready to roll'}
             </button>
           </div>
@@ -94,28 +92,26 @@ function OnboardingPage({ user, onComplete }) {
       }
       renderAside={() =>
         user?.id ? (
-          <aside className="ob-buddy-card" aria-label="Buddy" data-tour="routine-buddy">
+          <aside className={styles.buddy} aria-label="Buddy" data-tour="routine-buddy">
             <BuddyHeader />
             <BuddyChat userId={user.id} greeting={BUDDY_GREETING} renderProposal={renderProposal} />
           </aside>
         ) : null
       }
-      extraFabs={
-        <button
-          type="button"
-          className="ob-fab-btn-chat"
-          aria-label="Chat with Routine Buddy"
-          onClick={() => setMobileView('chat')}
-        >
-          <SendIcon />
-        </button>
-      }
     >
-      <footer className="ob-user-chip">Planning for {user?.email || 'your account'}</footer>
+      <footer className={styles.account}>Planning for {user?.email || 'your account'}</footer>
 
-      <button type="button" className="ob-fab-btn-view-schedule" onClick={() => setMobileView('board')}>
-        View schedule
-      </button>
+      <div className={styles.views}>
+        <div className="ui-segmented" role="group" aria-label="Setup view">
+          <button type="button" className="ui-segmented-btn" aria-pressed={mobileView === 'board'} onClick={() => setMobileView('board')}>
+            Schedule
+          </button>
+          <button type="button" className={`ui-segmented-btn ${styles.viewBuddy}`} aria-pressed={mobileView === 'chat'} onClick={() => setMobileView('chat')}>
+            <BuddyFace size={20} />
+            Buddy
+          </button>
+        </div>
+      </div>
 
       <IntroSlides state={walkthrough.state} dispatch={walkthrough.dispatch} />
       <GuidedTour
