@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { filterByCategory, isScheduled, searchTodos, sortTodos, todosInView, type TodoView } from './todoViews.ts'
+import { applyFilters, countActiveFilters, DEFAULT_FILTERS, dueText, filterByCategory, isScheduled, searchTodos, sortTodos, todosInView, type TodoView } from './todoViews.ts'
 import { emptyTodoRequest } from './todoRules.ts'
 import type { Todo } from '../types/todo.ts'
 
@@ -61,6 +61,35 @@ describe('sortTodos', () => {
     expect(ids(sortTodos(list, 'priority'))).toEqual(['c', 'd', 'a', 'b'])
     expect(ids(sortTodos(list, 'created'))).toEqual(['b', 'c', 'd', 'a'])
     expect(ids(sortTodos(list, 'title'))).toEqual(['b', 'd', 'c', 'a'])
+  })
+})
+
+describe('the default order', () => {
+  it('is high first, then the earliest date, then the newest', () => {
+    const list = [
+      todo('old'),
+      todo('new', { createdAt: '2026-03-02T00:00:00Z' }),
+      todo('dated', { dueDate: '2026-03-20' }),
+      todo('high', { priority: 'HIGH' }),
+    ]
+    expect(ids(applyFilters(list, DEFAULT_FILTERS, TODAY))).toEqual(['high', 'dated', 'new', 'old'])
+  })
+})
+
+describe('countActiveFilters', () => {
+  it('counts view, search, category and a sort other than the default', () => {
+    expect(countActiveFilters({ ...DEFAULT_FILTERS, query: '  ' })).toBe(0)
+    expect(countActiveFilters({ view: 'TODAY', query: 'a', categoryId: 'c', sort: 'title' })).toBe(4)
+  })
+})
+
+describe('dueText', () => {
+  it('says Overdue or Today, else the date', () => {
+    expect(dueText(todo('a'), TODAY)).toBeNull()
+    expect(dueText(todo('a', { dueDate: '2026-03-09' }), TODAY)).toBe('Overdue')
+    expect(dueText(todo('a', { dueDate: TODAY }), TODAY)).toBe('Today')
+    expect(dueText(todo('a', { dueDate: '2026-03-20' }), TODAY)).not.toContain('2026')
+    expect(dueText(todo('a', { dueDate: '2027-03-20' }), TODAY)).toContain('2027')
   })
 })
 

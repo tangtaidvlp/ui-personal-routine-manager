@@ -12,6 +12,8 @@ type MenuButtonProps = {
   placement?: 'up' | 'down'
   /** Which edge of the button the panel lines up with. */
   align?: 'start' | 'end'
+  /** Default 200px; `wide` for a panel holding a control, `fit` for one as wide as its items. */
+  panelWidth?: 'wide' | 'fit'
   /** `data-tour` anchor for the guided tour, on the button. */
   tourId?: string
   /** The items: plain buttons and links. Those inside `[data-keep-open]` leave the panel open. */
@@ -22,7 +24,7 @@ type MenuButtonProps = {
  * A button that discloses a small floating panel of actions. Closes on Escape (focus returns to the button),
  * a pointer down outside, or picking an item (focus returns to the button).
  */
-function MenuButton({ label, content, className, isCurrent, placement = 'down', align = 'start', tourId, children }: MenuButtonProps) {
+function MenuButton({ label, content, className, isCurrent, placement = 'down', align = 'start', panelWidth, tourId, children }: MenuButtonProps) {
   const [isOpen, setIsOpen] = useState(false)
   const panelId = useId()
   const wrapperRef = useRef<HTMLDivElement>(null)
@@ -68,7 +70,7 @@ function MenuButton({ label, content, className, isCurrent, placement = 'down', 
         {content}
       </button>
       {isOpen ? (
-        <div id={panelId} className={styles.panel} data-placement={placement} data-align={align} onClick={handlePanelClick}>
+        <div id={panelId} className={styles.panel} data-placement={placement} data-align={align} data-width={panelWidth} onClick={handlePanelClick}>
           {children}
         </div>
       ) : null}

@@ -1,10 +1,13 @@
+/* One of Buddy's bubbles, with the buttons in it. */
 .card {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   margin-top: var(--space-2);
-  padding: var(--space-3);
-  font-size: var(--font-size-sm);
+  padding: var(--space-3) 14px;
+  border-radius: 19px;
+  background: var(--color-buddy-bg);
+  font-size: var(--font-size-md);
   overflow-wrap: anywhere;
 }
 
@@ -26,5 +29,8 @@
 
 .status {
   margin: 0;
-  color: var(--color-text-secondary);
+}
+
+.status:empty {
+  display: none;
 }

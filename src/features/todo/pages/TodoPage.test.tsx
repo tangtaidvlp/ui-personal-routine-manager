@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom'
 import { expect, it, vi } from 'vitest'
@@ -20,7 +20,7 @@ vi.mock('../api/todos.ts', () => ({
 vi.mock('../../task-category/hooks/useTaskCategories.ts', () => ({ useTaskCategories: () => ({ categories: [], status: 'ready', reload: () => {} }) }))
 vi.mock('../../palette/hooks/usePalette.ts', () => ({ usePalette: () => ({ palette: null }) }))
 
-it('keyboard journey: deep link, quick add, steps, tick and delete keep focus', async () => {
+it('keyboard journey: deep link, quick add with priority, steps, priority menu, tick and delete keep focus', async () => {
   const user = userEvent.setup()
   const shell = { user: { id: 'u' }, isMobile: false }
   render(
@@ -37,24 +37,37 @@ it('keyboard journey: deep link, quick add, steps, tick and delete keep focus', 
   await user.keyboard('{Escape}')
   expect(screen.queryByRole('dialog')).toBeNull()
 
-  const input = screen.getByLabelText('New to-do title')
+  const input = screen.getByLabelText('Add a to-do')
+  await user.click(screen.getByRole('button', { name: 'Add a priority' }))
   await user.type(input, 'Three{Enter}')
   await screen.findByRole('checkbox', { name: 'Done: Three' })
+  expect(screen.getByRole('img', { name: 'High priority' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Add a priority' })).toBeInTheDocument()
   expect(input).toHaveValue('')
   expect(input).toHaveFocus()
 
   await user.click(screen.getByRole('button', { name: 'Edit to-do: Two' }))
   await user.type(screen.getByLabelText('New step'), 'a{Enter}b')
   await user.click(screen.getByRole('button', { name: 'Save' }))
-  await screen.findByText('Steps 0/2')
+  await screen.findByRole('img', { name: '0 of 2 steps done' })
   await waitFor(() => expect(screen.getByRole('button', { name: 'Edit to-do: Two' })).toHaveFocus())
+
+  // The menu stays open after a priority pick; picking it again clears it.
+  await user.click(screen.getByRole('button', { name: 'Options: Two' }))
+  await user.click(screen.getByRole('button', { name: 'Low' }))
+  await screen.findByRole('img', { name: 'Low priority' })
+  expect(screen.getByRole('button', { name: 'Low' })).toHaveFocus()
+  await user.click(screen.getByRole('button', { name: 'Low' }))
+  await waitFor(() => expect(screen.queryByRole('img', { name: 'Low priority' })).toBeNull())
+  await user.keyboard('{Escape}')
 
   await user.click(screen.getByRole('checkbox', { name: 'Done: One' }))
   await waitFor(() => expect(screen.queryByRole('checkbox', { name: 'Done: One' })).toBeNull())
   expect(document.activeElement?.getAttribute('aria-label')).toMatch(/^Done: /)
 
-  await user.click(screen.getByRole('button', { name: 'Delete to-do: Two' }))
+  await user.click(screen.getByRole('button', { name: 'Options: Two' }))
   await user.click(screen.getByRole('button', { name: 'Delete' }))
+  await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
   await waitFor(() => expect(screen.queryByRole('checkbox', { name: 'Done: Two' })).toBeNull())
   expect(document.activeElement).not.toBe(document.body)
 })

@@ -12,7 +12,7 @@ Timeline board, toolbar and task dialog, shared by Today, Default routine, Onboa
 - Zoom is the one shared account setting `useBoardZoom()` (`features/settings/`).
 
 ## Optional props (contract in `types/board.ts`)
-- `toolbarStart`, `toolbarActions`, `toolbarMenuActions`, `history`, `onAddTask`, `showToolbar`, `clock`, `onResetDay`, `resetDisabled`, `scrollContainerRef`, `showCompletion`.
+- `toolbarStart`, `toolbarActions`, `toolbarMenuActions`, `history`, `onAddTask`, `showToolbar`, `clock`, `onResetDay`, `resetDisabled`, `scrollContainerRef`, `showCompletion`, `beside` (a page panel left of the timeline or circle, under the tools row).
 - `pushMode` + `onTogglePushMode` (F019): the page owns Push mode so it survives Timeline ↔ Circle; absent = the board keeps its own.
 - `EditingBoard` ignores `label`; it always announces "Timeline board".
 
@@ -66,7 +66,7 @@ Timeline board, toolbar and task dialog, shared by Today, Default routine, Onboa
 - Bottom-of-screen message (`.ui-notice`), auto-hides after 5 s. Drag messages show there too (B016 removed the centre placement).
 
 ## TaskEditModal (F035; rules §12, `specs/F035-task-form/`)
-- A `FormDialog`: name, `TimeField` Starts/Ends, `LengthPicker` (15m 30m 45m 1h + Custom), `CategoryPills`, `PaletteSwatches`, "Can overlap other tasks" `Switch`. Mounted per opening; state starts from `draftTask`.
+- A `FormDialog`: name, `TimeField` Starts/Ends, `LengthPicker` (15m 30m 45m 1h + Custom; also in the to-do dialog, where `onClear` makes it optional), `CategoryPills`, `PaletteSwatches`, "Can overlap other tasks" `Switch`. Mounted per opening; state starts from `draftTask`.
 - Times are text fields with a number keyboard (`utils/clockText.ts`: `1605` = `16:05`; Ends allows `24:00`). Changing Starts keeps the length; an end at or before the start is dropped on leaving the field (a task that may cross midnight reads it as next day). Saved as `durationMinutes`.
 - No notes field: `draftTask.description` is sent back unchanged.
 - `tasks` (the edited board's) feed `utils/taskClash.ts` → `findClash`: a clash pales Save and explains. Skipped with the switch on, for Reality (`showOverlay={false}`) and when start, length and switch are unchanged. The server still enforces the 3-task limit.

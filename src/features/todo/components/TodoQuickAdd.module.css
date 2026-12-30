@@ -1,20 +1,80 @@
 .form {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: var(--space-2);
 }
 
-.input {
-  flex: 1 1 180px;
+.box {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 52px;
+  padding: 0 var(--space-2) 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-task);
+  background: var(--color-bg-surface);
+}
+
+/* The box draws the field. */
+.box .input {
+  flex: 1;
+  align-self: stretch;
   min-width: 0;
-  min-height: 36px;
-  padding: 0 var(--space-3);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+.input::placeholder {
+  font-weight: var(--font-weight-regular);
+}
+
+.form[data-compact] .box {
+  height: 44px;
+  padding: 0 13px;
+  border-radius: var(--radius-md);
+}
+
+.flag {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 9px;
+  border: 0;
   border-radius: var(--radius-sm);
-  font-size: 16px;
+  background: transparent;
+  color: var(--color-text-placeholder);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.flag[data-priority='HIGH'] {
+  color: var(--color-priority-high-text);
+}
+
+.flag[data-priority='MEDIUM'] {
+  color: var(--color-priority-medium-text);
+}
+
+.flag[data-priority='LOW'] {
+  color: var(--color-priority-low-text);
+}
+
+.box .add {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 var(--space-4);
 }
 
 .error {
-  flex-basis: 100%;
   margin: 0;
   font-size: var(--font-size-sm);
   color: var(--color-danger);

@@ -1,31 +1,67 @@
 .page {
-  flex: 1;
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: var(--space-4);
-  width: 100%;
-  padding: var(--space-6);
+  min-width: 0;
+  min-height: 0;
+}
+
+.filter,
+.add {
+  flex-shrink: 0;
+  padding: var(--space-2) var(--space-gutter) 0;
+}
+
+.scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 0;
+  padding: var(--space-2) var(--space-gutter) var(--space-6);
   overflow-y: auto;
 }
 
 @media (max-width: 760px) {
-  .page {
-    padding: var(--space-4);
+  .add {
+    padding-bottom: var(--space-2);
+  }
+
+  .scroll {
+    padding-bottom: var(--space-2);
   }
 }
 
-.card {
+.list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  min-width: 0;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-semibold);
 }
 
 .note {
   margin: 0;
-  font-size: var(--font-size-sm);
+  padding: 0 14px;
   color: var(--color-text-secondary);
+}
+
+.add .note {
+  margin-top: var(--space-2);
+  font-size: var(--font-size-sm);
 }
 
 .error {
@@ -41,13 +77,4 @@
   gap: var(--space-3);
   font-size: var(--font-size-sm);
   color: var(--color-danger);
-}
-
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }

@@ -124,6 +124,17 @@ function DailyRoutinePage() {
   // F030: scheduling is for a plan that exists, today or ahead.
   const canShowTodos = !inReflection && !isPast && !unplanned && Boolean(plan.routine)
   const showTodoPanel = !isMobile && canShowTodos && todoPanelState === 'open'
+  const todoPanel = showTodoPanel ? (
+    <TodoPanel
+      id={TODO_PANEL_ID}
+      userId={userId}
+      date={selectedDate}
+      canDrag={boardView === 'vertical'}
+      revision={plan.revision}
+      change={plan.change}
+      onDropDraftChange={setDropDraft}
+    />
+  ) : null
   const addTarget = reflectionReady ? 'reality' : 'plan'
   const viewSwitch = <BoardViewSwitch value={boardView} onChange={setBoardView} />
   // Phones have the To-do tab, so the tools row holds Timeline/Circle there instead.
@@ -148,7 +159,6 @@ function DailyRoutinePage() {
       data-reflection={inReflection ? 'on' : 'off'}
       data-layout={layout}
       data-board-view={boardView}
-      data-todo-panel={showTodoPanel || undefined}
     >
       <PageHeader actions={isMobile ? undefined : viewSwitch}>
         <DateNav date={selectedDate} isToday={isToday} onShift={shift} onPick={setDate} onToday={isMobile ? undefined : goToday}>
@@ -158,17 +168,6 @@ function DailyRoutinePage() {
       </PageHeader>
 
       <main className="dr-main">
-        {showTodoPanel ? (
-          <TodoPanel
-            id={TODO_PANEL_ID}
-            userId={userId}
-            date={selectedDate}
-            canDrag={boardView === 'vertical'}
-            revision={plan.revision}
-            change={plan.change}
-            onDropDraftChange={setDropDraft}
-          />
-        ) : null}
         <section className="dr-canvas-card">
           {plan.resetFailure === selectedDate ? (
             <p className="rf-note-error" role="alert">Couldn't reset the day. Nothing was changed.</p>
@@ -219,6 +218,7 @@ function DailyRoutinePage() {
               routine={reflectionReady ? realityRoutine : plan.routine}
               categories={categories}
               dropDraft={showTodoPanel ? dropDraft : null}
+              beside={todoPanel}
               pushMode={pushMode}
               onTogglePushMode={() => setPushMode(!pushMode)}
               {...(reflectionReady ? realityHandlers : inReflection ? {} : planHandlers)}

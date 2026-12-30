@@ -1,4 +1,4 @@
-import type { TodoRequest } from '../types/todo.ts'
+import type { Todo, TodoRequest } from '../types/todo.ts'
 
 /** What a valid to-do is. Mirror of the backend rules: same limits and messages (contracts/todos-api.md). */
 export const TITLE_MAX = 255
@@ -34,6 +34,17 @@ export const emptyTodoRequest = (title: string): TodoRequest => ({
   durationMinutes: null,
   categoryId: null,
   steps: [],
+})
+
+/** What a PUT sends to keep a saved to-do as it is (it replaces every field). */
+export const toTodoRequest = ({ title, notes, dueDate, priority, durationMinutes, categoryId, steps }: Todo): TodoRequest => ({
+  title,
+  notes,
+  dueDate,
+  priority,
+  durationMinutes,
+  categoryId,
+  steps,
 })
 
 /** Trims the texts and returns the first broken rule, if any. */

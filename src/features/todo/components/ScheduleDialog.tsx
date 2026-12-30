@@ -1,9 +1,12 @@
 import { useState } from 'react'
 import { ApiError } from '../../../lib/api.ts'
 import FormDialog from '../../../components/FormDialog.tsx'
+import TimeField from '../../board/components/TimeField.tsx'
+import { formatClock, parseClock } from '../../board/utils/clockText.ts'
 import { DEFAULT_BLOCK_MINUTES, nextQuarterHour, scheduleError } from '../utils/scheduleForm.ts'
 import { isScheduled } from '../utils/todoViews.ts'
 import type { Todo } from '../types/todo.ts'
+import styles from './ScheduleDialog.module.css'
 
 type ScheduleDialogProps = {
   todo: Todo
@@ -19,7 +22,7 @@ type ScheduleDialogProps = {
 /** Put a to-do on the timeline without dragging. */
 function ScheduleDialog({ todo, defaultDate, today, onSchedule, onUnschedule, onClose }: ScheduleDialogProps) {
   const [date, setDate] = useState(defaultDate)
-  const [startTime, setStartTime] = useState(() => nextQuarterHour())
+  const [startMinutes, setStartMinutes] = useState(() => parseClock(nextQuarterHour()) ?? 0)
   const [error, setError] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
 
@@ -36,6 +39,7 @@ function ScheduleDialog({ todo, defaultDate, today, onSchedule, onUnschedule, on
   }
 
   const handleSubmit = () => {
+    const startTime = formatClock(startMinutes)
     const message = scheduleError(date, startTime, todo.durationMinutes ?? DEFAULT_BLOCK_MINUTES, today)
     if (message) setError(message)
     else void save(() => onSchedule(date, startTime))
@@ -52,7 +56,7 @@ function ScheduleDialog({ todo, defaultDate, today, onSchedule, onUnschedule, on
       footer={
         <>
           {isScheduled(todo, today) ? (
-            <button type="button" className="ui-btn" onClick={() => void save(onUnschedule)} disabled={isSaving}>
+            <button type="button" className={`ui-btn ${styles.unschedule}`} onClick={() => void save(onUnschedule)} disabled={isSaving}>
               Unschedule
             </button>
           ) : null}
@@ -69,10 +73,7 @@ function ScheduleDialog({ todo, defaultDate, today, onSchedule, onUnschedule, on
         <span>Day</span>
         <input type="date" min={today} value={date} onChange={(event) => setDate(event.target.value)} />
       </label>
-      <label className="ui-field">
-        <span>Start time</span>
-        <input type="time" value={startTime} onChange={(event) => setStartTime(event.target.value)} />
-      </label>
+      <TimeField label="Start" accessibleName="Start time" value={startMinutes} onChange={setStartMinutes} />
     </FormDialog>
   )
 }

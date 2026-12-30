@@ -99,4 +99,6 @@ export type BoardProps<T extends BoardTask = BoardTask> = {
   onToggleComplete?: (task: T) => Promise<unknown>
   /** Timeline only. While set, the timeline accepts a drop of this draft (F030). */
   dropDraft?: DropDraft | null
+  /** Page panel at the left of the board, under its tools row (Today: To-do). */
+  beside?: ReactNode
 }

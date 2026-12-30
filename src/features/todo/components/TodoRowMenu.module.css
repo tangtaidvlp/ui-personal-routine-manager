@@ -1,0 +1,16 @@
+.more {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.more[aria-expanded='true'] {
+  background: var(--color-bg-surface);
+}

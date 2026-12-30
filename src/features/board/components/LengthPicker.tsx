@@ -3,20 +3,22 @@ import { formatDuration } from '../../../utils/formatDuration.ts'
 import styles from './LengthPicker.module.css'
 
 type LengthPickerProps = {
-  /** Minutes. */
-  value: number
+  /** Minutes; null = none picked (only with `onClear`). */
+  value: number | null
   onChange: (minutes: number) => void
+  /** An optional length: pressing the picked quick pick clears it. */
+  onClear?: () => void
 }
 
 const QUICK_PICKS = [15, 30, 45, 60]
 const MAX_MINUTES = 1440
 
 /** Quick picks plus Custom, which shows any other length, so something is always picked (rules §12). */
-function LengthPicker({ value, onChange }: LengthPickerProps) {
+function LengthPicker({ value, onChange, onClear }: LengthPickerProps) {
   const [typed, setTyped] = useState<string | null>(null)
   const customRef = useRef<HTMLButtonElement>(null)
   const returnsFocusRef = useRef(false)
-  const isCustom = !QUICK_PICKS.includes(value)
+  const isCustom = value !== null && !QUICK_PICKS.includes(value)
 
   useEffect(() => {
     if (typed === null && returnsFocusRef.current) customRef.current?.focus()
@@ -27,7 +29,7 @@ function LengthPicker({ value, onChange }: LengthPickerProps) {
     <div className={styles.row}>
       <div className={`ui-segmented ${styles.picks}`} role="group" aria-label="How long">
         {QUICK_PICKS.map((minutes) => (
-          <button key={minutes} type="button" className={`ui-segmented-btn ${styles.pick}`} aria-pressed={value === minutes} onClick={() => onChange(minutes)}>
+          <button key={minutes} type="button" className={`ui-segmented-btn ${styles.pick}`} aria-pressed={value === minutes} onClick={() => (value === minutes && onClear ? onClear() : onChange(minutes))}>
             {formatDuration(minutes)}
           </button>
         ))}

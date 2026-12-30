@@ -1,9 +1,10 @@
-import type { Todo, TodoPriority } from '../types/todo.ts'
-import { todoCheckId, todoEditId, todoScheduleId } from '../utils/todoElementIds.ts'
-import { formatDay, isOverdue, isScheduled } from '../utils/todoViews.ts'
+import type { ReactNode } from 'react'
+import { FlagIcon } from '../../../components/icons/index.ts'
+import { priorityLabel } from '../utils/priority.ts'
+import { todoCheckId, todoEditId } from '../utils/todoElementIds.ts'
+import { dueText, formatDay, isOverdue, isScheduled } from '../utils/todoViews.ts'
+import type { Todo } from '../types/todo.ts'
 import styles from './TodoRow.module.css'
-
-const PRIORITY_LABEL: Record<TodoPriority, string> = { HIGH: 'High priority', MEDIUM: 'Medium priority', LOW: 'Low priority' }
 
 type TodoRowProps = {
   todo: Todo
@@ -12,16 +13,16 @@ type TodoRowProps = {
   categoryName?: string
   onToggleDone: (todo: Todo) => void
   onEdit: (todo: Todo) => void
-  onDelete: (todo: Todo) => void
-  onSchedule: (todo: Todo) => void
+  /** The "…" button. */
+  menu: ReactNode
 }
 
-function TodoRow({ todo, today, categoryName, onToggleDone, onEdit, onDelete, onSchedule }: TodoRowProps) {
-  const isLate = isOverdue(todo, today)
-  const { scheduled, steps } = todo
+function TodoRow({ todo, today, categoryName, onToggleDone, onEdit, menu }: TodoRowProps) {
+  const { scheduled, steps, priority } = todo
+  const due = todo.done ? null : dueText(todo, today)
 
   return (
-    <li className={styles.row}>
+    <li className={styles.row} data-priority={priority ?? undefined} data-done={todo.done || undefined}>
       <input
         id={todoCheckId(todo.id)}
         type="checkbox"
@@ -31,43 +32,30 @@ function TodoRow({ todo, today, categoryName, onToggleDone, onEdit, onDelete, on
         aria-label={`Done: ${todo.title}`}
       />
       <div className={styles.body}>
-        <p className={styles.title} data-done={todo.done || undefined}>
+        <button type="button" id={todoEditId(todo.id)} className={styles.title} onClick={() => onEdit(todo)} aria-label={`Edit to-do: ${todo.title}`}>
           {todo.title}
-        </p>
-        <div className={styles.meta}>
-          {todo.dueDate ? (
-            <span className={isLate ? styles.overdue : undefined}>
-              {isLate ? <span aria-hidden="true">⚠ </span> : null}
-              {isLate ? 'Overdue' : 'Due'}: {formatDay(todo.dueDate)}
-            </span>
-          ) : null}
-          {todo.priority ? <span>{PRIORITY_LABEL[todo.priority]}</span> : null}
-          {categoryName ? <span>{categoryName}</span> : null}
-          {steps.length > 0 ? (
-            <span>
-              Steps {steps.filter((step) => step.done).length}/{steps.length}
-            </span>
-          ) : null}
+        </button>
+        <span className={styles.meta}>
+          {due ? <span className={isOverdue(todo, today) ? styles.overdue : undefined}>{due}</span> : null}
           {scheduled && isScheduled(todo, today) ? (
             <span>
-              Scheduled {formatDay(scheduled.date)}, {scheduled.startTime}
+              Scheduled {formatDay(scheduled.date, today)}, {scheduled.startTime}
             </span>
           ) : null}
-        </div>
+          {steps.length > 0 ? (
+            <span aria-label={`${steps.filter((step) => step.done).length} of ${steps.length} steps done`} role="img">
+              {steps.filter((step) => step.done).length}/{steps.length}
+            </span>
+          ) : null}
+          {categoryName ? <span>{categoryName}</span> : null}
+        </span>
       </div>
-      <div className={styles.actions}>
-        {todo.done ? null : (
-          <button type="button" id={todoScheduleId(todo.id)} className="ui-btn ui-btn-ghost" onClick={() => onSchedule(todo)} aria-label={`Schedule to-do: ${todo.title}`}>
-            Schedule
-          </button>
-        )}
-        <button type="button" id={todoEditId(todo.id)} className="ui-btn ui-btn-ghost" onClick={() => onEdit(todo)} aria-label={`Edit to-do: ${todo.title}`}>
-          Edit
-        </button>
-        <button type="button" className="ui-btn ui-btn-danger-text" onClick={() => onDelete(todo)} aria-label={`Delete to-do: ${todo.title}`}>
-          Delete
-        </button>
-      </div>
+      {priority && !todo.done ? (
+        <span className={styles.flag} role="img" aria-label={`${priorityLabel(priority)} priority`} title={`${priorityLabel(priority)} priority`}>
+          <FlagIcon size={18} />
+        </span>
+      ) : null}
+      <div className={styles.menu}>{menu}</div>
     </li>
   )
 }
