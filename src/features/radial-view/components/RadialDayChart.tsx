@@ -15,7 +15,7 @@ import {
   pointAt,
   startForTurn,
 } from '../utils/radialGeometry.ts'
-import { formatDuration } from '../utils/radialFormat.ts'
+import { formatDuration } from '../../../utils/formatDuration.ts'
 import { labelEdgeX, layoutLabels, type LabelSide } from '../utils/radialLabels.ts'
 import { MoonIcon, SunIcon } from './DayNightIcons.tsx'
 import styles from './RadialDayChart.module.css'

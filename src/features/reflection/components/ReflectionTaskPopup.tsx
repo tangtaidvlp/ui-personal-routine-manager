@@ -1,6 +1,6 @@
 import { useEffect, useId } from 'react'
 import type { ComparisonItem } from '../types/reflection.ts'
-import { formatMinutes } from '../utils/formatMinutes.ts'
+import { formatDuration } from '../../../utils/formatDuration.ts'
 import { STATUS_CLASS, STATUS_LABEL } from './statusLabels.ts'
 
 type Props = {
@@ -58,8 +58,8 @@ function ReflectionTaskPopup({ item, onEdit, onClose }: Props) {
         <div className="ob-modal-body">
           {renamed ? <p className="rf-popup-sub">Planned as {planned.name}</p> : null}
           <dl className="rf-popup-grid">
-            {planned ? <Row label="Plan" value={`${planned.startTime} · ${formatMinutes(planned.durationMinutes)}`} /> : null}
-            <Row label="Reality" value={`${actual.startTime} · ${formatMinutes(actual.durationMinutes)}`} />
+            {planned ? <Row label="Plan" value={`${planned.startTime} · ${formatDuration(planned.durationMinutes)}`} /> : null}
+            <Row label="Reality" value={`${actual.startTime} · ${formatDuration(actual.durationMinutes)}`} />
           </dl>
           {status === 'UNPLANNED' ? <p className="rf-popup-sub">Not in your plan — nice that you made room for it.</p> : null}
           <div className="ob-modal-actions">

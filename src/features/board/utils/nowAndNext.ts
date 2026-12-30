@@ -1,3 +1,5 @@
+import { formatDuration } from '../../../utils/formatDuration.ts'
+
 /** "Now … / Next …" footer of the live board (specs/.done.F002-ui-refactoring data-model §5). */
 
 const MINUTES_PER_DAY = 1440
@@ -54,9 +56,4 @@ export function nowAndNext(tasks: readonly TaskLike[], minutesOfDay: number): No
   }
 }
 
-export function formatMinutesLeft(minutes: number): string {
-  if (minutes < 60) return `${minutes} min left`
-  const h = Math.floor(minutes / 60)
-  const m = minutes % 60
-  return m === 0 ? `${h}h left` : `${h}h ${m}m left`
-}
+export const formatMinutesLeft = (minutes: number) => `${formatDuration(minutes)} left`

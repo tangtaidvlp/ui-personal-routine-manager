@@ -1,4 +1,4 @@
-/** Minutes → `30m`, `2h`, `1h 30m`, `24h`. */
+/** Every length in the app: `0m`, `45m`, `1h`, `1h 30m`. */
 export function formatDuration(minutes: number): string {
   const total = Math.max(0, Math.round(minutes))
   const h = Math.floor(total / 60)

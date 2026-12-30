@@ -7,7 +7,7 @@ Rationale and design: `specs/.done.F016-radial-24h-view/` (`resources/*-elegant.
 - Labels sit on a ring around the clock with pastel leader lines under the hour numbers (bar, name, time · duration, Now/Done badge); below a 100px radius they list under the clock instead.
 - F026: a task's category name follows its time in the label (`categories` prop, from `BoardProps`) and the spoken label.
 - Clicking an arc or label calls the same `onRequestEditTask` as the timeline.
-- Pure logic: `utils/radialGeometry.ts` (angles, arcs, lanes, `findNowAndNext`), `utils/radialLabels.ts` (ring layout), `utils/radialFormat.ts`.
+- Pure logic: `utils/radialGeometry.ts` (angles, arcs, lanes, `findNowAndNext`), `utils/radialLabels.ts` (ring layout). Lengths: `src/utils/formatDuration.ts`.
 
 ## Drag (F019)
 - `RadialBoard` is a drop-in for `EditingBoard` (`BoardProps`). Dragging an arc moves the task in 5-min steps; no resize.

@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { formatHours } from '../../../utils/formatHours.ts'
+import { formatDuration } from '../../../utils/formatDuration.ts'
 import { usePalette } from '../../palette/hooks/usePalette.ts'
 import { resolveTaskColor } from '../../palette/utils/taskColor.ts'
 import type { BoardTask } from '../types/board.ts'
@@ -17,8 +17,8 @@ type Props = { tasks: BoardTask[]; categories?: TaskCategory[] }
 function DayCategoryBar({ tasks, categories }: Props) {
   const { palette } = usePalette()
   const { shares, freeMinutes, scaleMinutes } = dayCategoryShare(tasks, categories)
-  const free = `${formatHours(freeMinutes)} free`
-  const barLabel = [...shares.map((s) => `${s.name} ${formatHours(s.minutes)}`), free].join(', ')
+  const free = `${formatDuration(freeMinutes)} free`
+  const barLabel = [...shares.map((s) => `${s.name} ${formatDuration(s.minutes)}`), free].join(', ')
 
   return (
     <div className={styles.overview}>
@@ -28,9 +28,9 @@ function DayCategoryBar({ tasks, categories }: Props) {
             key={share.categoryId ?? 'none'}
             className={`${styles.seg} ${share.color ? styles.colored : styles.neutral}`}
             style={{ flexGrow: share.minutes, ...resolveTaskColor(share.color, palette) } as CSSProperties}
-            title={`${share.name} · ${formatHours(share.minutes)} · ${Math.round(share.percent)}%`}
+            title={`${share.name} · ${formatDuration(share.minutes)} · ${Math.round(share.percent)}%`}
           >
-            {share.minutes / scaleMinutes >= SEG_TEXT_MIN_SHARE ? formatHours(share.minutes) : null}
+            {share.minutes / scaleMinutes >= SEG_TEXT_MIN_SHARE ? formatDuration(share.minutes) : null}
           </span>
         ))}
         {freeMinutes > 0 ? (

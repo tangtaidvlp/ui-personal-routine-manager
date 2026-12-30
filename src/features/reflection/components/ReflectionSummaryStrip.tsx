@@ -1,9 +1,10 @@
 import type { ComparisonItem, ReflectionView } from '../types/reflection.ts'
-import { formatDifference, formatMinutes } from '../utils/formatMinutes.ts'
+import { formatDuration } from '../../../utils/formatDuration.ts'
+import { formatDifference } from '../utils/formatDifference.ts'
 import { STATUS_CLASS, STATUS_LABEL } from './statusLabels.ts'
 
 function timeRange(ref: { startTime: string; durationMinutes: number }): string {
-  return `${ref.startTime} · ${formatMinutes(ref.durationMinutes)}`
+  return `${ref.startTime} · ${formatDuration(ref.durationMinutes)}`
 }
 
 function ItemRow({ item }: { item: ComparisonItem }) {
@@ -37,10 +38,10 @@ function ReflectionSummaryStrip({ view }: { view: ReflectionView }) {
       <div className="rf-strip-line">
         <p className="rf-strip-totals">
           <span className="rf-total-label">Planned</span>
-          <strong>{formatMinutes(comparison.plannedMinutes)}</strong>
+          <strong>{formatDuration(comparison.plannedMinutes)}</strong>
           <span className="rf-strip-arrow" aria-hidden="true">→</span>
           <span className="rf-total-label">Reality</span>
-          <strong>{formatMinutes(comparison.actualMinutes)}</strong>
+          <strong>{formatDuration(comparison.actualMinutes)}</strong>
           <span className="rf-total-sub">({formatDifference(comparison.actualMinutes, comparison.plannedMinutes)})</span>
         </p>
         <ul className="rf-counts" aria-label="Task summary">
