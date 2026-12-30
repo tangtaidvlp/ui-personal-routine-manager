@@ -1,5 +1,7 @@
-import { useId, useState, useTransition, type CSSProperties, type FormEvent } from 'react'
-import ConfirmDialog from '../../../components/ConfirmDialog.tsx'
+import { useId, useState, useTransition, type CSSProperties } from 'react'
+import EditDialog from '../../../components/EditDialog.tsx'
+import { PlusIcon } from '../../../components/icons/index.ts'
+import PageSection from '../../../components/PageSection.tsx'
 import { ApiError } from '../../../lib/api.ts'
 import PaletteSwatches from '../../palette/components/PaletteSwatches.tsx'
 import { usePalette } from '../../palette/hooks/usePalette.ts'
@@ -13,12 +15,13 @@ type CategoryFormProps = {
   initial?: TaskCategory
   palette: PaletteEntry[] | null
   onSave: (input: TaskCategoryInput) => Promise<void>
-  onCancel: () => void
+  onClose: () => void
+  /** Only for a category that exists; rejects when it couldn't be deleted. */
+  onDelete?: () => Promise<void>
 }
 
-/** Add/edit form for one category. A refused save keeps what the user typed and shows the server's message. */
-function CategoryForm({ initial, palette, onSave, onCancel }: CategoryFormProps) {
-  const nameId = useId()
+/** Add/edit dialog for one category. A refused save keeps what the user typed and shows the server's message. */
+function CategoryForm({ initial, palette, onSave, onClose, onDelete }: CategoryFormProps) {
   const includesId = useId()
   const purposeId = useId()
   const [name, setName] = useState(initial?.name ?? '')
@@ -28,8 +31,7 @@ function CategoryForm({ initial, palette, onSave, onCancel }: CategoryFormProps)
   const [error, setError] = useState<string | null>(null)
   const [isSaving, startSaving] = useTransition()
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+  const handleSave = () => {
     if (!name.trim()) {
       setError('Give this category a name.')
       return
@@ -45,71 +47,86 @@ function CategoryForm({ initial, palette, onSave, onCancel }: CategoryFormProps)
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit} noValidate>
-      <div className={styles.field}>
-        <label htmlFor={nameId}>Name</label>
-        <input id={nameId} type="text" value={name} maxLength={CATEGORY_NAME_MAX} autoFocus onChange={(event) => setName(event.target.value)} />
+    <EditDialog
+      title={initial ? 'Edit category' : 'Add a category'}
+      onClose={onClose}
+      onSave={handleSave}
+      isSaving={isSaving}
+      error={error}
+      deletion={
+        initial && onDelete
+          ? {
+              message: `Delete "${initial.name}"? Tasks in it become uncategorised.`,
+              failureMessage: "Couldn't delete the category. Please try again.",
+              onDelete,
+            }
+          : undefined
+      }
+    >
+      <div className="ui-field">
+        <input
+          type="text"
+          className={styles.name}
+          aria-label="Category name"
+          placeholder="Category name"
+          data-autofocus
+          value={name}
+          maxLength={CATEGORY_NAME_MAX}
+          onChange={(event) => setName(event.target.value)}
+        />
       </div>
-      <div className={styles.field}>
+      <div className="ui-field">
         <label htmlFor={includesId}>Includes (optional)</label>
-        <textarea id={includesId} value={includes} maxLength={CATEGORY_TEXT_MAX} rows={2} onChange={(event) => setIncludes(event.target.value)} />
+        <textarea
+          id={includesId}
+          value={includes}
+          maxLength={CATEGORY_TEXT_MAX}
+          rows={2}
+          placeholder="For example: workouts, walking, sports"
+          onChange={(event) => setIncludes(event.target.value)}
+        />
       </div>
-      <div className={styles.field}>
-        <label htmlFor={purposeId}>Purpose (optional)</label>
-        <textarea id={purposeId} value={purpose} maxLength={CATEGORY_TEXT_MAX} rows={2} onChange={(event) => setPurpose(event.target.value)} />
+      <div className="ui-field">
+        <label htmlFor={purposeId}>Purposes (optional)</label>
+        <textarea
+          id={purposeId}
+          value={purpose}
+          maxLength={CATEGORY_TEXT_MAX}
+          rows={2}
+          placeholder="For example: keeps my energy up"
+          onChange={(event) => setPurpose(event.target.value)}
+        />
       </div>
-      <div className={styles.field}>
-        <span>Color</span>
+      <div className="ui-field">
+        <span>Colour</span>
         <PaletteSwatches value={color} onChange={setColor} palette={palette} allowCustom={false} />
       </div>
-      {error ? (
-        <p className={styles.error} role="alert">
-          {error}
-        </p>
-      ) : null}
-      <div className={styles.formActions}>
-        <button type="button" className="ui-btn ui-btn-ghost" onClick={onCancel} disabled={isSaving}>
-          Cancel
-        </button>
-        <button type="submit" className="ui-btn ui-btn-primary" disabled={isSaving}>
-          {isSaving ? 'Saving…' : 'Save'}
-        </button>
-      </div>
-    </form>
+    </EditDialog>
   )
 }
 
-/** Which form is open: a new category, an existing category's id, or none. */
-type Editing = { kind: 'new' } | { kind: 'edit'; id: string } | null
+type CategorySectionProps = {
+  userId: string | undefined
+  isMobile?: boolean
+}
 
-/** Personal Setting: list, add, edit and delete the user's task categories (specs/F026 US2). */
-function CategorySection({ userId }: { userId: string | undefined }) {
+/** Personal Setting: the user's task categories as buttons; each opens its form (specs/F026 US2). */
+function CategorySection({ userId, isMobile = false }: CategorySectionProps) {
   const { categories, status, reload, create, update, remove } = useTaskCategories(userId)
   const { palette } = usePalette()
-  const [editing, setEditing] = useState<Editing>(null)
-  const [pendingDelete, setPendingDelete] = useState<TaskCategory | null>(null)
-  const [deleteError, setDeleteError] = useState<string | null>(null)
-  const [isDeleting, startDeleting] = useTransition()
+  /** Which category's form is open. */
+  const [editing, setEditing] = useState<TaskCategory | 'new' | null>(null)
+  const addId = useId()
 
-  const handleConfirmDelete = () => {
-    const category = pendingDelete
-    if (!category) return
-    startDeleting(async () => {
-      try {
-        await remove(category.id)
-        setDeleteError(null)
-      } catch (err) {
-        setDeleteError(err instanceof ApiError ? err.message : "Couldn't delete the category. Please try again.")
-      }
-      setPendingDelete(null)
-    })
+  const handleDelete = async (categoryId: string) => {
+    await remove(categoryId)
+    setEditing(null)
+    // Its button is gone; wait for the dialog to close first.
+    requestAnimationFrame(() => document.getElementById(addId)?.focus())
   }
 
   return (
-    <section className={`ui-card ${styles.card}`} aria-labelledby="pt-categories-title">
-      <h2 id="pt-categories-title" className={styles.title}>Task categories</h2>
-      <p className={styles.note}>Group your tasks to see where your time goes. Buddy uses the descriptions to pick a category.</p>
-
+    <PageSection title="Categories" note={`${isMobile ? 'Tap' : 'Click'} one to change it.`}>
       {status === 'loading' ? (
         <p className={styles.note} role="status">
           Loading categories…
@@ -119,7 +136,7 @@ function CategorySection({ userId }: { userId: string | undefined }) {
       {status === 'error' ? (
         <div className={styles.loadError} role="alert">
           <span>Couldn&apos;t load your categories.</span>
-          <button type="button" className="ui-btn ui-btn-ghost" onClick={reload}>
+          <button type="button" className="ui-btn" onClick={reload}>
             Retry
           </button>
         </div>
@@ -128,86 +145,50 @@ function CategorySection({ userId }: { userId: string | undefined }) {
       {status === 'ready' ? (
         <>
           {categories.length === 0 ? <p className={styles.note}>You have no categories yet.</p> : null}
-          <ul className={styles.list}>
+          <div className={styles.list}>
             {categories.map((category) => (
-              <li key={category.id} className={styles.item}>
-                {editing?.kind === 'edit' && editing.id === category.id ? (
-                  <CategoryForm
-                    initial={category}
-                    palette={palette}
-                    onSave={async (input) => {
-                      await update(category.id, input)
-                      setEditing(null)
-                    }}
-                    onCancel={() => setEditing(null)}
-                  />
-                ) : (
-                  <>
-                    <span className={styles.dot} style={resolveTaskColor(category.color, palette) as CSSProperties} aria-hidden="true" />
-                    <div className={styles.text}>
-                      <p className={styles.name}>{category.name}</p>
-                      {category.includes ? <p className={styles.detail}>Includes: {category.includes}</p> : null}
-                      {category.purpose ? <p className={styles.detail}>Purpose: {category.purpose}</p> : null}
-                    </div>
-                    <div className={styles.actions}>
-                      <button
-                        type="button"
-                        className="ui-btn ui-btn-ghost"
-                        onClick={() => setEditing({ kind: 'edit', id: category.id })}
-                        disabled={editing !== null}
-                        aria-label={`Edit category: ${category.name}`}
-                      >
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        className="ui-btn ui-btn-danger-text"
-                        onClick={() => setPendingDelete(category)}
-                        disabled={editing !== null}
-                        aria-label={`Delete category: ${category.name}`}
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </>
-                )}
-              </li>
-            ))}
-          </ul>
-
-          {editing?.kind === 'new' ? (
-            <CategoryForm
-              palette={palette}
-              onSave={async (input) => {
-                await create(input)
-                setEditing(null)
-              }}
-              onCancel={() => setEditing(null)}
-            />
-          ) : (
-            <div>
-              <button type="button" className="ui-btn ui-btn-primary" onClick={() => setEditing({ kind: 'new' })} disabled={editing !== null}>
-                Add category
+              <button
+                key={category.id}
+                type="button"
+                className={styles.category}
+                style={resolveTaskColor(category.color, palette) as CSSProperties}
+                onClick={() => setEditing(category)}
+                aria-label={`Change category: ${category.name}`}
+              >
+                {category.name}
               </button>
-            </div>
-          )}
-
-          {deleteError ? (
-            <p className={styles.error} role="alert">
-              {deleteError}
-            </p>
-          ) : null}
+            ))}
+            <button type="button" id={addId} className={`ui-btn ${styles.add}`} onClick={() => setEditing('new')} aria-label="Add a category">
+              <PlusIcon size={16} />
+              Add
+            </button>
+          </div>
         </>
       ) : null}
 
-      <ConfirmDialog
-        isOpen={pendingDelete !== null}
-        message={`Delete "${pendingDelete?.name ?? ''}"? Tasks in it become uncategorised.`}
-        isLoading={isDeleting}
-        onConfirm={handleConfirmDelete}
-        onCancel={() => setPendingDelete(null)}
-      />
-    </section>
+      {editing === 'new' ? (
+        <CategoryForm
+          palette={palette}
+          onSave={async (input) => {
+            await create(input)
+            setEditing(null)
+          }}
+          onClose={() => setEditing(null)}
+        />
+      ) : null}
+      {editing && editing !== 'new' ? (
+        <CategoryForm
+          initial={editing}
+          palette={palette}
+          onSave={async (input) => {
+            await update(editing.id, input)
+            setEditing(null)
+          }}
+          onClose={() => setEditing(null)}
+          onDelete={() => handleDelete(editing.id)}
+        />
+      ) : null}
+    </PageSection>
   )
 }
 
