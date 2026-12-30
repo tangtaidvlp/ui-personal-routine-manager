@@ -260,18 +260,8 @@
   flex-shrink: 0;
 }
 
-.rf-toggle[aria-pressed='true'] {
-  background: var(--color-accent-soft);
-  color: var(--color-accent-text);
-}
-
 .rf-toggle[aria-pressed='true'] .rf-toggle-dot {
   background: currentColor;
-}
-
-.rf-toggle:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
 }
 
 .rf-mode-hint {
@@ -292,9 +282,9 @@
 /* Reality is visibly different from the plan (FR-011): the single Reality board, or the Reality column. */
 .dr-page[data-reflection='on'][data-layout='single'] .dr-canvas-card > .ob-timeline-board,
 .rf-compare-col-reality .ob-timeline-board {
-  outline: 2px dashed var(--color-accent-bright);
+  outline: 2px dashed var(--color-accent);
   outline-offset: -2px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-task);
 }
 
 .rf-intro {
@@ -324,7 +314,6 @@
 /* One-line plan vs reality summary (FR-012b). */
 .rf-strip {
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-bg-subtle);
 }
@@ -389,8 +378,8 @@
 }
 
 .rf-chip-as-planned {
-  background: var(--color-success-soft);
-  color: var(--color-success);
+  background: var(--color-praise-bg);
+  color: var(--color-praise-text);
 }
 
 .rf-chip-changed {

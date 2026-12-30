@@ -11,7 +11,7 @@ function ReflectionToggle({ on, disabled = false, onToggle }: Props) {
   return (
     <button
       type="button"
-      className="ui-btn ui-btn-ghost rf-toggle"
+      className={on ? 'ui-btn rf-toggle is-active' : 'ui-btn rf-toggle'}
       aria-pressed={on}
       disabled={disabled}
       onClick={onToggle}
