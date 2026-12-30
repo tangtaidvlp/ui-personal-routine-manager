@@ -1,11 +1,14 @@
 # radial-view (Circle view, F016 / F019 / T004)
 
-Rationale and design: `specs/.done.F016-radial-24h-view/` (`resources/*-elegant.png`), F019 and T004 under `specs/.done.*`.
+Rationale: `specs/.done.F016-radial-24h-view/`, F019 and T004 under `specs/.done.*`; current look: `specs/F039-circle/`.
 
 ## Chart (`RadialDayChart`, hand-written SVG 24h clock)
-- Tasks are rounded arcs on a track; hour numbers outside. With a live clock: a now hand and a centre with time and current task.
-- Labels sit on a ring around the clock with pastel leader lines under the hour numbers (bar, name, time · duration, Now/Done badge); below a 100px radius they list under the clock instead.
-- F026: a task's category name follows its time in the label (`categories` prop, from `BoardProps`) and the spoken label.
+- 06:00 is at the top (12 right, 18 bottom, 00 left): `TOP_OF_CLOCK_MINUTES` in `radialGeometry.ts`; all other angles are screen angles from the top.
+- `RadialDayChart` lays out; `ClockFace` (+ `ClockHand`), `ClockArcs` (click, drag), `ClockMiddle` and `TaskLabels` draw, each with its own module.
+- Tasks are rounded arcs on a track; hour numbers outside. The current task's arc, label and middle pill are `--color-accent`. With a live clock: a now hand and a centre with time, task or "Free time", and until when. Setup board: only "N tasks".
+- Labels (name, Done pill, times · duration · category) sit on a ring around the clock with leader lines in the task's colour. Below a 100px radius, or when a side has too many (`fitsRange`), they list under the clock: the clock stays, the list scrolls.
+- Label names are the task colour with OKLCH lightness capped (light) or floored (dark), so custom colours reach 4.5:1.
+- F026: the category name comes from the `categories` prop (from `BoardProps`), in the label and the spoken label.
 - Clicking an arc or label calls the same `onRequestEditTask` as the timeline.
 - Pure logic: `utils/radialGeometry.ts` (angles, arcs, lanes, `findNowAndNext`), `utils/radialLabels.ts` (ring layout). Lengths: `src/utils/formatDuration.ts`.
 
@@ -14,10 +17,10 @@ Rationale and design: `specs/.done.F016-radial-24h-view/` (`resources/*-elegant.
 - Same rules and messages as the Timeline via the shared `board/hooks/useTaskDrag.ts` + `board/utils/dragSession.ts` (see `features/board/CLAUDE.md`): Push mode with preview and 24:00 stop, Overlay swap/stop, 3-task limit, one `onPersistTaskChange` per drop.
 - The chart only turns the pointer angle into minutes (no wrap past midnight unless `mayCrossMidnight`), draws every task at `positionOf(task)` and marks the blocked arc `data-blocked`.
 
-## Day/night face (T004)
-- The band between the centre disc (0.62 × radius) and the rim: night half on top (18:00–06:00, moon, "NIGHT"), day half on the bottom (sun, "DAY"), via `annulusPath`.
+## Day/night face (T004, F039)
+- The band between the centre disc (0.62 × radius) and the rim: night half left (18:00–06:00, moon, "NIGHT"), day half right (sun, "DAY"), via `annulusPath`.
 - Hour marks and numbers are tinted by half; 15-minute ticks show from radius 120; icons and labels from a 40px band.
-- Colours are `--color-clock-*` tokens; rules in `RadialDayChart.module.css`; icons in `DayNightIcons.tsx`.
+- Colours are `--color-clock-*` tokens; icons in `DayNightIcons.tsx`. e2e finds the arcs and middle by `data-radial-arc` / `data-radial-middle`.
 
 ## View choice
 - `BoardViewSwitch` (Timeline | Circle) in the page header; on phones, icons only at the left of the tools row. Stored per device in `localStorage["milos.boardView"]` (`vertical` | `radial`) via `src/lib/devicePreference.ts` + `src/hooks/useDevicePreference.ts`.

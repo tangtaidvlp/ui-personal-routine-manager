@@ -1,0 +1,15 @@
+.board {
+  min-width: 0;
+}
+
+.body {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--color-bg-surface);
+}

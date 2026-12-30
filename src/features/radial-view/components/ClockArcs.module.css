@@ -1,0 +1,45 @@
+/* Filled ring segment plus a same-colour stroke with round joins: the stroke rounds the corners (ARC_CORNER). */
+.arc {
+  --task-accent: var(--task-accent-light, var(--color-border-strong));
+  fill: var(--task-accent);
+  stroke: var(--task-accent);
+  stroke-linejoin: round;
+}
+
+:root[data-theme='dark'] .arc {
+  --task-accent: var(--task-accent-dark, var(--color-border-strong));
+}
+
+/* The current task is solid blue whatever its own colour, as on the Timeline. */
+.arc[data-current] {
+  fill: var(--color-accent);
+  stroke: var(--color-accent);
+}
+
+.arc[data-clickable] {
+  cursor: pointer;
+}
+
+.arc[data-clickable]:hover {
+  filter: brightness(1.1);
+}
+
+.arc[data-draggable] {
+  cursor: grab;
+  touch-action: none;
+}
+
+.arc[data-dragging] {
+  cursor: grabbing;
+  filter: brightness(1.1);
+}
+
+.arc[data-done] {
+  opacity: 0.5;
+}
+
+/* Dropping here would break the 3-task limit (same meaning as the Timeline's). */
+.arc[data-blocked] {
+  stroke: var(--color-danger);
+  cursor: not-allowed;
+}
