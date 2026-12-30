@@ -149,11 +149,3 @@ export function startForTurn(original: number, duration: number, turned: number)
   const latest = mayCrossMidnight(original, duration) ? MAX_START_MINUTES : MINUTES_PER_DAY - duration
   return Math.max(0, Math.min(start, latest))
 }
-
-/** Minutes since midnight → `HH:mm`, wrapping past 24:00. */
-export function formatClockTime(minutes: number): string {
-  const normalized = ((minutes % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY
-  const h = Math.floor(normalized / 60).toString().padStart(2, '0')
-  const m = (normalized % 60).toString().padStart(2, '0')
-  return `${h}:${m}`
-}

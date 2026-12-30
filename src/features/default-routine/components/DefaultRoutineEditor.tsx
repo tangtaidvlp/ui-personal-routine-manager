@@ -12,9 +12,8 @@ import { useUndoShortcuts } from '../../undo/hooks/useUndoShortcuts.ts'
 import { SCHEDULE_TABS, useDefaultRoutines, type DefaultRoutinesState } from '../hooks/useDefaultRoutines.ts'
 import type { RoutineTask } from '../types/routine.ts'
 import type { ScheduleTab } from '../utils/routineTypeForTab.ts'
+import { nextDefaultDraftTask } from '../../board/utils/draftTask.ts'
 import styles from './DefaultRoutineEditor.module.css'
-
-const MINUTES_PER_DAY = 1440
 
 const TAB_LABEL: Record<ScheduleTab, string> = { weekday: 'Weekday', weekend: 'Weekend' }
 
@@ -26,19 +25,6 @@ const BOARD_TITLE: Record<ScheduleTab, string> = {
 const BOARD_NOTE: Record<ScheduleTab, string> = {
   weekday: 'Every new weekday starts as a copy of this',
   weekend: 'Every new weekend day starts as a copy of this',
-}
-
-const formatTimeOfDay = (minutes: number) => {
-  const h = Math.floor(minutes / 60).toString().padStart(2, '0')
-  const m = Math.floor(minutes % 60).toString().padStart(2, '0')
-  return `${h}:${m}`
-}
-
-function nextDefaultDraftTask(): RoutineTask {
-  const now = new Date()
-  const nowMinutes = now.getHours() * 60 + now.getMinutes()
-  const rounded = Math.min(Math.ceil(nowMinutes / 30) * 30, MINUTES_PER_DAY - 30)
-  return { name: '', startTime: formatTimeOfDay(rounded), durationMinutes: 30 }
 }
 
 type DefaultRoutineEditorProps = {

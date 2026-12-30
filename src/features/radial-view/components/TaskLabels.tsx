@@ -4,7 +4,7 @@ import { usePalette } from '../../palette/hooks/usePalette.ts'
 import { resolveTaskColor } from '../../palette/utils/taskColor.ts'
 import type { TaskCategory } from '../../task-category/types/taskCategory.ts'
 import { categoryName } from '../../task-category/utils/categoryName.ts'
-import { formatClockTime } from '../utils/radialGeometry.ts'
+import { formatTime } from '../../board/utils/dragSession.ts'
 import type { LabelSide } from '../utils/radialLabels.ts'
 import type { RadialTask } from './RadialDayChart.tsx'
 import styles from './TaskLabels.module.css'
@@ -59,8 +59,8 @@ function TaskLabels<T extends RadialTask>({ items, placement, categories, curren
         const done = showCompletion && Boolean(task.completed)
         const isNow = currentId === id
         const status = isNow ? 'now' : done ? 'done' : null
-        const from = formatClockTime(start)
-        const end = formatClockTime(start + duration)
+        const from = formatTime(start)
+        const end = formatTime(start + duration)
         const length = formatDuration(duration)
         const category = categoryName(categories, task.categoryId)
         const speech = [task.name, `${from} to ${end}`, length, category, status].filter(Boolean).join(', ')

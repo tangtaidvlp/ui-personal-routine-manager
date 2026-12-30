@@ -257,7 +257,7 @@ function TodoPage() {
           ) : null}
 
           {status === 'error' ? (
-            <div className={styles.loadError} role="alert">
+            <div className="ui-load-error" role="alert">
               <span>Couldn&apos;t load your to-dos.</span>
               <button type="button" className="ui-btn" onClick={retry}>
                 Retry

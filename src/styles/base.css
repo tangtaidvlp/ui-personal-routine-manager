@@ -398,6 +398,17 @@ a {
   pointer-events: none;
 }
 
+/* ── "Couldn't load" line with Retry ── */
+
+.ui-load-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+
 /* ── Spinner and alert banner ── */
 
 .spinner {

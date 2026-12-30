@@ -11,7 +11,7 @@ Plain CSS, no framework. System font, no web font. Token contract: `specs/F031-t
 
 ## Three layers
 1. **Tokens** `src/styles/tokens.css`: primitives + semantic tokens, both themes. Use semantic tokens (`var(--color-accent)`, `var(--color-text-secondary)`), never a raw hex/rgb.
-2. **Primitives** `src/styles/base.css`: generic `.ui-*` classes (`.ui-btn`, `.ui-btn-primary`, `.ui-icon-btn`, `.ui-card`, `.ui-segmented`, `.ui-notice`, `.ui-field`), no domain knowledge.
+2. **Primitives** `src/styles/base.css`: generic `.ui-*` classes (`.ui-btn`, `.ui-btn-primary`, `.ui-icon-btn`, `.ui-card`, `.ui-segmented`, `.ui-notice`, `.ui-field`, `.ui-load-error`, `.alert`, `.spinner`), no domain knowledge.
 3. **Component styles** (T001): `Foo.module.css` next to `Foo.tsx`, scoped by Vite CSS Modules. Move a component's rules out of `App.css` when you touch it; what is still global is listed below.
 
 ## Shared controls

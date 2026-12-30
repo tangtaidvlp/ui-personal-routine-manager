@@ -134,7 +134,7 @@ function CategorySection({ userId, isMobile = false }: CategorySectionProps) {
       ) : null}
 
       {status === 'error' ? (
-        <div className={styles.loadError} role="alert">
+        <div className="ui-load-error" role="alert">
           <span>Couldn&apos;t load your categories.</span>
           <button type="button" className="ui-btn" onClick={reload}>
             Retry
