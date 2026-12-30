@@ -57,17 +57,32 @@ export async function signUpAndOnboard(page: Page, user: TestUser, options: { ke
   await expect(page).toHaveURL(/#\/today/)
   const posted = ((await (await checkIn).json()) as { posted?: boolean }).posted === true
   // Wide screens open Buddy by default (F024); a phone only opens it for the check-in. Tests start with it hidden.
-  const wide = (page.viewportSize()?.width ?? 1280) > 760
-  if ((wide || posted) && !options.keepCheckIn) {
+  if ((isWide(page) || posted) && !options.keepCheckIn) {
     await page.getByRole('button', { name: /^(Hide|Close) Buddy$/ }).click()
     await expect(page.locator('#buddy-panel')).toBeHidden()
   }
 }
 
-export async function signOut(page: Page) {
-  // Sign out lives on the Profile page (F010), opened from the sidebar user block.
-  await page.getByRole('link', { name: 'Open profile' }).first().click()
+/** Sidebar and Buddy face in the page header (wide) or tab bar (phone). */
+export const isWide = (page: Page) => (page.viewportSize()?.width ?? 1280) > 760
+
+export const openBuddyButton = (page: Page) => page.getByRole('button', { name: isWide(page) ? 'Open Buddy' : 'Buddy', exact: true })
+
+/** Profile opens from the account: the sidebar's account menu, or More on a phone. */
+export async function openProfile(page: Page) {
+  if (isWide(page)) {
+    await page.getByRole('button', { name: 'Account' }).click()
+    await page.getByRole('link', { name: 'Profile' }).click()
+  } else {
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'More' }).click()
+    await page.locator('main a[href$="/profile"]').click()
+  }
   await expect(page).toHaveURL(/#\/profile/)
+}
+
+export async function signOut(page: Page) {
+  // Sign out lives on the Profile page (F010).
+  await openProfile(page)
   await page.getByRole('button', { name: 'Sign out' }).click()
   await expect(page).toHaveURL(/#\/auth/)
 }

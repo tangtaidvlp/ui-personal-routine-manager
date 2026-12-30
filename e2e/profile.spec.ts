@@ -1,12 +1,11 @@
 import { expect, test } from '@playwright/test'
-import { registerAndOnboard } from './helpers.ts'
+import { openProfile, registerAndOnboard } from './helpers.ts'
 
-/** F006 US2: Profile page from the sidebar (quickstart scenario 5). */
+/** F006 US2: Profile page from the account menu (quickstart scenario 5). */
 test('profile shows the account, keeps preferences in sync and signs out', async ({ page }) => {
   const user = await registerAndOnboard(page)
 
-  await page.getByRole('link', { name: 'Open profile' }).click()
-  await expect(page).toHaveURL(/#\/profile/)
+  await openProfile(page)
   const account = page.getByRole('region', { name: 'Account' })
   await expect(account.getByText(user.email)).toBeVisible()
   await expect(page.getByText('Free plan')).toBeVisible()
@@ -21,7 +20,7 @@ test('profile shows the account, keeps preferences in sync and signs out', async
   await page.locator('.app-sidebar').getByRole('link', { name: 'Today' }).click()
   await expect(page.locator('.ob-board-zoom-label')).toHaveText('125%')
 
-  await page.getByRole('link', { name: 'Open profile' }).click()
+  await openProfile(page)
   await account.getByRole('button', { name: 'Sign out' }).click()
   await expect(page).toHaveURL(/#\/auth/)
 })

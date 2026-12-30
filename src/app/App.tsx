@@ -7,6 +7,7 @@ import DailyRoutinePage from '../features/daily/pages/DailyRoutinePage.tsx'
 import DefaultRoutinePage from '../features/default-routine/pages/DefaultRoutinePage.tsx'
 import AnalyticsPage from '../features/analytics/pages/AnalyticsPage.tsx'
 import AppShell from '../components/layout/AppShell.tsx'
+import MorePage from '../components/layout/MorePage.tsx'
 import OnboardingPage from '../features/onboarding/pages/OnboardingPage.jsx'
 import AuthContext from '../context/AuthContext.ts'
 import ProfilePage from '../features/profile/pages/ProfilePage.tsx'
@@ -80,6 +81,7 @@ function App() {
           <Route path="/lessons" element={<LessonsPage />} />
           <Route path="/analytics" element={<AnalyticsPage />} />
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/more" element={<MorePage />} />
         </Route>
         {/* Old bookmarks (before F002) */}
         <Route

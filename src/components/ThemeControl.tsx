@@ -9,6 +9,8 @@ export type ThemeControlProps = {
    * `full`: labelled, Profile → Preferences.
    */
   variant?: 'sidebar' | 'compact' | 'full'
+  /** Stacked, with a name tip beside each part (the folded sidebar). */
+  isVertical?: boolean
 }
 
 const OPTIONS: ReadonlyArray<{ value: ThemePreference; label: string; icon: ComponentType<IconProps> }> = [
@@ -18,7 +20,7 @@ const OPTIONS: ReadonlyArray<{ value: ThemePreference; label: string; icon: Comp
 ]
 
 /** Light / Dark / System theme choice (specs/F006 FR-009, contracts/ui-profile-settings.md). */
-function ThemeControl({ variant = 'compact' }: ThemeControlProps) {
+function ThemeControl({ variant = 'compact', isVertical = false }: ThemeControlProps) {
   const { preference, setPreference } = useTheme()
   const buttonsRef = useRef<Array<HTMLButtonElement | null>>([])
   const showLabels = variant === 'full'
@@ -37,7 +39,7 @@ function ThemeControl({ variant = 'compact' }: ThemeControlProps) {
     <div
       role="radiogroup"
       aria-label="Theme"
-      className={`ui-segmented theme-control theme-control--${variant}`}
+      className={`ui-segmented theme-control theme-control--${variant}${isVertical ? ' theme-control--vertical' : ''}`}
       onKeyDown={handleKeyDown}
     >
       {OPTIONS.map(({ value, label, icon: Glyph }, index) => {
@@ -52,7 +54,7 @@ function ThemeControl({ variant = 'compact' }: ThemeControlProps) {
             role="radio"
             aria-checked={checked}
             aria-label={showLabels ? undefined : label}
-            title={showLabels ? undefined : label}
+            title={showLabels || isVertical ? undefined : label}
             tabIndex={checked ? 0 : -1}
             data-value={value}
             className={`ui-segmented-btn theme-control-option${checked ? ' active' : ''}`}
@@ -60,6 +62,7 @@ function ThemeControl({ variant = 'compact' }: ThemeControlProps) {
           >
             <Glyph size={showLabels ? 14 : 16} />
             {showLabels ? <span className="theme-control-label">{label}</span> : null}
+            {isVertical ? <span className="ui-tip" aria-hidden="true">{label}</span> : null}
           </button>
         )
       })}

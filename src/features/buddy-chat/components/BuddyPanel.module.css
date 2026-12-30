@@ -1,50 +1,10 @@
-.launcher {
-  position: fixed;
-  bottom: calc(20px + env(safe-area-inset-bottom));
-  right: calc(20px + env(safe-area-inset-right));
-  z-index: var(--z-sidebar);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 44px;
-  min-height: 52px;
-  padding: 0 var(--space-5) 0 var(--space-4);
-  border: none;
-  border-radius: var(--radius-pill);
-  background: linear-gradient(100deg, var(--color-ai-start) 10%, var(--color-ai-end));
-  color: var(--color-text-on-accent);
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-semibold);
-  cursor: pointer;
-  /* Light rim inside, violet glow outside. */
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--color-text-on-accent) 30%, transparent),
-    inset 0 1px 0 color-mix(in srgb, var(--color-text-on-accent) 35%, transparent),
-    0 10px 24px color-mix(in srgb, var(--color-ai-end) 40%, transparent);
-  transition: filter 0.15s, transform 0.15s;
-}
-
-.launcher svg {
-  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--color-text-on-accent) 60%, transparent));
-}
-
-.launcher:hover {
-  filter: brightness(0.92);
-}
-
-.launcher:active {
-  transform: scale(0.97);
-}
-
 .panel {
-  position: sticky;
-  top: 0;
   display: flex;
   flex-direction: column;
-  height: 100vh;
   min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
   background: var(--color-bg-surface);
-  border-left: 1px solid var(--color-border);
 }
 
 .panel[hidden] {
@@ -57,28 +17,11 @@
 
 /* Phones: full screen over the page; the shell makes the page inert meanwhile. */
 @media (max-width: 760px) {
-  /* Icon-only 56px circle at the bottom-right; the "+" FAB sits to its left (see .ob-fab-group in App.css). */
-  .launcher {
-    width: 56px;
-    height: 56px;
-    justify-content: center;
-    padding: 0;
-  }
-
-  .launcher span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
   .panel {
     position: fixed;
     inset: 0;
     z-index: var(--z-buddy);
     height: 100dvh;
-    border-left: none;
+    border-radius: 0;
   }
 }

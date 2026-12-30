@@ -369,3 +369,40 @@ a {
 .ui-notice[data-variant='strong'] .ui-icon-btn.is-plain:hover:not(:disabled) {
   background: color-mix(in srgb, currentColor 20%, transparent);
 }
+
+/* Stacked parts, for narrow columns. */
+.ui-segmented.theme-control--vertical {
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  height: auto;
+}
+
+.theme-control--vertical .theme-control-option {
+  flex: none;
+  height: 28px;
+}
+
+/* ── Name tip: a bubble to the right of an icon-only control. Decorative; the control keeps its own name. ── */
+
+.ui-tip {
+  display: none;
+}
+
+/* Fixed with no offsets: it stays at its static spot (centred on the control) and no scroll box can clip it. */
+:hover > .ui-tip,
+:focus-visible > .ui-tip {
+  display: block;
+  position: fixed;
+  z-index: var(--z-modal);
+  /* Half its own width plus half the control, to sit just right of it. */
+  translate: calc(50% + 34px) 0;
+  padding: 6px 11px;
+  border-radius: 10px;
+  background: var(--color-text-primary);
+  color: var(--color-bg-surface);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  pointer-events: none;
+}

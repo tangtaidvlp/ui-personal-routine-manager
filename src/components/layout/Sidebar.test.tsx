@@ -1,58 +1,58 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
-import Sidebar from './Sidebar.tsx'
 import type { AuthUser } from '../../context/AuthContext.ts'
+import Sidebar from './Sidebar.tsx'
+
+const PAGES = ['Today', 'To-do', 'Default routine', 'Personal setting', 'Lessons', 'Analytics']
 
 function renderSidebar(props: Partial<Parameters<typeof Sidebar>[0]> = {}, path = '/today') {
-  const onCloseMobile = vi.fn()
+  const onReplayTour = vi.fn()
   render(
     <MemoryRouter initialEntries={[path]}>
       <Sidebar
         user={{ id: 'u1', email: 'tom@example.com', name: 'Tommy' }}
         isCollapsed={false}
-        isMobile={false}
-        isMobileOpen={false}
         onToggleCollapsed={vi.fn()}
-        onCloseMobile={onCloseMobile}
-        onReplayTour={vi.fn()}
+        onReplayTour={onReplayTour}
         {...props}
       />
     </MemoryRouter>,
   )
-  return { onCloseMobile }
+  return { onReplayTour, account: screen.getByRole('button', { name: 'Account' }) }
 }
 
-describe('Sidebar profile entry (F006 FR-001, FR-006)', () => {
-  it('the user block is a link to the Profile page', () => {
-    renderSidebar()
-    const link = screen.getByRole('link', { name: 'Open profile' })
-    expect(link.getAttribute('href')).toMatch(/\/profile$/)
-    expect(link).toHaveTextContent('Tommy')
-    expect(link).not.toHaveAttribute('aria-current')
+describe.each([false, true])('Sidebar (folded: %s)', (isCollapsed) => {
+  it('offers every page, the theme switch and the account menu', async () => {
+    const { account, onReplayTour } = renderSidebar({ isCollapsed })
+    for (const name of PAGES) expect(screen.getByRole('link', { name })).toBeInTheDocument()
+    expect(screen.getByRole('radiogroup', { name: 'Theme' })).toBeInTheDocument()
+
+    await userEvent.click(account)
+    expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('href', '/profile')
+    await userEvent.click(screen.getByRole('button', { name: 'Replay tour' }))
+    expect(onReplayTour).toHaveBeenCalledOnce()
   })
 
-  it('is marked current on the Profile page', () => {
-    renderSidebar({}, '/profile')
-    expect(screen.getByRole('link', { name: 'Open profile' })).toHaveAttribute('aria-current', 'page')
+  it('marks the current page for screen readers', () => {
+    renderSidebar({ isCollapsed }, '/lessons')
+    expect(screen.getByRole('link', { name: 'Lessons' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'Today' })).not.toHaveAttribute('aria-current')
+  })
+})
+
+describe('Sidebar account (F006 FR-001, FR-003)', () => {
+  it('marks the account and its Profile item on the Profile page', async () => {
+    const { account } = renderSidebar({}, '/profile')
+    expect(account).toHaveAttribute('aria-current', 'true')
+    await userEvent.click(account)
+    expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('aria-current', 'page')
   })
 
-  it('closes the phone overlay when picked', () => {
-    const { onCloseMobile } = renderSidebar({ isMobile: true, isMobileOpen: true })
-    fireEvent.click(screen.getByRole('link', { name: 'Open profile' }))
-    expect(onCloseMobile).toHaveBeenCalled()
-  })
-
-  it('the collapsed rail still offers the profile as an avatar link (U3, SC-004)', () => {
-    renderSidebar({ isCollapsed: true })
-    const link = screen.getByRole('link', { name: 'Open profile' })
-    expect(link.getAttribute('href')).toMatch(/\/profile$/)
-    expect(link).toHaveTextContent('T')
-  })
-
-  it('shows the email when there is no username (T1)', () => {
-    renderSidebar({ user: { id: 'u1', email: 'tom@example.com', name: '' } as AuthUser })
-    expect(screen.getByRole('link', { name: 'Open profile' })).toHaveTextContent('tom@example.com')
+  it('shows the username, else the email', () => {
+    const { account } = renderSidebar({ user: { id: 'u1', email: 'tom@example.com', name: '' } as AuthUser })
+    expect(account).toHaveTextContent('tom@example.com')
   })
 })

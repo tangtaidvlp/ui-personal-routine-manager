@@ -1,129 +1,85 @@
-import { useEffect, useRef } from 'react'
-import { NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import type { AuthUser } from '../../context/AuthContext.ts'
-import { routineTypeForDate, routineTypeLabel } from '../../utils/routineTypeForDate.ts'
-import { PanelLeftIcon, SparkIcon, XIcon } from '../icons/index.ts'
-import { NAV_ENTRIES } from './navEntries.ts'
-import { SIDEBAR_ID } from './shellContext.ts'
+import { ChevronsUpDownIcon, DefaultAvatar, MilosLogo, PanelLeftIcon, PlayCircleIcon, UserIcon } from '../icons/index.ts'
+import MenuButton from '../MenuButton.tsx'
 import ThemeControl from '../ThemeControl.tsx'
+import { NAV_ENTRIES } from './navEntries.ts'
 
 type SidebarProps = {
   user: AuthUser
   isCollapsed: boolean
-  isMobile: boolean
-  isMobileOpen: boolean
   onToggleCollapsed: () => void
-  onCloseMobile: () => void
   onReplayTour: () => void
 }
 
-/** App sidebar (contracts/ui-shell.md "Sidebar", design resources/Sidebar-Design.png). */
-function Sidebar({ user, isCollapsed, isMobile, isMobileOpen, onToggleCollapsed, onCloseMobile, onReplayTour }: SidebarProps) {
-  const firstLinkRef = useRef<HTMLAnchorElement>(null)
+const SIDEBAR_ID = 'app-sidebar'
 
-  // Opening the overlay moves focus into it.
-  useEffect(() => {
-    if (isMobile && isMobileOpen) firstLinkRef.current?.focus()
-  }, [isMobile, isMobileOpen])
-
+/** Wide-screen sidebar; folded, it keeps every entry as an icon with a name tip. */
+function Sidebar({ user, isCollapsed, onToggleCollapsed, onReplayTour }: SidebarProps) {
+  const { pathname } = useLocation()
   // Display name = username, else email (specs/F006 FR-003).
   const displayName = user?.name || user?.email || 'You'
-  const initial = displayName.trim().charAt(0).toUpperCase() || '?'
+  const toggleLabel = isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'
 
-  if (isCollapsed && !isMobile) {
-    return (
-      <aside id={SIDEBAR_ID} className="app-sidebar is-rail">
+  return (
+    <aside id={SIDEBAR_ID} className={isCollapsed ? 'app-sidebar is-rail' : 'app-sidebar'} aria-label="Sidebar">
+      <div className="app-sidebar-top">
+        <MilosLogo />
+        {isCollapsed ? null : <span className="app-brand-name">Milos</span>}
         <button
           type="button"
-          className="ui-icon-btn is-plain"
+          className="app-sidebar-toggle"
           onClick={onToggleCollapsed}
-          aria-label="Show sidebar"
-          aria-expanded={false}
+          aria-label={toggleLabel}
+          aria-expanded={!isCollapsed}
           aria-controls={SIDEBAR_ID}
         >
           <PanelLeftIcon />
+          {isCollapsed ? <span className="ui-tip" aria-hidden="true">{toggleLabel}</span> : null}
         </button>
-        {/* The profile stays one click away with the sidebar collapsed (specs/F006 FR-001, SC-004). */}
-        <NavLink
-          to="/profile"
-          className={({ isActive }) => `app-rail-user${isActive ? ' is-active' : ''}`}
-          aria-label="Open profile"
-          title={displayName}
-        >
-          <span className="app-user-avatar" aria-hidden="true">{initial}</span>
-        </NavLink>
-      </aside>
-    )
-  }
-
-  const todayLabel = routineTypeLabel(routineTypeForDate(new Date()))
-  const hiddenOverlay = isMobile && !isMobileOpen
-
-  return (
-    <aside
-      id={SIDEBAR_ID}
-      className="app-sidebar"
-      aria-hidden={hiddenOverlay || undefined}
-      inert={hiddenOverlay || undefined}
-    >
-      <div className="app-sidebar-top">
-        <div className="app-brand">
-          <span className="app-brand-mark" aria-hidden="true">M</span>
-          <span className="app-brand-name">Milos</span>
-        </div>
-        {isMobile ? (
-          <button type="button" className="ui-icon-btn is-plain" onClick={onCloseMobile} aria-label="Close menu">
-            <XIcon />
-          </button>
-        ) : (
-          <button
-            type="button"
-            className="ui-icon-btn is-plain"
-            onClick={onToggleCollapsed}
-            aria-label="Hide sidebar"
-            aria-expanded={true}
-            aria-controls={SIDEBAR_ID}
-          >
-            <PanelLeftIcon />
-          </button>
-        )}
       </div>
 
-      <p className="app-sidebar-section">Plan</p>
       <nav aria-label="Main" className="app-nav">
-        {NAV_ENTRIES.map(({ id, label, path, icon: NavIcon, badge }, index) => (
-          <NavLink
-            key={id}
-            to={path}
-            ref={index === 0 ? firstLinkRef : undefined}
-            className={({ isActive }) => `app-nav-link${isActive ? ' is-active' : ''}`}
-            onClick={isMobile ? onCloseMobile : undefined}
-          >
+        {NAV_ENTRIES.map(({ id, label, path, icon: NavIcon }) => (
+          <NavLink key={id} to={path} className="app-nav-link" aria-label={label}>
             <NavIcon />
-            <span className="app-nav-label">{label}</span>
-            {badge ? <span className="ui-pill">{badge}</span> : null}
+            {isCollapsed ? (
+              <span className="ui-tip" aria-hidden="true">{label}</span>
+            ) : (
+              <span className="app-nav-label">{label}</span>
+            )}
           </NavLink>
         ))}
       </nav>
 
       <div className="app-sidebar-bottom">
-        <button type="button" className="app-nav-link app-replay" onClick={onReplayTour}>
-          <SparkIcon size={16} />
-          <span className="app-nav-label">Replay tour</span>
-        </button>
-        <ThemeControl variant="sidebar" />
-        <NavLink
-          to="/profile"
-          className={({ isActive }) => `app-user${isActive ? ' is-active' : ''}`}
-          aria-label="Open profile"
-          onClick={isMobile ? onCloseMobile : undefined}
+        <ThemeControl variant="sidebar" isVertical={isCollapsed} />
+        <MenuButton
+          label="Account"
+          className="app-account"
+          placement="up"
+          isCurrent={pathname === '/profile'}
+          content={
+            <>
+              <DefaultAvatar size={34} />
+              {isCollapsed ? null : (
+                <>
+                  <span className="app-account-name" title={displayName}>{displayName}</span>
+                  <ChevronsUpDownIcon size={18} />
+                </>
+              )}
+            </>
+          }
         >
-          <span className="app-user-avatar" aria-hidden="true">{initial}</span>
-          <span className="app-user-text">
-            <span className="app-user-name" title={displayName}>{displayName}</span>
-            <span className="app-user-sub">{todayLabel}</span>
-          </span>
-        </NavLink>
+          <Link to="/profile" aria-current={pathname === '/profile' ? 'page' : undefined}>
+            <UserIcon />
+            Profile
+          </Link>
+          <button type="button" onClick={onReplayTour}>
+            <PlayCircleIcon />
+            Replay tour
+          </button>
+        </MenuButton>
       </div>
     </aside>
   )
