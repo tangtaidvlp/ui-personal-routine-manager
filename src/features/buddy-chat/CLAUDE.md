@@ -6,9 +6,9 @@ Rationale: `specs/F022-unified-buddy-chat/` (API contract `contracts/buddy-chat-
 - `BuddyChat` never imports `personal-target`. The panel passes `renderProposal={goalProposalRenderer(onSaved)}` from `personal-target/components/renderGoalProposal.tsx`.
 
 ## Panel (F022)
-- `BuddyPanel` is rendered by `AppShell` on every shell page: launcher "Open Buddy", `<aside id="buddy-panel" aria-label="Buddy">`. Right column > 760px; below, full screen with `main` `inert`. Open state: `components/layout/CLAUDE.md`.
+- `BuddyPanel` is rendered by `AppShell` on every shell page: `<aside id="buddy-panel" aria-label="Buddy">`. Right column > 760px; below, full screen with `main` and the tab bar `inert`. The control that opens it belongs to the shell (`launcherRef`). Open state: `components/layout/CLAUDE.md`.
 - `BuddyChat` mounts on the first open and stays mounted: thread, unsent text and scroll survive close and navigation.
-- Escape or "Close Buddy" returns focus to the launcher.
+- Escape or "Close Buddy" returns focus to that control.
 
 ## Sending
 - `BuddyChat` (`userId`, `greeting`, `renderProposal`) sends with `sendBuddyMessage(userId, message, currentBuddyPage())`, then `publishBuddyChanges(reply.changes)`.
