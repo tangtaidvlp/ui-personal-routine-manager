@@ -6,7 +6,6 @@ import {
   angleAt,
   annulusPath,
   angleDelta,
-  arcPath,
   assignLanes,
   findNowAndNext,
   laneBand,
@@ -17,8 +16,7 @@ import {
 } from '../utils/radialGeometry.ts'
 import { formatDuration } from '../../../utils/formatDuration.ts'
 import { labelEdgeX, layoutLabels, type LabelSide } from '../utils/radialLabels.ts'
-import { MoonIcon, SunIcon } from './DayNightIcons.tsx'
-import styles from './RadialDayChart.module.css'
+import ClockFace, { ClockHand } from './ClockFace.tsx'
 import type { TaskCategory } from '../../task-category/types/taskCategory.ts'
 import { categoryName } from '../../task-category/utils/categoryName.ts'
 
@@ -70,12 +68,8 @@ const MIN_RADIUS = 48
 const MAX_RADIUS = 240
 // Below this clock radius, labels around the ring would squeeze the clock: list the tasks under it instead.
 const MIN_RING_RADIUS = 100
-const ALL_NUMBERS_FROM_RADIUS = 80
 const CENTRE_DETAILS_FROM = 64 // centre disc radius needed for the "until" line under the current task
 const DISC_RATIO = 0.62 // centre disc radius / clock radius (T004 sketch: 123 of 200)
-const MIN_BAND_FOR_ICONS = 22 // day/night band width needed for the sun and moon
-const MIN_BAND_FOR_LABELS = 36 // ... and for "NIGHT" / "DAY" under them
-const MINOR_TICKS_FROM_RADIUS = 90
 const ARC_CORNER = 3 // corner radius of a task piece (px)
 const ARC_GAP = 1.5 // empty space at each end of a task piece, so touching tasks stay apart (px)
 const MIN_SWEEP = 0.01 // a task too short for its corners is a small block of 2 x ARC_CORNER
@@ -179,16 +173,6 @@ function RadialDayChart<T extends RadialTask>({
 
     const track = clamp(0.11 * radius, 10, 24)
     const discRadius = DISC_RATIO * radius
-    const bandWidth = radius - track - discRadius
-    const showIcons = bandWidth >= MIN_BAND_FOR_ICONS
-    const showLabels = bandWidth >= MIN_BAND_FOR_LABELS
-    // Icon and label sit near the outer edge of their half (night: left, day: right), as in the sketch;
-    // without the label the icon is centred in the band.
-    const iconSize = clamp(bandWidth * 0.35, 14, 24)
-    const nightIcon = pointAt(cx, cy, radius - track - bandWidth * (showLabels ? 0.35 : 0.5), 270)
-    const nightText = pointAt(cx, cy, radius - track - bandWidth * 0.72, 270)
-    const dayIcon = pointAt(cx, cy, radius - track - bandWidth * (showLabels ? 0.63 : 0.5), 90)
-    const dayText = pointAt(cx, cy, radius - track - bandWidth * 0.26, 90)
     const { lanes, laneCount } = assignLanes(items)
     const arcs = items.map((item, index) => {
       const band = laneBand(lanes.get(item.id) ?? 0, laneCount, radius - track, radius)
@@ -230,29 +214,7 @@ function RadialDayChart<T extends RadialTask>({
       }
     })
 
-    const marks = Array.from({ length: 24 }, (_, hour) => {
-      const angle = minutesToAngle(hour * 60)
-      const major = hour % 6 === 0
-      const half = major ? '' : hour > 6 && hour < 18 ? styles.day : styles.night
-      return {
-        hour,
-        major,
-        half,
-        pill: hour === 6 || hour === 18,
-        tickFrom: pointAt(cx, cy, radius + 4, angle),
-        tickTo: pointAt(cx, cy, radius + (major ? 12 : 9), angle),
-        text: pointAt(cx, cy, radius + 21, angle),
-        showNumber: major || radius >= ALL_NUMBERS_FROM_RADIUS,
-        minor: radius >= MINOR_TICKS_FROM_RADIUS
-          ? [1, 2, 3].map((quarter) => ({
-              from: pointAt(cx, cy, radius + 4, angle + quarter * 3.75),
-              to: pointAt(cx, cy, radius + 6.5, angle + quarter * 3.75),
-            }))
-          : [],
-      }
-    })
-
-    return { stacked, column, radius, cx, cy, boxWidth, boxHeight, track, discRadius, showIcons, showLabels, iconSize, nightIcon, nightText, dayIcon, dayText, arcs, marks }
+    return { stacked, column, radius, cx, cy, boxWidth, boxHeight, track, discRadius, arcs }
   }, [items, width, boardHeight])
 
   if (!layout) return <figure className="rv-chart" aria-label={label} data-board-view="radial" />
@@ -260,10 +222,6 @@ function RadialDayChart<T extends RadialTask>({
   const live = currentTime !== undefined
   const { current, minutesLeft, next } = live ? findNowAndNext(items, currentTime) : { current: null, minutesLeft: 0, next: null }
   const { cx, cy, radius, track, discRadius } = layout
-  const nowAngle = live ? minutesToAngle(currentTime) : 0
-  const handFrom = pointAt(cx, cy, discRadius, nowAngle)
-  const handTo = pointAt(cx, cy, radius + 4, nowAngle)
-  const knob = pointAt(cx, cy, radius - track / 2, nowAngle)
   const details = discRadius >= CENTRE_DETAILS_FROM
 
   // Stable DOM order: moving the dragged element in the DOM would release its pointer capture.
@@ -355,26 +313,7 @@ function RadialDayChart<T extends RadialTask>({
     <figure className={`rv-chart ${layout.stacked ? 'is-stacked' : 'is-ring'}`} aria-label={label} data-board-view="radial">
       <div className="rv-clock" style={{ width: layout.boxWidth, height: layout.boxHeight }}>
         <svg className="rv-svg" width={layout.boxWidth} height={layout.boxHeight} aria-hidden="true">
-          <path className={styles.bandNight} d={annulusPath(cx, cy, discRadius, radius - track, 180, 180)} />
-          <path className={styles.bandDay} d={annulusPath(cx, cy, discRadius, radius - track, 0, 180)} />
-          <path className={styles.trackNight} d={arcPath(cx, cy, radius - track / 2, 180, 180)} strokeWidth={track} />
-          <path className={styles.trackDay} d={arcPath(cx, cy, radius - track / 2, 0, 180)} strokeWidth={track} />
-          {layout.showIcons ? (
-            <>
-              <MoonIcon className={styles.moon} x={layout.nightIcon.x} y={layout.nightIcon.y} size={layout.iconSize} />
-              <SunIcon className={styles.sun} x={layout.dayIcon.x} y={layout.dayIcon.y} size={layout.iconSize} />
-            </>
-          ) : null}
-          {layout.showLabels ? (
-            <>
-              <text className={styles.nightLabel} x={layout.nightText.x} y={layout.nightText.y} textAnchor="middle" dominantBaseline="central">
-                NIGHT
-              </text>
-              <text className={styles.dayLabel} x={layout.dayText.x} y={layout.dayText.y} textAnchor="middle" dominantBaseline="central">
-                DAY
-              </text>
-            </>
-          ) : null}
+          <ClockFace cx={cx} cy={cy} radius={radius} track={track} discRadius={discRadius} />
           {layout.arcs.map((arc) =>
             arc.leader ? (
               <polyline
@@ -394,7 +333,6 @@ function RadialDayChart<T extends RadialTask>({
                 onTaskClick ? 'is-clickable' : '',
                 onDrop ? 'is-draggable' : '',
                 drag?.id === arc.id ? 'is-dragging' : '',
-                styles.arc,
               ]
                 .filter(Boolean)
                 .join(' '),
@@ -404,40 +342,7 @@ function RadialDayChart<T extends RadialTask>({
             }
             return <path key={arc.id} {...props} d={arc.path} strokeWidth={arc.strokeWidth} />
           })}
-          {layout.marks.map((mark) => (
-            <g key={mark.hour}>
-              {mark.minor.map((tick, index) => (
-                <line key={index} className={`rv-tick ${styles.minor} ${mark.half}`} x1={tick.from.x} y1={tick.from.y} x2={tick.to.x} y2={tick.to.y} />
-              ))}
-              {mark.pill && mark.showNumber ? (
-                <rect className={styles.pill} x={mark.text.x - 12} y={mark.text.y - 10} width={24} height={20} rx={10} />
-              ) : null}
-              <line
-                className={`rv-tick${mark.major ? ' is-major' : ''} ${mark.half}`}
-                x1={mark.tickFrom.x}
-                y1={mark.tickFrom.y}
-                x2={mark.tickTo.x}
-                y2={mark.tickTo.y}
-              />
-              {mark.showNumber ? (
-                <text
-                  className={`rv-hour${mark.major ? ' is-major' : ''} ${mark.half}`}
-                  x={mark.text.x}
-                  y={mark.text.y}
-                  textAnchor="middle"
-                  dominantBaseline="central"
-                >
-                  {mark.hour.toString().padStart(2, '0')}
-                </text>
-              ) : null}
-            </g>
-          ))}
-          {live ? (
-            <>
-              <line className="rv-hand" x1={handFrom.x} y1={handFrom.y} x2={handTo.x} y2={handTo.y} />
-              <circle className="rv-knob" cx={knob.x} cy={knob.y} r={clamp(track * 0.35, 4, 7)} />
-            </>
-          ) : null}
+          {live ? <ClockHand cx={cx} cy={cy} radius={radius} track={track} discRadius={discRadius} minutes={currentTime} /> : null}
         </svg>
 
         <div
