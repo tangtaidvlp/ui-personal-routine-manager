@@ -242,6 +242,8 @@ function DailyRoutinePage() {
         isOpen={Boolean(taskModalState)}
         mode={taskModalState?.mode ?? 'create'}
         draftTask={taskModalState?.draft ?? null}
+        // Reality tasks aren't checked for overlap, so only the plan's are needed.
+        tasks={plan.routine?.tasks}
         showOverlay={modalTarget !== 'reality'}
         categories={modalTarget === 'reality' ? undefined : categories}
         categoriesError={modalTarget !== 'reality' && categoryStatus === 'error'}
