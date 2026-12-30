@@ -41,8 +41,6 @@
 
   --color-alpha-ink-08: rgba(17, 24, 39, 0.08);
   --color-alpha-ink-12: rgba(17, 24, 39, 0.12);
-  --color-alpha-blue-25: rgba(42, 95, 184, 0.25);
-  --color-alpha-red-25: rgba(229, 72, 77, 0.25);
   --color-alpha-black-32: rgba(0, 0, 0, 0.32);
 
   /* Not restyled yet: each goes away with the screen that still uses it */
@@ -188,8 +186,7 @@
   --color-illustration-trousers: var(--color-accent);
 
   /* Focus */
-  --focus-ring: 0 0 0 3px var(--color-alpha-blue-25);
-  --focus-ring-danger: 0 0 0 3px var(--color-alpha-red-25);
+  --focus-ring: 0 0 0 2px var(--color-bg-surface), 0 0 0 4px var(--color-accent-text);
 
   /* Type */
   --font-family: -apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif;

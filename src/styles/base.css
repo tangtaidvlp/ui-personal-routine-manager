@@ -34,7 +34,6 @@ textarea {
 }
 
 /* One look for every field. Low specificity, so a field's own class can still size it. */
-.ui-field,
 :where(input:not([type='range'], [type='checkbox'], [type='radio'], [type='color'], [type='file'], [type='button'], [type='submit'], [type='reset'], [type='image']), select, textarea) {
   min-height: var(--control-height);
   padding: var(--space-2) var(--space-3);
@@ -59,7 +58,6 @@ a {
 }
 
 /* Text fields show focus with the caret only; their border never changes. */
-.ui-field:focus-visible,
 :where(input:not([type='range'], [type='checkbox'], [type='radio'], [type='color'], [type='file'], [type='button'], [type='submit'], [type='reset'], [type='image']), textarea):focus-visible {
   outline: none;
   box-shadow: none;
