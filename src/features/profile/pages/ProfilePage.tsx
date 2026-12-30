@@ -6,6 +6,7 @@ import { MinusIcon, PlusIcon } from '../../../components/icons/index.ts'
 import { setMorningCheckIn, setShowBuddyNoticed, useBoardZoom, useUserSettings } from '../../settings/hooks/useUserSettings.ts'
 import { fetchUserProfile } from '../api/profile.ts'
 import { FREE_PLAN, type UserProfile } from '../types/profile.ts'
+import Switch from '../../../components/Switch.tsx'
 
 type LoadState = { status: 'loading' } | { status: 'ready'; profile: UserProfile } | { status: 'error' }
 
@@ -97,22 +98,16 @@ function ProfilePage() {
           </div>
           <div className="pf-pref-row">
             <label className="pf-pref-label" htmlFor="pf-noticed-switch">Show &quot;What Buddy noticed&quot;</label>
-            <input
+            <Switch
               id="pf-noticed-switch"
-              type="checkbox"
-              role="switch"
-              className="pf-switch"
               checked={showBuddyNoticed}
               onChange={(event) => void setShowBuddyNoticed(event.target.checked)}
             />
           </div>
           <div className="pf-pref-row">
             <label className="pf-pref-label" htmlFor="pf-checkin-switch">Morning check-in</label>
-            <input
+            <Switch
               id="pf-checkin-switch"
-              type="checkbox"
-              role="switch"
-              className="pf-switch"
               checked={morningCheckIn}
               onChange={(event) => void setMorningCheckIn(event.target.checked)}
             />
