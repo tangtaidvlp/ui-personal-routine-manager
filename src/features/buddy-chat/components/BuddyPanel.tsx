@@ -32,6 +32,8 @@ function createChatHost(): HTMLDivElement {
   return host
 }
 
+const findThread = (host: HTMLElement) => host.querySelector<HTMLElement>('[role="log"]')
+
 /**
  * The one Buddy chat of the app (F022), in the shell on every page: a side panel on wide screens (open on load),
  * a floating card on phones (closed on load). The chat mounts on the first open and stays mounted, so the thread,
@@ -49,17 +51,15 @@ function BuddyPanel({ userId, open, onOpenChange, auto = false, isMobile = false
   const savedScroll = useRef(0)
   if (open) everOpened.current = true
 
-  const thread = () => chatHost.querySelector<HTMLElement>('[role="log"]')
-
   const close = () => {
     // A hidden thread forgets its scroll position, so keep it for the next open.
-    savedScroll.current = thread()?.scrollTop ?? 0
+    savedScroll.current = findThread(chatHost)?.scrollTop ?? 0
     onOpenChange(false)
   }
 
   useEffect(() => {
     if (open && !wasOpen.current) {
-      const log = thread()
+      const log = findThread(chatHost)
       if (log) log.scrollTop = savedScroll.current
       // An automatic open never steals focus from the page; on a phone the page is inert, so focus goes to Close.
       if (!openingRef.current.auto) inputRef.current?.focus()
@@ -68,7 +68,7 @@ function BuddyPanel({ userId, open, onOpenChange, auto = false, isMobile = false
       launcherRef.current?.focus()
     }
     wasOpen.current = open
-  }, [open, launcherRef])
+  }, [open, launcherRef, chatHost])
 
   const chatSlot = <div ref={chatSlotRef} style={{ display: 'contents' }} />
 
