@@ -21,6 +21,15 @@ export function login(email: string, password: string): Promise<LoginResponse> {
   return apiRequest<LoginResponse>('/api/v1/auth/login', { method: 'POST', json: { email, password } })
 }
 
+export function verifyEmail(email: string, password: string, code: string): Promise<LoginResponse> {
+  return apiRequest<LoginResponse>('/api/v1/auth/verify-email', { method: 'POST', json: { email, password, code } })
+}
+
+/** Emails a new code; the password proves the account is the caller's. */
+export async function sendVerificationCode(email: string, password: string): Promise<void> {
+  await apiRequest('/api/v1/auth/verification-code', { method: 'POST', json: { email, password } })
+}
+
 export function register(email: string, password: string, username: string): Promise<RegisterResponse> {
   return apiRequest<RegisterResponse>('/api/v1/auth/register', { method: 'POST', json: { email, password, username } })
 }

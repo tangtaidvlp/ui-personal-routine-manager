@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest'
-import { decodeJwt, toAuthUser } from './auth.ts'
+import { describe, expect, it, vi } from 'vitest'
+import { decodeJwt, sendVerificationCode, toAuthUser, verifyEmail } from './auth.ts'
+import { apiRequest } from '../../../lib/api.ts'
+
+vi.mock('../../../lib/api.ts', () => ({ apiRequest: vi.fn() }))
 
 function makeToken(claims: Record<string, unknown>): string {
   const payload = btoa(JSON.stringify(claims)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
@@ -45,5 +48,14 @@ describe('toAuthUser', () => {
 
   it('returns null for a malformed token', () => {
     expect(toAuthUser('garbage')).toBeNull()
+  })
+})
+
+describe('email verification calls', () => {
+  it('posts the code with the credentials, and the credentials alone for a new code', async () => {
+    await verifyEmail('a@b.c', 'pw', '123456')
+    expect(apiRequest).toHaveBeenLastCalledWith('/api/v1/auth/verify-email', { method: 'POST', json: { email: 'a@b.c', password: 'pw', code: '123456' } })
+    await sendVerificationCode('a@b.c', 'pw')
+    expect(apiRequest).toHaveBeenLastCalledWith('/api/v1/auth/verification-code', { method: 'POST', json: { email: 'a@b.c', password: 'pw' } })
   })
 })
