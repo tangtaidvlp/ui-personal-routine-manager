@@ -65,6 +65,10 @@ const AA_PAIRS: [string, string][] = [
     ['--color-text-on-accent', `--color-priority-${id}-picked`],
     [`--color-priority-${id}-text`, '--color-bg-surface'],
   ]),
+  // Buddy tone cards.
+  ['--color-text-primary', '--color-bg-subtle'],
+  // Reflection's "unplanned" chip.
+  ['--color-text-primary', '--color-task-current-bg'],
   // Task-card backgrounds come from the backend palette (specs/F005); their contrast is checked by
   // TaskPaletteContrastTest in ms-personal-routine-manager.
 ]

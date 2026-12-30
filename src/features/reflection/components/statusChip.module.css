@@ -26,5 +26,5 @@
 
 .unplanned {
   background: var(--color-task-current-bg);
-  color: var(--color-task-current);
+  color: var(--color-text-primary);
 }
