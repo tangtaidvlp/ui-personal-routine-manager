@@ -82,7 +82,7 @@ Visual polish is checked by hand with the feature's `quickstart.md`.
 
 ## Key conventions
 
-- `.tsx` for components, `.ts` for logic. Still `.jsx`: `OnboardingPage`, `CompareBoards` (convert when substantially changed). No `any` without a comment saying why.
+- `.tsx` for components, `.ts` for logic. Still `.jsx`: `CompareBoards` (convert when substantially changed). No `any` without a comment saying why.
 - `verbatimModuleSyntax: true`: use `import type` for type-only imports.
 - oxlint (`.oxlintrc.json`): rules-of-hooks is an error; non-constant exports warn.
 - `pnpm` only, never `npm` or `yarn`.

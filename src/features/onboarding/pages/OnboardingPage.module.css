@@ -1,0 +1,142 @@
+/* The setup screen: header, board and Buddy as panels like the app shell (F041). No sidebar yet. */
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+  padding: var(--space-3);
+  color: var(--color-text-primary);
+}
+
+.header {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-surface);
+}
+
+.brand,
+.help,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.brand {
+  margin-right: auto;
+}
+
+.name {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.actions {
+  gap: var(--space-6);
+}
+
+.buddy {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-surface);
+}
+
+.account {
+  margin-top: var(--space-2);
+  padding: 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-align: right;
+}
+
+/* Board ⇄ Buddy: phones only, where they can't sit side by side. */
+.views {
+  display: none;
+}
+
+.viewBuddy {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+@media (max-width: 760px) {
+  .page {
+    padding: 0;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--color-bg-surface);
+  }
+
+  .header {
+    gap: var(--space-2);
+    border-bottom: 1px solid var(--color-line);
+    border-radius: 0;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+    width: 100%;
+    gap: var(--space-2);
+  }
+
+  /* "Ready to roll" stays at the right when the Weekday/Weekend switch is hidden. */
+  .ready {
+    margin-left: auto;
+  }
+
+  .page :global(.ob-main) {
+    margin-top: 0;
+  }
+
+  .page :global(.ob-canvas-card) {
+    border-radius: 0;
+  }
+
+  .buddy {
+    flex: 1;
+    border-radius: 0;
+  }
+
+  .page[data-mobile-view='board'] .buddy,
+  .page[data-mobile-view='chat'] :global(.ob-canvas-card),
+  .page[data-mobile-view='chat'] .actions > [role='tablist'] {
+    display: none;
+  }
+
+  .account {
+    margin: 0;
+    padding: var(--space-2) var(--space-4) 0;
+    border-top: 1px solid var(--color-line);
+    text-align: center;
+  }
+
+  .views {
+    display: flex;
+    justify-content: center;
+    padding: var(--space-2) var(--space-4) var(--space-3);
+  }
+}
+
+@media (max-width: 359px) {
+  .header {
+    padding-inline: var(--space-2);
+  }
+
+  /* Logo only; the name stays for screen readers. */
+  .name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

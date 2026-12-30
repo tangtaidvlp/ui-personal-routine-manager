@@ -8,7 +8,7 @@ import DefaultRoutinePage from '../features/default-routine/pages/DefaultRoutine
 import AnalyticsPage from '../features/analytics/pages/AnalyticsPage.tsx'
 import AppShell from '../components/layout/AppShell.tsx'
 import MorePage from '../components/layout/MorePage.tsx'
-import OnboardingPage from '../features/onboarding/pages/OnboardingPage.jsx'
+import OnboardingPage from '../features/onboarding/pages/OnboardingPage.tsx'
 import AuthContext from '../context/AuthContext.ts'
 import ProfilePage from '../features/profile/pages/ProfilePage.tsx'
 import TodoPage from '../features/todo/pages/TodoPage.tsx'

@@ -5,7 +5,7 @@ import type { ThemePreference } from '../features/settings/types/settings.ts'
 
 export type ThemeControlProps = {
   /**
-   * `sidebar`: icons only, full width (sidebar footer). `compact`: icons only (auth header, onboarding top bar).
+   * `sidebar`: icons only, full width (sidebar footer). `compact`: icons only (sign-in corner, onboarding header).
    * `full`: labelled, Profile → Preferences.
    */
   variant?: 'sidebar' | 'compact' | 'full'
