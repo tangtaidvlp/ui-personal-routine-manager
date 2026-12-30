@@ -11,6 +11,8 @@ vi.mock('../api/auth.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../api/auth.ts')>()),
   login: vi.fn(),
   register: vi.fn(),
+  verifyEmail: vi.fn(),
+  sendVerificationCode: vi.fn(),
   refresh: vi.fn(),
   logout: vi.fn(),
   fetchOnboardingStatus: vi.fn(),
@@ -98,6 +100,26 @@ describe('useAuthSession', () => {
     })
     expect(authApi.register).toHaveBeenCalledWith('n@b.c', 'pw', 'New')
     expect(response).toMatchObject({ userName: 'New' })
+    expect(result.current.isLoggedIn).toBe(false)
+  })
+
+  it('signs in with the emailed code', async () => {
+    vi.mocked(authApi.refresh).mockRejectedValue(new Error('401'))
+    vi.mocked(authApi.verifyEmail).mockResolvedValue({ accessToken: TOKEN })
+    const { result } = renderHook(() => useAuthSession())
+    await waitFor(() => expect(result.current.isChecking).toBe(false))
+    await act(() => result.current.verifyEmail('a@b.c', 'pw', '123456'))
+    expect(authApi.verifyEmail).toHaveBeenCalledWith('a@b.c', 'pw', '123456')
+    expect(apiLib.setAccessToken).toHaveBeenCalledWith(TOKEN)
+    expect(result.current.user).toEqual(EXPECTED_USER)
+  })
+
+  it('asks for a new code without starting a session', async () => {
+    vi.mocked(authApi.refresh).mockRejectedValue(new Error('401'))
+    const { result } = renderHook(() => useAuthSession())
+    await waitFor(() => expect(result.current.isChecking).toBe(false))
+    await act(() => result.current.sendVerificationCode('a@b.c', 'pw'))
+    expect(authApi.sendVerificationCode).toHaveBeenCalledWith('a@b.c', 'pw')
     expect(result.current.isLoggedIn).toBe(false)
   })
 

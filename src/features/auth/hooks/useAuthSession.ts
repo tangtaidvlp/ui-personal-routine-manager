@@ -4,11 +4,11 @@ import type { AuthUser } from '../../../context/AuthContext.ts'
 import { clearUndoHistory } from '../../undo/hooks/useUndoRedo.ts'
 import { loadUserSettings, resetUserSettings } from '../../settings/hooks/useUserSettings.ts'
 import { resetTimeZoneSync, syncTimeZone, useTimeZoneSync } from '../../settings/hooks/useTimeZoneSync.ts'
-import { fetchOnboardingStatus, login, logout, refresh, register, toAuthUser } from '../api/auth.ts'
+import { fetchOnboardingStatus, login, logout, refresh, register, sendVerificationCode, toAuthUser, verifyEmail as verifyEmailCode } from '../api/auth.ts'
 
 /**
- * Owns who is signed in: silent refresh on load, sign-in, sign-up, sign-out.
- * Sign-in and silent refresh share one `startSession` path. `isLoggedIn` is derived from `user`.
+ * Owns who is signed in: silent refresh on load, sign-in, sign-up, email verification, sign-out.
+ * Sign-in, email verification and silent refresh share one `startSession` path. `isLoggedIn` is derived from `user`.
  */
 export function useAuthSession() {
   const [user, setUser] = useState<AuthUser>(null)
@@ -74,6 +74,14 @@ export function useAuthSession() {
 
   const signUp = useCallback((email: string, password: string, username: string) => register(email, password, username), [])
 
+  const verifyEmail = useCallback(
+    async (email: string, password: string, code: string) => {
+      const data = await verifyEmailCode(email, password, code)
+      await startSession(data.accessToken)
+    },
+    [startSession],
+  )
+
   const signOut = useCallback(async () => {
     // Send a pending settings save while the session is still valid, then forget the user (specs/F006 U5).
     await resetUserSettings()
@@ -94,5 +102,5 @@ export function useAuthSession() {
 
   const markOnboarded = useCallback(() => setIsOnboardCompleted(true), [])
 
-  return { user, isLoggedIn: user !== null, isOnboardCompleted, isChecking, signIn, signUp, signOut, markOnboarded }
+  return { user, isLoggedIn: user !== null, isOnboardCompleted, isChecking, signIn, signUp, verifyEmail, sendVerificationCode, signOut, markOnboarded }
 }

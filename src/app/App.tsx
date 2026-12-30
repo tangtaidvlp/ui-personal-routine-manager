@@ -37,7 +37,8 @@ function RequireOnboarded({ isLoggedIn, isOnboardCompleted, children }: { isLogg
 }
 
 function App() {
-  const { user, isLoggedIn, isOnboardCompleted, isChecking, signIn, signUp, signOut, markOnboarded } = useAuthSession()
+  const { user, isLoggedIn, isOnboardCompleted, isChecking, signIn, signUp, verifyEmail, sendVerificationCode, signOut, markOnboarded } =
+    useAuthSession()
 
   if (isChecking) {
     return <LoadingScreen />
@@ -51,7 +52,13 @@ function App() {
         <Route path="/" element={<Navigate to={isLoggedIn ? authenticatedTarget : '/auth'} replace />} />
         <Route
           path="/auth"
-          element={isLoggedIn ? <Navigate to={authenticatedTarget} replace /> : <AuthPage onSignIn={signIn} onSignUp={signUp} />}
+          element={
+            isLoggedIn ? (
+              <Navigate to={authenticatedTarget} replace />
+            ) : (
+              <AuthPage onSignIn={signIn} onSignUp={signUp} onVerifyEmail={verifyEmail} onSendCode={sendVerificationCode} />
+            )
+          }
         />
         <Route
           path="/onboarding"

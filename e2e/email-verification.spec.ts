@@ -1,0 +1,40 @@
+import { expect, test, type Page } from '@playwright/test'
+import { newTestUser, readVerificationCode, signUp, verifyEmail } from './helpers.ts'
+
+/** F043: a new account gets in only with the emailed code. */
+
+const codeForm = (page: Page) => page.getByRole('form', { name: 'Verify email' })
+
+test('a wrong code shows a message and stays on the step', async ({ page }) => {
+  const user = newTestUser()
+  await signUp(page, user)
+  const code = await readVerificationCode(page, user.email)
+
+  await codeForm(page).getByLabel('6-digit code').fill(code === '000000' ? '111111' : '000000')
+  await codeForm(page).getByRole('button', { name: 'Verify', exact: true }).click()
+
+  await expect(codeForm(page).getByRole('alert')).toBeVisible()
+  await expect(codeForm(page)).toBeVisible()
+  await expect(page).toHaveURL(/#\/auth/)
+})
+
+test('an unverified sign-in opens the code step, where the first code still works', async ({ page }) => {
+  const user = newTestUser()
+  await signUp(page, user)
+  await page.reload()
+
+  const form = page.getByRole('form', { name: 'Sign in' })
+  await form.getByLabel('Email Address').fill(user.email)
+  await form.getByLabel('Password').fill(user.password)
+  await form.getByRole('button', { name: 'Sign In', exact: true }).click()
+  await expect(codeForm(page)).toContainText(`Enter the 6-digit code we sent to ${user.email}`)
+
+  await verifyEmail(page, user)
+  await expect(page).toHaveURL(/#\/onboarding/)
+})
+
+test('a new code right after sign-up is refused with a wait message', async ({ page }) => {
+  await signUp(page, newTestUser())
+  await codeForm(page).getByRole('button', { name: 'Send a new code' }).click()
+  await expect(codeForm(page).getByRole('alert')).toContainText(/wait|minute/i)
+})

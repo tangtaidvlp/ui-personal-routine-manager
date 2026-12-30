@@ -19,6 +19,33 @@ export async function dismissWalkthrough(page: Page) {
   }
 }
 
+/** The local test inbox the backend sends to. */
+const MAILPIT_URL = process.env.E2E_MAILPIT_URL ?? 'http://localhost:8025'
+
+/** The code in the newest email to `email`; polls because mail is sent after the response. */
+export async function readVerificationCode(page: Page, email: string): Promise<string> {
+  let code = ''
+  await expect
+    .poll(async () => {
+      const search = await page.request.get(`${MAILPIT_URL}/api/v1/search`, { params: { query: `to:"${email}"` } })
+      const [newest] = ((await search.json()) as { messages: { ID: string }[] }).messages
+      if (!newest) return ''
+      const message = await page.request.get(`${MAILPIT_URL}/api/v1/message/${newest.ID}`)
+      code = ((await message.json()) as { Text: string }).Text.match(/\b\d{6}\b/)?.[0] ?? ''
+      return code
+    })
+    .toMatch(/^\d{6}$/)
+  return code
+}
+
+/** On the code step: enters the emailed code, which signs the user in. */
+export async function verifyEmail(page: Page, user: TestUser) {
+  const form = page.getByRole('form', { name: 'Verify email' })
+  await form.getByLabel('6-digit code').fill(await readVerificationCode(page, user.email))
+  await form.getByRole('button', { name: 'Verify', exact: true }).click()
+  await expect(page).not.toHaveURL(/#\/auth/)
+}
+
 export async function signIn(page: Page, user: TestUser) {
   await page.goto('#/auth')
   const form = page.getByRole('form', { name: 'Sign in' })
@@ -29,7 +56,7 @@ export async function signIn(page: Page, user: TestUser) {
 }
 
 /**
- * Registers a fresh user, signs in and finishes onboarding; ends on #/today.
+ * Registers a fresh user, verifies the email and finishes onboarding; ends on #/today.
  * Buddy's first check-in (F023) opens the panel by itself; it is closed again unless `keepCheckIn` is set.
  */
 export async function registerAndOnboard(page: Page, options: { keepCheckIn?: boolean } = {}): Promise<TestUser> {
@@ -38,7 +65,7 @@ export async function registerAndOnboard(page: Page, options: { keepCheckIn?: bo
   return user
 }
 
-/** Registers the user; the page then goes back to the sign-in form by itself. */
+/** Registers the user; ends on the email code step. */
 export async function signUp(page: Page, user: TestUser) {
   await page.goto('#/auth')
   await page.getByRole('group', { name: 'Account' }).getByRole('button', { name: 'Sign up' }).click()
@@ -47,13 +74,13 @@ export async function signUp(page: Page, user: TestUser) {
   await form.getByLabel('Email Address').fill(user.email)
   await form.getByLabel('Create Password').fill(user.password)
   await form.getByRole('button', { name: 'Create Account' }).click()
-  await expect(page.getByText(/registered successfully/i)).toBeVisible()
+  await expect(page.getByRole('form', { name: 'Verify email' })).toBeVisible()
 }
 
-/** Signs up the given user, signs in and finishes onboarding; settles Buddy's first check-in (see above). */
+/** Signs up the given user, verifies the email and finishes onboarding; settles Buddy's first check-in (see above). */
 export async function signUpAndOnboard(page: Page, user: TestUser, options: { keepCheckIn?: boolean } = {}): Promise<void> {
   await signUp(page, user)
-  await signIn(page, user)
+  await verifyEmail(page, user)
   await expect(page).toHaveURL(/#\/onboarding/)
   await dismissWalkthrough(page)
   const checkIn = page.waitForResponse((response) => response.url().includes('/buddy/check-in'))

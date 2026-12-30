@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { newTestUser, signIn, signUp } from './helpers.ts'
+import { newTestUser, signUp, verifyEmail } from './helpers.ts'
 
 /** F041: sign-in, sign-up, intro slides, tour and the setup screen pass WCAG 2.2 AA (FR-004). */
 
@@ -34,7 +34,8 @@ for (const scheme of ['light', 'dark'] as const) {
       await expectAccessible(page)
 
       await signUp(page, user)
-      await signIn(page, user)
+      await expectAccessible(page)
+      await verifyEmail(page, user)
 
       const slides = page.getByRole('dialog')
       await expect(slides).toBeFocused()
