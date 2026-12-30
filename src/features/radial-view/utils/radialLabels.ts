@@ -21,7 +21,7 @@ export const MAX_MOVE_DEGREES = 30
  * Right half (0–180°) labels go right, the rest left, each at the height of its angle on the ring.
  * A side with more labels than fit hands its labels nearest the top/bottom to the other side.
  * Overlapping labels form clusters centred on their ideal heights; a column is kept inside [top, bottom]
- * when it fits, else centred on that range (the caller grows the chart evenly).
+ * when it fits, else centred on that range (the caller sees they don't fit and lists them instead).
  */
 export function layoutLabels(items: { id: string; angle: number }[], opts: LabelOptions): LabelPlacement[] {
   const { cy, ringRadius, slotHeight, gap, top, bottom } = opts

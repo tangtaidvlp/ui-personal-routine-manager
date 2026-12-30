@@ -1,0 +1,26 @@
+/* margin:auto centres the chart both ways and still scrolls from the top when it is taller than the body. */
+.chart {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  margin: auto;
+  padding: var(--space-4);
+  min-width: 0;
+}
+
+.chart[data-placement='list'] {
+  box-sizing: border-box;
+  width: 100%;
+  max-height: 100%;
+}
+
+.clock {
+  position: relative;
+  flex: none;
+}
+
+.svg {
+  display: block;
+  shape-rendering: geometricPrecision;
+}
