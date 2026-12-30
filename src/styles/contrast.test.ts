@@ -50,6 +50,15 @@ const AA_PAIRS: [string, string][] = [
   ...['green', 'orange', 'blue', 'purple', 'slate', 'grey', 'peach', 'pink', 'none'].map(
     (id): [string, string] => ['--color-text-on-accent', `--color-category-picked-${id}`],
   ),
+  // To-do blocks and the priority switch (F037).
+  ['--color-danger', '--color-accent-soft'],
+  ...['high', 'medium', 'low'].flatMap((id): [string, string][] => [
+    ['--color-text-primary', `--color-priority-${id}-bg`],
+    ['--color-text-secondary', `--color-priority-${id}-bg`],
+    ['--color-danger', `--color-priority-${id}-bg`],
+    ['--color-text-on-accent', `--color-priority-${id}-picked`],
+    [`--color-priority-${id}-text`, '--color-bg-surface'],
+  ]),
   // Task-card backgrounds come from the backend palette (specs/F005); their contrast is checked by
   // TaskPaletteContrastTest in ms-personal-routine-manager.
 ]

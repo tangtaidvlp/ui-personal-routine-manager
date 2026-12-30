@@ -41,6 +41,9 @@
   --color-orange-400: #FF7D29;
   --color-pink-50: #FCEAEE;
   --color-pink-500: #D94A6A;
+  --color-pink-700: #B52F50;
+  --color-orange-50: #FDF0E5;
+  --color-azure-50: #E8F1FC;
 
   /* Category button, picked: deeper than the accent so white reads (rules §2; grey, peach, pink added the same way). */
   --color-category-picked-green: #0C7D53;
@@ -89,6 +92,10 @@
   --color-orange-dark-soft: #47301F;
   --color-pink-dark-400: #EE6F8C;
   --color-pink-dark-soft: #392935;
+  --color-orange-dark-300: #F0954F;
+  --color-orange-dark-pale: #392F2C;
+  --color-azure-dark-400: #5B9DF0;
+  --color-azure-dark-soft: #213145;
   --color-azure-dark-600: #1F74D8;
   --color-red-dark-400: #F0686C;
   --color-red-dark-soft: #392830;
@@ -152,6 +159,17 @@
   --color-active: var(--color-green-600);
   --color-priority-high-bg: var(--color-pink-50);
   --color-priority-high: var(--color-pink-500);
+  --color-priority-medium-bg: var(--color-orange-50);
+  --color-priority-medium: var(--color-orange-500);
+  --color-priority-low-bg: var(--color-azure-50);
+  --color-priority-low: var(--color-azure-600);
+  /* The picked part of a priority switch (white text), and the priority's name as text. */
+  --color-priority-high-picked: var(--color-pink-700);
+  --color-priority-medium-picked: var(--color-category-picked-orange);
+  --color-priority-low-picked: var(--color-category-picked-blue);
+  --color-priority-high-text: var(--color-priority-high-picked);
+  --color-priority-medium-text: var(--color-priority-medium-picked);
+  --color-priority-low-text: var(--color-priority-low-picked);
 
   /* Analytics: praise rows and the orange bars on --color-buddy-bg */
   --color-praise-bg: var(--color-green-100);
@@ -291,6 +309,13 @@
   --color-buddy-bg: var(--color-orange-dark-soft);
   --color-priority-high-bg: var(--color-pink-dark-soft);
   --color-priority-high: var(--color-pink-dark-400);
+  --color-priority-medium-bg: var(--color-orange-dark-pale);
+  --color-priority-medium: var(--color-orange-dark-300);
+  --color-priority-low-bg: var(--color-azure-dark-soft);
+  --color-priority-low: var(--color-azure-dark-400);
+  --color-priority-high-text: var(--color-priority-high);
+  --color-priority-medium-text: var(--color-priority-medium);
+  --color-priority-low-text: var(--color-priority-low);
 
   /* Analytics */
   --color-praise-bg: var(--color-green-dark-soft);

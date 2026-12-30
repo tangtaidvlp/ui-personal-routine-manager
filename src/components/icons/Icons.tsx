@@ -301,3 +301,28 @@ export function MoreIcon(props: IconProps) {
     </Icon>
   )
 }
+
+/** Priority. Filled unless `fill="none"`. */
+export function FlagIcon(props: IconProps) {
+  return (
+    <Icon fill="currentColor" {...props}>
+      <path d="M6 21V4M6 5h11l-2.500 4 2.500 4H6" />
+    </Icon>
+  )
+}
+
+export function PencilIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M5 19l1-4L16.500 4.500l3 3L9 18z" />
+    </Icon>
+  )
+}
+
+export function TrashIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M5 7h14M9.500 7V4.500h5V7M7 7l1 12.500h8L17 7" />
+    </Icon>
+  )
+}
