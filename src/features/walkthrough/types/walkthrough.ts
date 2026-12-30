@@ -26,7 +26,7 @@ export type WalkthroughEvent =
   | { type: 'START_TOUR' }
   | { type: 'END' }
 
-export type SlideIconName = 'calendar' | 'repeat' | 'chart' | 'sparkles'
+export type SlideIconName = 'calendar' | 'repeat' | 'chart' | 'buddy'
 
 export type SlideContent = {
   id: 'what' | 'day' | 'habits' | 'buddy'
@@ -38,6 +38,9 @@ export type SlideContent = {
   /** Slide 4's "First step" box. */
   callout?: { heading: string; text: string }
 }
+
+/** What the setup screen shows on a phone. */
+export type SetupView = 'board' | 'chat'
 
 /** Value of the `data-tour` attribute on the element a tour step highlights. */
 export type TourTarget = 'schedule-switch' | 'routine-board' | 'add-task' | 'routine-buddy' | 'finish'
@@ -52,5 +55,5 @@ export type TourStepContent = {
   /** 'start' places a left/right card near the target's top (tall panels). */
   align?: 'center' | 'start'
   /** On phones, the setup screen view to show for this step. */
-  mobileView?: 'board' | 'chat'
+  mobileView?: SetupView
 }

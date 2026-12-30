@@ -22,7 +22,6 @@ export {
   RepeatIcon,
   ResetIcon,
   SendIcon,
-  SparklesIcon,
   ChevronDownIcon,
   SmileIcon,
   ThumbIcon,
