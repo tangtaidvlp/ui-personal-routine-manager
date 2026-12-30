@@ -45,6 +45,10 @@ const AA_PAIRS: [string, string][] = [
   ['--color-praise-text', '--color-praise-bg'],
   ['--color-text-primary', '--color-accent-soft'],
   ['--color-text-secondary', '--color-accent-soft'],
+  // Picked category buttons.
+  ...['green', 'orange', 'blue', 'purple', 'slate', 'grey', 'peach', 'pink', 'none'].map(
+    (id): [string, string] => ['--color-text-on-accent', `--color-category-picked-${id}`],
+  ),
   // Task-card backgrounds come from the backend palette (specs/F005); their contrast is checked by
   // TaskPaletteContrastTest in ms-personal-routine-manager.
 ]

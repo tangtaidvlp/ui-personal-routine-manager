@@ -11,19 +11,24 @@ type CategoryPillsProps = {
   onChange: (categoryId: string) => void
 }
 
-/** "Category" radio group of pills, "No category" first, each tinted with its palette colour (F026). */
+/** "Category" radio group: equal buttons in their category's colour, "No category" last (F026, rules §2). */
 function CategoryPills({ categories, value, onChange }: CategoryPillsProps) {
   const group = useId()
   const { palette } = usePalette()
+  const options = [
+    ...categories.map(({ id, name, color }) => ({ id, name, color, shade: color })),
+    // Pale like the grey entry; its picked shade is its own.
+    { id: '', name: 'No category', color: 'grey', shade: 'none' },
+  ]
 
   return (
-    <fieldset className={`ob-modal-field ${styles.categories}`}>
-      <legend>Category</legend>
+    <fieldset className={styles.categories}>
+      <legend className={styles.legend}>Category</legend>
       <div className={styles.pills}>
-        {[{ id: '', name: 'No category', color: null }, ...categories].map((category) => (
-          <label key={category.id} className={styles.pill} style={resolveTaskColor(category.color, palette) as CSSProperties} title={category.name}>
+        {options.map((category) => (
+          <label key={category.id} className={styles.pill} style={resolveTaskColor(category.color, palette) as CSSProperties} data-shade={category.shade ?? undefined}>
             <input type="radio" name={group} className={styles.pillInput} checked={value === category.id} onChange={() => onChange(category.id)} />
-            <span className={styles.pillText}>{category.name}</span>
+            <span>{category.name}</span>
           </label>
         ))}
       </div>

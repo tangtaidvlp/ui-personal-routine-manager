@@ -1,3 +1,4 @@
+import { contrastRatio } from '../../../styles/contrast.ts'
 import type { PaletteEntry } from '../types/palette.ts'
 
 const CUSTOM_COLOR = /^#[0-9A-Fa-f]{6}$/
@@ -34,4 +35,9 @@ export function resolveTaskColor(color: string | null | undefined, palette: Pale
     return { '--task-accent-light': color, '--task-accent-dark': color }
   }
   return {}
+}
+
+/** A tick on an accent is white, unless white is hard to see on it (F034 R3). */
+export function needsInkTick(accent: string): boolean {
+  return isCustomColor(accent) && contrastRatio('fff', accent) < 3
 }
