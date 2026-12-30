@@ -65,7 +65,7 @@ describe('nowAndNext', () => {
 
 describe('formatMinutesLeft', () => {
   it('uses minutes under an hour', () => {
-    expect(formatMinutesLeft(18)).toBe('18 min left')
+    expect(formatMinutesLeft(18)).toBe('18m left')
   })
 
   it('uses hours and minutes from an hour', () => {

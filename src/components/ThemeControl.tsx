@@ -5,7 +5,7 @@ import type { ThemePreference } from '../features/settings/types/settings.ts'
 
 export type ThemeControlProps = {
   /**
-   * `sidebar`: labelled, in the sidebar footer. `compact`: icons only (auth header, onboarding top bar).
+   * `sidebar`: icons only, full width (sidebar footer). `compact`: icons only (auth header, onboarding top bar).
    * `full`: labelled, Profile → Preferences.
    */
   variant?: 'sidebar' | 'compact' | 'full'
@@ -21,7 +21,7 @@ const OPTIONS: ReadonlyArray<{ value: ThemePreference; label: string; icon: Comp
 function ThemeControl({ variant = 'compact' }: ThemeControlProps) {
   const { preference, setPreference } = useTheme()
   const buttonsRef = useRef<Array<HTMLButtonElement | null>>([])
-  const showLabels = variant !== 'compact'
+  const showLabels = variant === 'full'
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0

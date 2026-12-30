@@ -20,8 +20,6 @@ body {
   color: var(--color-text-primary);
   background: var(--color-bg-app);
   -webkit-font-smoothing: antialiased;
-  /* Blocks pinch-zoom; iOS Safari 10+ ignores user-scalable=no for this gesture on its own. */
-  touch-action: pan-x pan-y;
 }
 
 #root {
@@ -35,13 +33,15 @@ textarea {
   font-family: inherit;
 }
 
-/* Form fields follow the theme instead of the browser's default field colours (specs/F005).
-   Low specificity, so any class that sets its own background still wins. */
-:where(input:not([type='range'], [type='checkbox'], [type='radio'], [type='color'])),
-select,
-textarea {
+/* One look for every field. Low specificity, so a field's own class can still size it. */
+:where(input:not([type='range'], [type='checkbox'], [type='radio'], [type='color'], [type='file'], [type='button'], [type='submit'], [type='reset'], [type='image']), select, textarea) {
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
   background-color: var(--color-bg-surface);
   color: var(--color-text-primary);
+  caret-color: var(--color-accent);
 }
 
 ::placeholder {
@@ -55,6 +55,21 @@ a {
 :focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
+}
+
+/* Text fields show focus with the caret only; their border never changes. */
+:where(input:not([type='range'], [type='checkbox'], [type='radio'], [type='color'], [type='file'], [type='button'], [type='submit'], [type='reset'], [type='image']), textarea):focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* iPhones zoom the page when a focused field's text is under 16px; this must beat every field class. */
+@media (max-width: 760px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }
 
 .visually-hidden {
@@ -76,13 +91,13 @@ a {
   align-items: center;
   justify-content: center;
   gap: var(--space-1);
-  min-height: 36px;
+  min-height: var(--control-height);
   padding: 0 var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   background: var(--color-bg-surface);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
   font-weight: var(--font-weight-medium);
   line-height: 1;
   white-space: nowrap;
@@ -95,18 +110,19 @@ a {
   border-color: var(--color-border-strong);
 }
 
-.ui-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.ui-btn-primary {
+.ui-btn-primary,
+.ui-btn.is-active {
   background: var(--color-accent);
   border-color: var(--color-accent);
   color: var(--color-text-on-accent);
 }
 
-.ui-btn-primary:hover:not(:disabled) {
+.ui-btn-primary {
+  font-weight: var(--font-weight-semibold);
+}
+
+.ui-btn-primary:hover:not(:disabled),
+.ui-btn.is-active:hover:not(:disabled) {
   background: var(--color-accent-hover);
   border-color: var(--color-accent-hover);
 }
@@ -134,7 +150,12 @@ a {
   border-color: transparent;
 }
 
-.ui-btn.is-active {
+.ui-btn:disabled {
+  color: var(--color-text-placeholder);
+  cursor: not-allowed;
+}
+
+.ui-btn-primary:disabled {
   background: var(--color-accent-soft);
   border-color: var(--color-accent-soft);
   color: var(--color-accent-text);
@@ -144,13 +165,13 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: var(--control-height);
+  height: var(--control-height);
   padding: 0;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   background: var(--color-bg-surface);
-  color: var(--color-text-primary);
+  color: var(--color-text-secondary);
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -160,7 +181,7 @@ a {
 }
 
 .ui-icon-btn:disabled {
-  opacity: 0.5;
+  color: var(--color-text-placeholder);
   cursor: not-allowed;
 }
 
@@ -209,25 +230,26 @@ a {
   background: currentColor;
 }
 
-/* ── Segmented control ── */
+/* ── Segmented control: every "pick one" switch ── */
 
 .ui-segmented {
   display: inline-flex;
+  height: var(--control-height);
   padding: 3px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: var(--color-bg-muted);
+  background: var(--color-bg-surface);
 }
 
 .ui-segmented-btn {
-  min-height: 30px;
   padding: 0 var(--space-3);
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-xs);
   background: transparent;
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   font-weight: var(--font-weight-medium);
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -238,7 +260,7 @@ a {
   gap: var(--space-1);
 }
 
-/* Phones: icon only. The label stays for screen readers; hit target is 44px. */
+/* Phones: icon only. The label stays for screen readers. */
 @media (max-width: 430px) {
   .bvs-label {
     position: absolute;
@@ -251,16 +273,17 @@ a {
 
   .bvs-btn {
     min-width: 44px;
-    min-height: 44px;
     padding: 0;
   }
 }
 
 .ui-segmented-btn.active,
-.ui-segmented-btn[aria-selected='true'] {
-  background: var(--color-bg-surface);
-  color: var(--color-accent);
-  box-shadow: var(--shadow-sm);
+.ui-segmented-btn[aria-selected='true'],
+.ui-segmented-btn[aria-pressed='true'],
+.ui-segmented-btn[aria-checked='true'] {
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+  font-weight: var(--font-weight-semibold);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -300,8 +323,7 @@ a {
 .theme-control--sidebar .theme-control-option {
   flex: 1 1 0;
   min-width: 0;
-  padding: 0 var(--space-1);
-  font-size: var(--font-size-xs);
+  padding: 0;
 }
 
 /* ── Non-blocking notice (settings save failures, F006) ── */

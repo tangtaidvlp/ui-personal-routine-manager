@@ -1,7 +1,7 @@
 import type { AnalyticsDay, CategoryTotal } from '../types/analytics.ts'
 import { usePalette } from '../../palette/hooks/usePalette.ts'
 import { resolveTaskColor } from '../../palette/utils/taskColor.ts'
-import { formatHours } from '../../../utils/formatHours.ts'
+import { formatDuration } from '../../../utils/formatDuration.ts'
 import { dayLabel, dayMonth, weekday } from '../utils/dayLabel.ts'
 import styles from './Analytics.module.css'
 
@@ -23,7 +23,7 @@ function CategoryTime({ totals, days }: { totals: CategoryTotal[]; days: Analyti
           <div
             key={day.date}
             className={styles.bar}
-            title={`${dayLabel(day.date)}: ${(day.categories ?? []).map((category) => `${names.get(category.categoryId) ?? 'Uncategorised'} ${formatHours(category.minutes)}`).join(', ') || 'no time'}`}
+            title={`${dayLabel(day.date)}: ${(day.categories ?? []).map((category) => `${names.get(category.categoryId) ?? 'Uncategorised'} ${formatDuration(category.minutes)}`).join(', ') || 'no time'}`}
           >
             <div className={styles.stack} style={{ height: `${(dayMinutes(day) / max) * 100}%` }}>
               {(day.categories ?? []).map((category) => (
@@ -38,7 +38,7 @@ function CategoryTime({ totals, days }: { totals: CategoryTotal[]; days: Analyti
         {totals.map((total) => (
           <li key={total.categoryId ?? 'none'}>
             <span className={`${styles.swatch} ${styles.seg}`} style={colors.get(total.categoryId)} />
-            {total.name}: {formatHours(total.minutes)}
+            {total.name}: {formatDuration(total.minutes)}
           </li>
         ))}
       </ul>

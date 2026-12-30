@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, 
 import styles from './EditingBoard.module.css'
 import ConfirmDialog from '../../../components/ConfirmDialog.tsx'
 import { CheckIcon, ChecklistIcon } from '../../../components/icons/index.ts'
+import { formatDuration } from '../../../utils/formatDuration.ts'
 import { formatMinutesLeft, nowAndNext } from '../utils/nowAndNext.ts'
 import {
   minutesForScrollTop,
@@ -36,15 +37,6 @@ const CLICK_DISTANCE_THRESHOLD_PX = 5
 const HOLD_TO_DRAG_MS = 100
 // The live board opens with "now" this far below the top of the view.
 const LIVE_SCROLL_OFFSET_PX = 260
-
-const showTaskDuration = (minutesDuration: number) => {
-    const h = Math.floor(minutesDuration / 60)
-    const m = minutesDuration % 60
-    if (h > 0 && m > 0) return `${h}h ${m}m`
-    if (h > 0) return `${h}h`
-    if (h < 0 && m > 0) return `${m}m`
-    return `${m}m`
-}
 
 const snapMinutes = (minutes: number, step = SNAP_MINUTES) => Math.round(minutes / step) * step
 
@@ -549,7 +541,7 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
                         {task.name}
                       </span>
                       <span className="ob-board-task-time">
-                        {formatTime(taskStartTime)} – {formatTime(taskEndTime)} · {showTaskDuration(taskDuration)}
+                        {formatTime(taskStartTime)} – {formatTime(taskEndTime)} · {formatDuration(taskDuration)}
                         {category ? ` · ${category}` : ''}
                       </span>
                     </div>
@@ -646,7 +638,7 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
                 <div aria-hidden="true">
                   {mark(start, formatTime(start))}
                   {mark(endPosition, formatTime(end))}
-                  <div className={styles.dragDuration} style={at(middle)}>{showTaskDuration(duration)}</div>
+                  <div className={styles.dragDuration} style={at(middle)}>{formatDuration(duration)}</div>
                 </div>
               )
             })()}
