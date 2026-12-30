@@ -21,9 +21,9 @@ export async function dismissWalkthrough(page: Page) {
 
 export async function signIn(page: Page, user: TestUser) {
   await page.goto('#/auth')
-  const form = page.locator('.signin-section')
-  await form.getByPlaceholder('Email Address').fill(user.email)
-  await form.getByPlaceholder('Password').fill(user.password)
+  const form = page.getByRole('form', { name: 'Sign in' })
+  await form.getByLabel('Email Address').fill(user.email)
+  await form.getByLabel('Password').fill(user.password)
   await form.getByRole('button', { name: 'Sign In', exact: true }).click()
   await expect(page).not.toHaveURL(/#\/auth/)
 }
@@ -38,17 +38,21 @@ export async function registerAndOnboard(page: Page, options: { keepCheckIn?: bo
   return user
 }
 
-/** Signs up the given user, signs in and finishes onboarding; settles Buddy's first check-in (see above). */
-export async function signUpAndOnboard(page: Page, user: TestUser, options: { keepCheckIn?: boolean } = {}): Promise<void> {
+/** Registers the user; the page then goes back to the sign-in form by itself. */
+export async function signUp(page: Page, user: TestUser) {
   await page.goto('#/auth')
-  await page.locator('.auth-toggle').getByRole('button', { name: 'SIGN UP' }).click()
-  const form = page.locator('.signup-section')
-  await form.getByPlaceholder('Full Name').fill(user.name)
-  await form.getByPlaceholder('Email Address').fill(user.email)
-  await form.getByPlaceholder('Create Password').fill(user.password)
+  await page.getByRole('group', { name: 'Account' }).getByRole('button', { name: 'Sign up' }).click()
+  const form = page.getByRole('form', { name: 'Sign up' })
+  await form.getByLabel('Full Name').fill(user.name)
+  await form.getByLabel('Email Address').fill(user.email)
+  await form.getByLabel('Create Password').fill(user.password)
   await form.getByRole('button', { name: 'Create Account' }).click()
   await expect(page.getByText(/registered successfully/i)).toBeVisible()
+}
 
+/** Signs up the given user, signs in and finishes onboarding; settles Buddy's first check-in (see above). */
+export async function signUpAndOnboard(page: Page, user: TestUser, options: { keepCheckIn?: boolean } = {}): Promise<void> {
+  await signUp(page, user)
   await signIn(page, user)
   await expect(page).toHaveURL(/#\/onboarding/)
   await dismissWalkthrough(page)

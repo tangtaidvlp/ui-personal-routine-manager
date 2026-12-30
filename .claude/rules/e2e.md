@@ -6,7 +6,7 @@ paths:
 # E2E (Playwright)
 
 - Headless Chromium. Every run registers a fresh user.
-- Helpers (`e2e/helpers.ts`): `registerAndOnboard`, `signUpAndOnboard`, `signIn`, `signOut`, `dismissWalkthrough`, `trackAppConfig`, `openAddTask` ("More" → "Add a task").
+- Helpers (`e2e/helpers.ts`): `registerAndOnboard`, `signUpAndOnboard`, `signUp`, `signIn`, `signOut`, `dismissWalkthrough`, `trackAppConfig`, `openAddTask` ("More" → "Add a task").
 - `registerAndOnboard` waits for the F023 check-in response and closes the auto-opened Buddy panel unless `{ keepCheckIn: true }`.
 - `trackAppConfig(page)` before sign-in; `reflectionEnabled()` / `aheadPlanDays()` then resolve from the app-config response Today loads.
 
@@ -16,6 +16,7 @@ paths:
 - `today-board`: the overnight two-part test skips while `OVERNIGHT_TASKS_ENABLED` is off; the time-zone test uses `Pacific/Kiritimati` (F020).
 
 ## Journeys
+- `sign-in-onboarding` (F041): failed sign-in, sign-up, slides, tour, phone Schedule | Buddy switch, finish; axe at 1440/390 px in both themes.
 - `personal-target` (page is "Personal Setting"): add/edit/limit/delete goals; Buddy tone; Buddy chat kept after reload; Buddy refuses an unrealistic goal and its suggestion saves; F021 "What Buddy noticed" empty state (on Analytics since F025); F026 category added, used on a task, deleted.
 - `buddy-panel` (F022): one panel and conversation across pages; a Buddy change shows on the board and undoes in one step; phone card (60%, dark area closes, unsent text kept); axe WCAG 2.2 AA at 1440/320 px in both themes.
 - `radial-view`: Circle view on Today and Default routine; F019 Push mode, swap, 3-task limit.
