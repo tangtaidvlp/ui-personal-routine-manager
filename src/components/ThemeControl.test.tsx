@@ -22,6 +22,15 @@ describe('ThemeControl (F006 FR-009)', () => {
     expect(screen.getByRole('radio', { name: 'System' })).toHaveAttribute('aria-checked', 'true')
   })
 
+  it.each(['sidebar', 'compact'] as const)('shows icons only but keeps the names (%s)', (variant) => {
+    render(<ThemeControl variant={variant} />)
+    for (const name of ['Light', 'Dark', 'System']) {
+      const radio = screen.getByRole('radio', { name })
+      expect(radio).toHaveTextContent('')
+      expect(radio).toHaveAttribute('title', name)
+    }
+  })
+
   it('applies a choice at once', async () => {
     const user = userEvent.setup()
     render(<ThemeControl variant="full" />)

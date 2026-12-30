@@ -315,17 +315,11 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  background: var(--color-accent-soft);
-  border: 2px solid transparent;
-  border-radius: var(--radius-sm);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
   padding: 0 14px;
   cursor: text;
-  transition: border-color 0.2s, background-color 0.2s;
-}
-
-.input-field:focus-within {
-  border-color: var(--color-accent);
-  background: var(--color-accent-soft);
 }
 
 .input-field svg {
@@ -338,10 +332,7 @@
   border: none;
   background: transparent;
   padding: 13px 0;
-  /* iOS Safari auto-zooms the page on focus for any input under 16px, overriding user-scalable=no. */
   font-size: 16px;
-  color: var(--color-text-primary);
-  outline: none;
 }
 
 /* Browser autofill paints its own field colour inside the wrapper (a lighter box with a gap on the right).
@@ -350,12 +341,8 @@
 .input-field input:-webkit-autofill:hover,
 .input-field input:-webkit-autofill:focus {
   -webkit-text-fill-color: var(--color-text-primary);
-  caret-color: var(--color-text-primary);
+  caret-color: var(--color-accent);
   transition: background-color 600000s 0s, color 600000s 0s;
-}
-
-.input-field input::placeholder {
-  color: var(--color-text-placeholder);
 }
 
 /* ── Buttons ── */
@@ -822,12 +809,6 @@
     gap: var(--space-1);
   }
 
-  .ob-board-tools-compact .ui-icon-btn {
-    width: 32px;
-    height: 32px;
-    min-height: 32px;
-  }
-
   .ob-board-more {
     display: block;
   }
@@ -1165,24 +1146,11 @@
 .ob-buddy-input {
   flex: 1;
   min-width: 0;
-  border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
-  background: var(--color-bg-subtle);
-  /* Same height as the send button. 16px text keeps iOS from zooming in on focus. */
+  /* Same height as the send button. */
   height: 40px;
   padding: 0 var(--space-4);
   font-size: 16px;
-  color: var(--color-text-primary);
-  outline: none;
-}
-
-.ob-buddy-input::placeholder {
-  color: var(--color-text-placeholder);
-}
-
-.ob-buddy-input:focus {
-  border-color: var(--color-accent);
-  box-shadow: var(--focus-ring);
 }
 
 .ob-send-btn {
@@ -1407,15 +1375,7 @@
 .ob-modal-field textarea {
   font: inherit;
   font-weight: 400;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 10px;
   padding: 10px 12px;
-  outline: none;
-}
-
-.ob-modal-field input:focus,
-.ob-modal-field textarea:focus {
-  border-color: var(--color-accent);
 }
 
 /* Task colour swatches (specs/F005). Same light/dark variables as task cards. */
@@ -1743,6 +1703,7 @@
   inset: auto 0 0 0;
   width: 100%;
   height: 1px;
+  min-height: 0;
   opacity: 0;
   pointer-events: none;
   border: 0;
@@ -2900,16 +2861,7 @@
   font: inherit;
   font-weight: 400;
   width: 100%;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-sm);
-  padding: var(--space-2) var(--space-3);
-  outline: none;
   resize: vertical;
-}
-
-.pt-field input:focus,
-.pt-field textarea:focus {
-  border-color: var(--color-accent);
 }
 
 .pt-field .pt-count {
