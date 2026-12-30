@@ -1,6 +1,8 @@
-import { useState, useTransition } from 'react'
+import { useState, useTransition, type CSSProperties } from 'react'
+import { BuddyFace } from '../../../components/icons/index.ts'
 import type { BuddyToneId } from '../../settings/types/settings.ts'
-import { BUDDY_TONES } from '../utils/buddyTones.ts'
+import { BUDDY_TONES, toneById } from '../utils/buddyTones.ts'
+import styles from './BuddyTonePicker.module.css'
 
 type BuddyTonePickerProps = {
   /** The saved tone. */
@@ -12,14 +14,15 @@ type BuddyTonePickerProps = {
 type SaveState = 'idle' | 'saved' | 'error'
 
 /**
- * Buddy's tone as six radio cards (specs/F014 US1, contracts/ui.md). Picking one saves it at once.
- * A failed save puts the previous tone back: Buddy reads the tone from the server, so an unsaved
- * choice would have no effect (research R3).
+ * Buddy's tone as six radio cards with a sample message in the picked tone (specs/F014 US1, contracts/ui.md).
+ * Picking one saves it at once. A failed save puts the previous tone back: Buddy reads the tone from the
+ * server, so an unsaved choice would have no effect (research R3).
  */
 function BuddyTonePicker({ value, onChange }: BuddyTonePickerProps) {
   const [selected, setSelected] = useState<BuddyToneId>(value)
   const [saveState, setSaveState] = useState<SaveState>('idle')
   const [isSaving, startSaving] = useTransition()
+  const picked = toneById(selected)
 
   const handleChange = (tone: BuddyToneId) => {
     if (tone === selected) return
@@ -38,39 +41,46 @@ function BuddyTonePicker({ value, onChange }: BuddyTonePickerProps) {
   }
 
   return (
-    <div className="pt-tone">
-      <fieldset className="pt-tone-group" disabled={isSaving}>
+    <div className={styles.picker}>
+      <fieldset className={styles.group} disabled={isSaving}>
         <legend className="visually-hidden">Buddy tone</legend>
-        {BUDDY_TONES.map((tone) => (
-          <label key={tone.id} className={`pt-tone-option${selected === tone.id ? ' is-selected' : ''}`}>
-            <input
-              type="radio"
-              name="buddy-tone"
-              value={tone.id}
-              checked={selected === tone.id}
-              onChange={() => handleChange(tone.id)}
-              aria-labelledby={`pt-tone-${tone.id}-name`}
-              aria-describedby={`pt-tone-${tone.id}-desc`}
-            />
-            <span className="pt-tone-body">
-              <span id={`pt-tone-${tone.id}-name`} className="pt-tone-name">
+        <div className={styles.cards}>
+          {BUDDY_TONES.map((tone, index) => (
+            <label key={tone.id} className={styles.card} style={{ order: index * 2 }}>
+              <input
+                type="radio"
+                name="buddy-tone"
+                className={styles.input}
+                value={tone.id}
+                checked={selected === tone.id}
+                onChange={() => handleChange(tone.id)}
+                aria-labelledby={`tone-${tone.id}-name`}
+                aria-describedby={`tone-${tone.id}-vibe`}
+              />
+              <span id={`tone-${tone.id}-name`} className={styles.name}>
                 {tone.name}
-                {tone.isDefault ? <span className="ui-pill pt-tone-default">Default</span> : null}
               </span>
-              <span id={`pt-tone-${tone.id}-desc`} className="pt-tone-desc">
-                <span className="pt-tone-vibe">{tone.vibe}</span>
-                <span className="pt-tone-best">Best for: {tone.bestFor}</span>
-                <span className="pt-tone-example">“{tone.example}”</span>
+              <span id={`tone-${tone.id}-vibe`} className={styles.vibe}>
+                {tone.vibe}
               </span>
+            </label>
+          ))}
+          {/* On phones the sample sits under the picked card (CSS order), so the cards never move in the DOM. */}
+          <div className={styles.sample} style={{ '--sample-order': BUDDY_TONES.indexOf(picked) * 2 + 1 } as CSSProperties}>
+            <span className={styles.face}>
+              <BuddyFace size={32} />
             </span>
-          </label>
-        ))}
+            <div className={styles.said}>
+              <p className={styles.bubble}>{picked.example}</p>
+              <p className={styles.goodFor}>
+                Good for {picked.bestFor} <span role="status">{saveState === 'saved' ? 'Saved.' : null}</span>
+              </p>
+            </div>
+          </div>
+        </div>
       </fieldset>
-      <p className="pt-note" role="status">
-        {saveState === 'saved' ? 'Saved.' : null}
-      </p>
       {saveState === 'error' ? (
-        <p className="pt-error" role="alert">
+        <p className={styles.error} role="alert">
           Couldn&apos;t save your tone. Please try again.
         </p>
       ) : null}

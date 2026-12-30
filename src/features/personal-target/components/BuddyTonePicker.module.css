@@ -1,0 +1,132 @@
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.group:disabled .card {
+  cursor: progress;
+}
+
+.card:has(input:checked) {
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+}
+
+.card:has(input:focus-visible) {
+  outline: 2px solid var(--color-accent-text);
+  outline-offset: 2px;
+}
+
+.card .input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.name {
+  font-size: var(--font-size-base);
+  line-height: 20px;
+}
+
+.card:has(input:checked) .name {
+  font-weight: var(--font-weight-semibold);
+}
+
+.vibe {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+  line-height: 18px;
+}
+
+.card:has(input:checked) .vibe {
+  color: inherit;
+}
+
+/* The fixed minimum height keeps the page still while the sample changes. */
+.sample {
+  display: flex;
+  grid-column: 1 / -1;
+  order: 100;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-height: 84px;
+  margin-top: var(--space-2);
+}
+
+.face {
+  flex-shrink: 0;
+}
+
+.said {
+  min-width: 0;
+}
+
+.bubble {
+  max-width: 560px;
+  margin: 0;
+  padding: var(--space-2) 14px;
+  border-radius: 5px 20px 20px;
+  background: var(--color-buddy-bg);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-regular);
+  line-height: 20px;
+}
+
+.goodFor {
+  margin: 0;
+  padding: 6px 14px 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+  line-height: 18px;
+}
+
+.error {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+
+@media (max-width: 760px) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sample {
+    order: var(--sample-order);
+    min-height: 0;
+    margin-top: 0;
+  }
+}
