@@ -57,3 +57,14 @@
   flex-shrink: 0;
   color: var(--color-text-secondary);
 }
+
+.panel > button[data-tone='danger'],
+.panel > button[data-tone='danger'] svg {
+  color: var(--color-danger);
+}
+
+.panel > button:disabled,
+.panel > button:disabled svg {
+  color: var(--color-text-placeholder);
+  cursor: not-allowed;
+}

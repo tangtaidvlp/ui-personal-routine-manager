@@ -57,7 +57,6 @@ function CompareBoards({
     <div className="rf-compare">
       <div className="rf-compare-toolbar">
         <BoardToolbar
-          clock={clock}
           pushMode={pushMode}
           onTogglePushMode={() => setPushMode((current) => !current)}
           onResetDay={onResetDay}

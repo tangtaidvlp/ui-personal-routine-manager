@@ -8,12 +8,10 @@ import { useTaskCategories } from '../../task-category/hooks/useTaskCategories.t
 import TodoPanel from '../../todo/components/TodoPanel.tsx'
 import { ChecklistIcon } from '../../../components/icons/index.ts'
 import TaskEditModal from '../../board/components/TaskEditModal.tsx'
-import FabButton from '../../../components/FabButton.tsx'
 import { useBuddyPage } from '../../buddy-chat/utils/buddyPageStore.ts'
 import PageHeader from '../../../components/layout/PageHeader.tsx'
 import ConfirmDialog from '../../../components/ConfirmDialog.tsx'
 import { useShellContext } from '../../../components/layout/shellContext.ts'
-import { routineTypeForDate, routineTypeLabel } from '../../../utils/routineTypeForDate.ts'
 import ReflectionSummaryStrip from '../../reflection/components/ReflectionSummaryStrip.tsx'
 import ReflectionNote from '../../reflection/components/ReflectionNote.tsx'
 import ReflectionToggle from '../../reflection/components/ReflectionToggle.tsx'
@@ -26,12 +24,11 @@ import { useReflectionMode } from '../../reflection/hooks/useReflectionMode.ts'
 import { useAppConfig } from '../../app-config/hooks/useAppConfig.ts'
 import { useSelectedDate } from '../hooks/useSelectedDate.ts'
 import UndoNotices from '../../undo/components/UndoNotices.tsx'
-import UndoRedoButtons from '../../undo/components/UndoRedoButtons.tsx'
 import { useUndoShortcuts } from '../../undo/hooks/useUndoShortcuts.ts'
 import { useDailyPlan } from '../hooks/useDailyPlan.ts'
 import PlanAheadPrompt from '../components/PlanAheadPrompt.tsx'
 import DateNav from '../components/DateNav.tsx'
-import { daysBetween, nextDefaultDraftTask, parseDateInputValue } from '../utils/dateInput.ts'
+import { daysBetween, nextDefaultDraftTask } from '../utils/dateInput.ts'
 import type { BoardProps, BoardTask, DropDraft, TaskDraft } from '../../board/types/board.ts'
 
 const noop = () => {}
@@ -45,7 +42,8 @@ type Target = 'plan' | 'reality'
 type TaskModalState = { mode: 'create' | 'edit'; draft: TaskDraft | BoardTask; target: Target }
 
 function DailyRoutinePage() {
-  const userId = useShellContext().user?.id as string // pages render only for a signed-in user
+  const { user, isMobile } = useShellContext()
+  const userId = user?.id as string // pages render only for a signed-in user
   const { selectedDate, isToday, isPast, isFuture, todayValue, setDate, shift, goToday } = useSelectedDate()
   const { reflectionEnabled, aheadPlanDays } = useAppConfig() // F024: Reflection can be switched off app-wide
   const reflection = useReflectionMode(userId, selectedDate, isFuture, reflectionEnabled)
@@ -118,15 +116,29 @@ function DailyRoutinePage() {
   const reflectionToggle = reflectionEnabled
     ? <ReflectionToggle on={inReflection} disabled={isFuture} onToggle={toggleReflection} />
     : null
-  const selectedDay = parseDateInputValue(selectedDate)
-  const routineLabel = routineTypeLabel(routineTypeForDate(selectedDay))
   // F028: a future day without a plan shows a prompt instead of the board.
   const unplanned = isFuture && Boolean(plan.routine) && !plan.routine?.id && !plan.loadError
   const limitReached = aheadPlanDays !== null && daysBetween(todayValue, selectedDate) > aheadPlanDays
   // F030: scheduling is for a plan that exists, today or ahead.
   const canShowTodos = !inReflection && !isPast && !unplanned && Boolean(plan.routine)
-  const showTodoPanel = canShowTodos && todoPanelState === 'open'
-  const addTargetOnFab = reflectionReady ? 'reality' : 'plan'
+  const showTodoPanel = !isMobile && canShowTodos && todoPanelState === 'open'
+  const addTarget = reflectionReady ? 'reality' : 'plan'
+  const viewSwitch = <BoardViewSwitch value={boardView} onChange={setBoardView} />
+  // Phones have the To-do tab, so the tools row holds Timeline/Circle there instead.
+  const todoButton = canShowTodos ? (
+    <button
+      type="button"
+      className={showTodoPanel ? 'ui-btn is-active' : 'ui-btn'}
+      title="To-do list"
+      aria-label="To-do list"
+      aria-expanded={showTodoPanel}
+      aria-controls={showTodoPanel ? TODO_PANEL_ID : undefined}
+      onClick={() => setTodoPanelState(showTodoPanel ? 'closed' : 'open')}
+    >
+      <ChecklistIcon size={18} />
+      <span className="dr-todo-label">To-do list</span>
+    </button>
+  ) : null
 
   return (
     <div
@@ -136,26 +148,9 @@ function DailyRoutinePage() {
       data-board-view={boardView}
       data-todo-panel={showTodoPanel || undefined}
     >
-      <PageHeader actions={<BoardViewSwitch value={boardView} onChange={setBoardView} />}>
-        <p className="dr-breadcrumb">
-          {isToday ? 'Today' : selectedDay.toLocaleDateString('en-GB', { weekday: 'long' })} · {routineLabel}
+      <PageHeader actions={isMobile ? undefined : viewSwitch}>
+        <DateNav date={selectedDate} isToday={isToday} onShift={shift} onPick={setDate} onToday={isMobile ? undefined : goToday}>
           {inReflection ? <span className="rf-badge">Reality</span> : null}
-        </p>
-        <DateNav date={selectedDate} isToday={isToday} onShift={shift} onPick={setDate} onToday={goToday}>
-          {canShowTodos ? (
-            <button
-              type="button"
-              className={showTodoPanel ? 'ui-btn is-active' : 'ui-btn'}
-              title="To-dos"
-              aria-label="To-dos"
-              aria-expanded={showTodoPanel}
-              aria-controls={showTodoPanel ? TODO_PANEL_ID : undefined}
-              onClick={() => setTodoPanelState(showTodoPanel ? 'closed' : 'open')}
-            >
-              <ChecklistIcon size={16} />
-              <span className="dr-todo-label">To-dos</span>
-            </button>
-          ) : null}
         </DateNav>
         {isFuture && reflection.reflectionOn ? <p className="rf-mode-hint">{FUTURE_REFLECTION_HINT}</p> : null}
       </PageHeader>
@@ -230,38 +225,19 @@ function DailyRoutinePage() {
               // Reset day acts on the plan, so it isn't offered while the single board shows Reality.
               onResetDay={inReflection ? undefined : openResetConfirm}
               resetDisabled={isPast}
-              toolbarStart={inReflection ? null : <UndoRedoButtons controls={plan.history} />}
-              toolbarActions={
-                <>
-                  {reflectionToggle}
-                  <button
-                    type="button"
-                    className="ui-btn ui-btn-primary dr-add-task-btn"
-                    onClick={() => openCreateTaskModal(addTargetOnFab, nextDefaultDraftTask())}
-                    disabled={inReflection && !reflectionReady}
-                  >
-                    + Add task
-                  </button>
-                </>
-              }
+              toolbarStart={isMobile ? viewSwitch : todoButton}
+              toolbarActions={reflectionToggle}
+              history={inReflection ? undefined : plan.history}
+              onAddTask={inReflection && !reflectionReady ? undefined : () => openCreateTaskModal(addTarget, nextDefaultDraftTask())}
             />
           )}
+          {isMobile && !isToday ? (
+            <button type="button" className="dr-back-today" onClick={goToday}>
+              Back to today
+            </button>
+          ) : null}
         </section>
-
       </main>
-
-      {unplanned ? null : (
-        <div className="ob-fab-group">
-          <FabButton
-            onClick={() => {
-              if (inReflection && !reflectionReady) {
-                return
-              }
-              openCreateTaskModal(addTargetOnFab, nextDefaultDraftTask())
-            }}
-          />
-        </div>
-      )}
 
       <TaskEditModal
         isOpen={Boolean(taskModalState)}

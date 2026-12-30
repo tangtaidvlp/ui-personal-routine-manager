@@ -38,7 +38,7 @@ beforeEach(() => {
 describe('DailyRoutinePage Reflection switch (F024)', () => {
   it.each(['past', 'today', 'future'] as const)('shows no Reflection switch while off: %s', async (day) => {
     renderPage(day, false)
-    expect(await screen.findAllByText(/Add task/i)).not.toHaveLength(0)
+    expect(await screen.findByRole('button', { name: 'More' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Reflection' })).toBeNull()
     expect(screen.queryByText(/reflect/i)).toBeNull()
     expect(reflectionApi.fetchReflection).not.toHaveBeenCalled()
@@ -54,11 +54,11 @@ describe('DailyRoutinePage plan ahead (F028)', () => {
   const unplanned = { id: null, date: '2026-03-03', tasks: [] }
   const planned = { id: 'r2', date: '2026-03-03', tasks: [{ id: 't1', name: 'Gym', startTime: '07:00', durationMinutes: 30 }] }
 
-  it('offers to plan an unplanned future day, without Add task', async () => {
+  it('offers to plan an unplanned future day, without tools', async () => {
     vi.mocked(dailyApi.fetchDailyRoutine).mockResolvedValue(unplanned as never)
     renderPage('future', false)
     expect(await screen.findByRole('button', { name: 'Plan this day' })).toBeTruthy()
-    expect(screen.queryByText(/Add task/i)).toBeNull()
+    expect(screen.queryByRole('button', { name: 'More' })).toBeNull()
   })
 
   it('plans the day on click and shows its tasks', async () => {
@@ -83,7 +83,7 @@ describe('DailyRoutinePage plan ahead (F028)', () => {
   it('shows the board for a future day that has a plan', async () => {
     vi.mocked(dailyApi.fetchDailyRoutine).mockResolvedValue(planned as never)
     renderPage('future', false)
-    expect(await screen.findAllByText(/Add task/i)).not.toHaveLength(0)
+    expect(await screen.findByRole('button', { name: 'More' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Plan this day' })).toBeNull()
   })
 

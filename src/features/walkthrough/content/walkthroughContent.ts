@@ -57,7 +57,7 @@ export const TOUR_STEPS: TourStepContent[] = [
     target: 'add-task',
     side: 'top',
     mobileView: 'board',
-    text: 'Add a task yourself: name, start time, length.',
+    text: 'Tap an empty time to add a task, or use the … menu.',
   },
   {
     target: 'routine-buddy',

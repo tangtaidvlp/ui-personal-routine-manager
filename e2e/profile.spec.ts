@@ -18,7 +18,7 @@ test('profile shows the account, keeps preferences in sync and signs out', async
   await preferences.getByRole('button', { name: 'Zoom in' }).click()
   await expect(preferences.getByText('125%')).toBeVisible()
   await page.locator('.app-sidebar').getByRole('link', { name: 'Today' }).click()
-  await expect(page.locator('.ob-board-zoom-label')).toHaveText('125%')
+  await expect(page.getByRole('group', { name: 'Timeline controls' }).getByText(/^\d+%$/)).toHaveText('125%')
 
   await openProfile(page)
   await account.getByRole('button', { name: 'Sign out' }).click()

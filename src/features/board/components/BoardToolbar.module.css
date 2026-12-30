@@ -1,48 +1,136 @@
-.time {
+/* Positioned above the board's scroll area so the open "More" menu isn't painted under it. */
+.toolbar {
+  container: board-toolbar / inline-size;
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  padding: var(--space-5) var(--space-gutter) var(--space-1);
+}
+
+.row {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-2);
 }
 
-.time strong {
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-  font-variant-numeric: tabular-nums;
-}
-
-.controls {
+.end {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  flex-wrap: nowrap;
   margin-left: auto;
 }
 
-.divider {
+.box {
+  display: flex;
+  align-items: center;
+  height: var(--control-height);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-surface);
+  color: var(--color-text-secondary);
+}
+
+.foldable {
+  display: flex;
+  align-items: center;
+}
+
+.separator {
   width: 1px;
-  height: 24px;
+  height: 18px;
+  margin: 0 var(--space-1);
   background: var(--color-border);
 }
 
-/* Push mode on: strong accent (white on --color-accent is >= 4.5:1 in both themes). Hover only darkens
-   the background: the doubled selector outranks the generic .ui-btn / .ui-btn-ghost hover rules. */
-button.pushOn,
-button.pushOn:hover:not(:disabled) {
-  border-color: var(--color-accent);
+.tool,
+.push {
+  display: grid;
+  place-items: center;
+  height: calc(var(--control-height) - 2px);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.tool {
+  width: 36px;
+  padding: 0;
+}
+
+.tool:hover:not(:disabled) {
+  background: var(--color-bg-subtle);
+}
+
+.tool:disabled {
+  color: var(--color-text-placeholder);
+  cursor: not-allowed;
+}
+
+.zoomValue {
+  min-width: 40px;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  user-select: none;
+}
+
+.push {
+  padding: 0 2px;
+}
+
+.pushFace {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: calc(var(--control-height) - 8px);
+  min-width: 35px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-xs);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+/* Push mode on: solid accent with white around it, like a picked switch part. */
+.push[aria-pressed='true'] .pushFace {
+  background: var(--color-accent);
   color: var(--color-text-on-accent);
 }
 
-button.pushOn {
-  background: var(--color-accent);
+@container board-toolbar (max-width: 540px) {
+  .pushLabel {
+    display: none;
+  }
 }
 
-button.pushOn:hover:not(:disabled) {
-  background: var(--color-accent-hover);
-  border-color: var(--color-accent-hover);
+/* A page control beside the box (Reflection) needs its room earlier. */
+@container board-toolbar (max-width: 660px) {
+  .row[data-has-actions] .pushLabel {
+    display: none;
+  }
 }
 
-/* Icon-only Reset day (narrow toolbar). */
-button.resetIcon {
-  color: var(--color-danger);
+@container board-toolbar (max-width: 440px) {
+  .foldable {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .toolbar {
+    padding-block: 10px;
+  }
+
+  .pushLabel {
+    display: none;
+  }
+
+  .tool {
+    width: 44px;
+  }
 }

@@ -219,6 +219,8 @@
   --space-6: 24px;
   --space-7: 32px;
   --space-8: 48px;
+  /* Side padding of a page's middle panel. */
+  --space-gutter: 28px;
 
   /* Radius */
   --radius-xs: 8px;
@@ -252,6 +254,7 @@
 
 @media (max-width: 760px) {
   :root {
+    --space-gutter: 16px;
     --control-height: 40px;
   }
 }

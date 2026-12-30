@@ -24,7 +24,6 @@
 
 .hourLine span {
   margin-top: -9px;
-  margin-left: var(--space-3);
   padding: 0 var(--space-2);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-regular);
@@ -69,29 +68,6 @@
   cursor: wait;
 }
 
-.footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-  padding: var(--space-3) var(--space-5);
-  font-size: var(--font-size-sm);
-  color: var(--color-text-primary);
-  border-top: 1px solid var(--color-border);
-  background: var(--color-bg-subtle);
-  flex-shrink: 0;
-}
-
-.footerLabel {
-  margin-right: var(--space-2);
-  color: var(--color-text-muted);
-}
-
-.footerNow strong {
-  font-weight: var(--font-weight-medium);
-}
-
 /* Saving: the drop shows at once, the board waits for the server (T002 R2). */
 .track[data-saving='true'] :global(.ob-board-task-layer) {
   pointer-events: none;
@@ -100,8 +76,8 @@
 .saving {
   position: absolute;
   left: 50%;
-  /* Above the Now/Next footer, in the board's viewport (not at the end of the 24h track). */
-  bottom: calc(var(--space-8) + var(--space-4));
+  /* In the board's viewport (not at the end of the 24h track). */
+  bottom: var(--space-4);
   transform: translateX(-50%);
   display: flex;
   gap: var(--space-2);
@@ -229,4 +205,11 @@
   font-variant-numeric: tabular-nums;
   overflow: hidden;
   opacity: 0.9;
+}
+
+/* Phones: clear of the tools row, which sits under the timeline. */
+@media (max-width: 760px) {
+  .saving {
+    bottom: calc(var(--space-8) + var(--space-6));
+  }
 }

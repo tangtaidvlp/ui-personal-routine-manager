@@ -18,7 +18,7 @@ function ReflectionToggle({ on, disabled = false, onToggle }: Props) {
       title={disabled ? FUTURE_REFLECTION_HINT : on ? 'Back to your plan' : 'Record what really happened'}
     >
       <span className="rf-toggle-dot" aria-hidden="true" />
-      Reflection
+      <span className="rf-toggle-label">Reflection</span>
     </button>
   )
 }

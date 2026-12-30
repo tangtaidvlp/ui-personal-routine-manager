@@ -1,33 +1,47 @@
-import { expect, test } from '@playwright/test'
-import { registerAndOnboard, trackAppConfig } from './helpers.ts'
+import { expect, test, type Page } from '@playwright/test'
+import { registerAndOnboard, trackAppConfig, openAddTask } from './helpers.ts'
 import { OVERNIGHT_TASKS_ENABLED } from '../src/config/featureFlags.ts'
 
 /**
  * F010 UX optimise (specs/.done.F010-ux-optimise/quickstart.md): the Today board is always live (no time
- * slider or Pause), page headers have no Sign out, the task dialog takes hours + minutes and a
- * color, and a narrow toolbar folds its secondary tools into "More".
+ * slider or Pause), page headers have no Sign out, the task dialog takes hours + minutes and a color.
+ * F033 (specs/F033-today-header-tools): one box of tools, rare actions in "More".
  */
 
-test('today board: always live, hours + minutes with color, and the "More" menu', async ({ page }) => {
-  // 1600px: with the sidebar open, the board toolbar is wide enough for every tool.
+const toolsRow = (page: Page) => page.getByRole('group', { name: 'Timeline controls' })
+
+test('today board: one box of tools, add a task from "More" by keyboard', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 })
   const config = trackAppConfig(page)
   await registerAndOnboard(page)
   const board = page.locator('.dr-canvas-card')
-  const toolbar = board.locator('.ob-board-toolbar')
+  const tools = toolsRow(page)
 
-  // Always live: no slider, no Pause/Resume, no Sign out in the header.
+  // Always live: no slider, no Pause/Resume, no clock readout, no Sign out in the header, no "Today" on today.
   await expect(page.getByRole('slider')).toHaveCount(0)
   await expect(page.getByRole('button', { name: /Pause clock|Resume live/ })).toHaveCount(0)
-  await expect(toolbar.getByText('Live', { exact: true })).toBeVisible()
+  await expect(page.getByText('Live', { exact: true })).toHaveCount(0)
   await expect(page.locator('.page-header').getByRole('button', { name: 'Sign out' })).toHaveCount(0)
+  await expect(page.locator('.page-header').getByRole('button', { name: 'Today' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /Add task|Reset day/ })).toHaveCount(0)
 
-  // Wide toolbar: every tool inline, no "More".
-  await expect(toolbar.getByRole('button', { name: 'Push mode' })).toBeVisible()
-  await expect(toolbar.getByRole('button', { name: 'More' })).toBeHidden()
+  for (const name of ['To-do list', 'Undo', 'Redo', 'Zoom out', 'Zoom in', 'Push mode', 'More']) {
+    await expect(tools.getByRole('button', { name, exact: true })).toBeVisible()
+  }
+  const reflectionSwitch = tools.getByRole('button', { name: 'Reflection', exact: true })
+  if (await config.reflectionEnabled()) await expect(reflectionSwitch).toBeVisible()
+  else await expect(reflectionSwitch).toHaveCount(0)
+
+  // Keyboard only: open "More", pick "Add a task".
+  const more = tools.getByRole('button', { name: 'More', exact: true })
+  await more.focus()
+  await page.keyboard.press('Enter')
+  await expect(more).toHaveAttribute('aria-expanded', 'true')
+  await page.keyboard.press('Tab')
+  await expect(tools.getByRole('button', { name: 'Add a task' })).toBeFocused()
+  await page.keyboard.press('Enter')
 
   // Task dialog: hours + minutes and a color.
-  await board.getByRole('button', { name: '+ Add task' }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByPlaceholder('e.g. Morning walk').fill('Deep work')
   await dialog.locator('input[type="time"]').fill('09:00')
@@ -40,44 +54,87 @@ test('today board: always live, hours + minutes with color, and the "More" menu'
   await expect(dialog).toBeHidden()
   await expect(board.locator('.ob-board-task').filter({ hasText: 'Deep work' }).filter({ hasText: '1h 30m' })).toBeVisible()
 
-  // Narrow toolbar: "+ Add task", "Reflection", Push mode and Reset day (icon-only) and "More" stay;
-  // zoom folds into "More".
-  await page.setViewportSize({ width: 800, height: 900 })
-  const more = toolbar.getByRole('button', { name: 'More' })
-  await expect(more).toBeVisible()
-  await expect(toolbar.getByRole('button', { name: '+ Add task' })).toBeVisible()
-  // F024: the Reflection switch follows the app setting.
-  const reflectionSwitch = toolbar.getByRole('button', { name: 'Reflection', exact: true })
-  if (await config.reflectionEnabled()) await expect(reflectionSwitch).toBeVisible()
-  else await expect(reflectionSwitch).toHaveCount(0)
-  await expect(toolbar.locator('.ob-board-tools-inline')).toBeHidden()
-  const pushIcon = toolbar.locator('.ob-board-tools-compact').getByRole('button', { name: 'Push mode' })
-  await expect(pushIcon).toBeVisible()
-  await expect(toolbar.locator('.ob-board-tools-compact').getByRole('button', { name: 'Reset day' })).toBeVisible()
-  await pushIcon.click()
-  await expect(pushIcon).toHaveAttribute('aria-pressed', 'true')
-
+  // Escape closes the menu and gives focus back.
   await more.click()
-  await expect(more).toHaveAttribute('aria-expanded', 'true')
-  const panel = toolbar.locator('.ob-board-more-panel')
-  await expect(panel.getByRole('button', { name: 'Zoom in' })).toBeVisible()
-  await expect(panel.getByRole('button', { name: /Push mode|Reset day/ })).toHaveCount(0)
   await page.keyboard.press('Escape')
-  await expect(panel).toBeHidden()
+  await expect(tools.getByRole('button', { name: 'Add a task' })).toHaveCount(0)
+  await expect(more).toBeFocused()
+})
+
+test('today board: the tools row never overflows as the middle panel narrows', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 })
+  await registerAndOnboard(page)
+  const tools = toolsRow(page)
+
+  const expectFits = async (label: string) => {
+    const overflow = await tools.evaluate((row) => {
+      const edge = row.getBoundingClientRect()
+      const outside = [...row.querySelectorAll('button')]
+        .map((button) => button.getBoundingClientRect())
+        .filter((box) => box.width > 0 && (box.left < edge.left - 0.5 || box.right > edge.right + 0.5))
+      return { outside: outside.length, page: document.documentElement.scrollWidth - window.innerWidth }
+    })
+    expect(overflow, label).toEqual({ outside: 0, page: 0 })
+  }
+
+  for (const isBuddyOpen of [false, true]) {
+    if (isBuddyOpen) await page.getByRole('button', { name: 'Open Buddy' }).click()
+    for (const width of [1600, 1280, 1100, 800]) {
+      await page.setViewportSize({ width, height: 900 })
+      await expectFits(`${width}px, Buddy ${isBuddyOpen ? 'open' : 'closed'}`)
+    }
+  }
+
+  // Narrowest: undo, redo and zoom moved into "More"; zooming keeps it open.
+  await expect(tools.getByRole('button', { name: 'Undo', exact: true })).toHaveCount(0)
+  await tools.getByRole('button', { name: 'More', exact: true }).click()
+  await expect(tools.getByRole('button', { name: 'Undo', exact: true })).toBeVisible()
+  await tools.getByRole('button', { name: 'Zoom in' }).click()
+  await expect(tools.getByRole('button', { name: 'Add a task' })).toBeVisible()
+
+  await page.setViewportSize({ width: 320, height: 700 })
+  await expectFits('320px phone')
+})
+
+test('today board on a phone: tools under the timeline, add a task from the card', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await registerAndOnboard(page)
+  const board = page.locator('.dr-canvas-card')
+  const tools = toolsRow(page)
+
+  await expect(page.getByRole('button', { name: 'To-do list' })).toHaveCount(0)
+  await expect(tools.getByRole('button', { name: 'Timeline' })).toBeVisible()
+  await expect(tools.getByRole('button', { name: 'Undo', exact: true })).toHaveCount(0)
+  // The timeline is above the tools row.
+  const scroll = board.locator('.ob-board-scroll')
+  expect((await scroll.boundingBox())!.y).toBeLessThan((await tools.boundingBox())!.y)
+
+  // The dark layer and Escape both close the card, and focus returns to "More".
+  const more = tools.getByRole('button', { name: 'More', exact: true })
+  const card = page.getByRole('dialog', { name: 'More for this day' })
+  await more.click()
+  await expect(card.getByRole('button', { name: 'Undo', exact: true })).toBeDisabled()
+  await page.mouse.click(10, 10)
+  await expect(card).toBeHidden()
+  await expect(more).toBeFocused()
+  await more.click()
+  await page.keyboard.press('Escape')
+  await expect(card).toBeHidden()
   await expect(more).toBeFocused()
 
-  // Default routine: "More" is the last item in its toolbar, so the panel must open towards the
-  // left and stay fully inside the board (it was cut off at the board's right edge).
-  await page.goto('#/default-routine')
-  const routineBoard = page.locator('.ob-timeline-board').first()
-  const routineMore = routineBoard.getByRole('button', { name: 'More' })
-  await routineMore.click()
-  const routinePanel = routineBoard.locator('.ob-board-more-panel')
-  await expect(routinePanel).toBeVisible()
-  const boardBox = await routineBoard.boundingBox()
-  const panelBox = await routinePanel.boundingBox()
-  expect(panelBox!.x).toBeGreaterThanOrEqual(boardBox!.x)
-  expect(panelBox!.x + panelBox!.width).toBeLessThanOrEqual(boardBox!.x + boardBox!.width)
+  await openAddTask(board)
+  await expect(card).toBeHidden()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByPlaceholder('e.g. Morning walk').fill('Phone task')
+  await dialog.locator('input[type="time"]').fill('09:00')
+  await dialog.locator('button[type="submit"]').click()
+  await expect(dialog).toBeHidden()
+  await expect(board.locator('.ob-board-task').filter({ hasText: 'Phone task' })).toBeVisible()
+
+  // Another day: "Back to today" floats above the tools.
+  await page.getByRole('button', { name: 'Previous day' }).click()
+  await page.getByRole('button', { name: 'Back to today' }).click()
+  await expect(page.getByRole('button', { name: 'Back to today' })).toHaveCount(0)
 })
 
 // F011 (specs/.done.F011-sleep-task): one task crossing midnight is drawn as two linked parts and stays one task.
@@ -87,7 +144,7 @@ test('today board: with overnight tasks off, a task must end by 24:00', async ({
   await registerAndOnboard(page)
   const board = page.locator('.dr-canvas-card')
 
-  await board.getByRole('button', { name: '+ Add task' }).click()
+  await openAddTask(board)
   const dialog = page.getByRole('dialog')
   await dialog.getByPlaceholder('e.g. Morning walk').fill('Sleep')
   await dialog.locator('input[type="time"]').fill('22:00')
@@ -104,7 +161,7 @@ test('today board: an overnight task is one task in two parts', async ({ page })
   await registerAndOnboard(page)
   const board = page.locator('.dr-canvas-card')
 
-  await board.getByRole('button', { name: '+ Add task' }).click()
+  await openAddTask(board)
   const dialog = page.getByRole('dialog')
   await dialog.getByPlaceholder('e.g. Morning walk').fill('Sleep')
   await dialog.locator('input[type="time"]').fill('22:00')
@@ -137,17 +194,20 @@ test('today board: Reset day replaces the day with the default routine after con
   // of the week. Today was already created from the empty routine.
   await page.goto('#/default-routine')
   const routineCard = page.locator('.ob-canvas-card')
-  await routineCard.locator('.ob-card-header').getByRole('button', { name: '+ Add task' }).click()
+  // No Reset day on setup boards (FR-009).
+  await routineCard.getByRole('button', { name: 'More', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Reset day' })).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await openAddTask(routineCard)
   let dialog = page.getByRole('dialog')
   await dialog.getByPlaceholder('e.g. Morning walk').fill('Template walk')
   await dialog.locator('input[type="time"]').fill('07:00')
   await dialog.locator('button[type="submit"]').click()
   await expect(dialog).toBeHidden()
-  // No Reset day on setup boards (FR-009).
-  await expect(page.getByRole('button', { name: 'Reset day' })).toHaveCount(0)
 
   // Copy Weekday to Weekend (US2): confirm, then the Weekend tab shows the Weekday task.
-  await routineCard.locator('.ob-board-tools-inline').getByRole('button', { name: 'Copy Weekday to Weekend' }).click()
+  await routineCard.getByRole('button', { name: 'More', exact: true }).click()
+  await routineCard.getByRole('button', { name: 'Copy Weekday to Weekend' }).click()
   const copyConfirm = page.getByRole('alertdialog')
   await copyConfirm.getByRole('button', { name: 'Copy' }).click()
   await expect(copyConfirm).toBeHidden()
@@ -156,8 +216,8 @@ test('today board: Reset day replaces the day with the default routine after con
 
   await page.goto('#/today')
   const board = page.locator('.dr-canvas-card')
-  const toolbar = board.locator('.ob-board-toolbar')
-  await board.getByRole('button', { name: '+ Add task' }).click()
+  const more = toolsRow(page).getByRole('button', { name: 'More', exact: true })
+  await openAddTask(board)
   dialog = page.getByRole('dialog')
   await dialog.getByPlaceholder('e.g. Morning walk').fill('Day only')
   await dialog.locator('input[type="time"]').fill('12:00')
@@ -165,17 +225,19 @@ test('today board: Reset day replaces the day with the default routine after con
   await expect(dialog).toBeHidden()
   await expect(board.getByText('Day only', { exact: true })).toBeVisible()
 
-  // Cancel (Escape) changes nothing and gives focus back to the button.
-  const resetButton = toolbar.locator('.ob-board-tools-inline').getByRole('button', { name: 'Reset day' })
+  // Cancel (Escape) changes nothing and gives focus back to "More".
+  const resetButton = toolsRow(page).getByRole('button', { name: 'Reset day' })
+  await more.click()
   await resetButton.click()
   const confirm = page.getByRole('alertdialog')
   await expect(confirm).toContainText('fresh copy of your default routine')
   await page.keyboard.press('Escape')
   await expect(confirm).toBeHidden()
-  await expect(resetButton).toBeFocused()
+  await expect(more).toBeFocused()
   await expect(board.getByText('Day only', { exact: true })).toBeVisible()
 
   // Confirm: the day becomes the Weekday routine, also after a reload.
+  await more.click()
   await resetButton.click()
   await confirm.getByRole('button', { name: 'Reset day' }).click()
   await expect(confirm).toBeHidden()
@@ -187,6 +249,7 @@ test('today board: Reset day replaces the day with the default routine after con
 
   // Past days can't be reset.
   await page.getByRole('button', { name: 'Previous day' }).click()
+  await more.click()
   await expect(resetButton).toBeDisabled()
 })
 
@@ -196,7 +259,7 @@ test('today board: mouse drag, push mode notice, failed save reverts', async ({ 
   await registerAndOnboard(page)
   const board = page.locator('.dr-canvas-card')
 
-  await board.getByRole('button', { name: '+ Add task' }).click()
+  await openAddTask(board)
   const dialog = page.getByRole('dialog')
   await dialog.getByPlaceholder('e.g. Morning walk').fill('Hold me')
   await dialog.locator('input[type="time"]').fill('09:00')
@@ -229,7 +292,7 @@ test('today board: mouse drag, push mode notice, failed save reverts', async ({ 
   await expect(timeLabel).toContainText('10:00')
 
   // Push mode on: the status notice appears.
-  await board.locator('.ob-board-toolbar').getByRole('button', { name: 'Push mode' }).click()
+  await toolsRow(page).getByRole('button', { name: 'Push mode' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Push mode is on' })).toBeVisible()
 
   // A failed save puts the task back and shows an alert.
@@ -247,7 +310,7 @@ test('today board: Overlay switch is saved, Overlay-off tasks swap on drag', asy
   const dialog = page.getByRole('dialog')
 
   const addTask = async (name: string, start: string, hours: string, mins: string, overlay = false) => {
-    await board.getByRole('button', { name: '+ Add task' }).click()
+    await openAddTask(board)
     await dialog.getByPlaceholder('e.g. Morning walk').fill(name)
     await dialog.locator('input[type="time"]').fill(start)
     await dialog.getByLabel('hour', { exact: true }).fill(hours)
@@ -296,14 +359,14 @@ test('today board: Push mode squeezes the gaps before 24:00, then says there is 
   await registerAndOnboard(page)
   const board = page.locator('.dr-canvas-card')
   for (const [name, time] of [['Late A', '22:00'], ['Late B', '23:00']]) {
-    await board.getByRole('button', { name: '+ Add task' }).click()
+    await openAddTask(board)
     const dialog = page.getByRole('dialog')
     await dialog.getByPlaceholder('e.g. Morning walk').fill(name)
     await dialog.locator('input[type="time"]').fill(time)
     await dialog.locator('button[type="submit"]').click()
     await expect(dialog).toBeHidden()
   }
-  await board.locator('.ob-board-toolbar').getByRole('button', { name: 'Push mode' }).click()
+  await toolsRow(page).getByRole('button', { name: 'Push mode' }).click()
 
   // Drag Late A down 2 hours (100px per hour): Late B stops at 23:30-24:00, Late A closes the gap up to it.
   const taskA = board.locator('.ob-board-task').filter({ hasText: 'Late A' })
@@ -338,10 +401,10 @@ test.describe('device time zone', () => {
     expect(sent.map((body) => JSON.parse(body))).toEqual([{ timeZone: 'Pacific/Kiritimati' }])
 
     const localToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Pacific/Kiritimati' }).format(new Date())
-    await expect(page.locator('.dr-date-input')).toHaveValue(localToday)
+    await expect(page.locator('.dr-page input[type="date"]')).toHaveValue(localToday)
 
     const board = page.locator('.dr-canvas-card')
-    await board.getByRole('button', { name: '+ Add task' }).click()
+    await openAddTask(board)
     const dialog = page.getByRole('dialog')
     await dialog.getByPlaceholder('e.g. Morning walk').fill('Zone walk')
     await dialog.locator('input[type="time"]').fill('07:00')

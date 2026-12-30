@@ -6,7 +6,7 @@ paths:
 # E2E (Playwright)
 
 - Headless Chromium. Every run registers a fresh user.
-- Helpers (`e2e/helpers.ts`): `registerAndOnboard`, `signUpAndOnboard`, `signIn`, `signOut`, `dismissWalkthrough`, `trackAppConfig`.
+- Helpers (`e2e/helpers.ts`): `registerAndOnboard`, `signUpAndOnboard`, `signIn`, `signOut`, `dismissWalkthrough`, `trackAppConfig`, `openAddTask` ("More" → "Add a task").
 - `registerAndOnboard` waits for the F023 check-in response and closes the auto-opened Buddy panel unless `{ keepCheckIn: true }`.
 - `trackAppConfig(page)` before sign-in; `reflectionEnabled()` / `aheadPlanDays()` then resolve from the app-config response Today loads.
 
@@ -21,7 +21,7 @@ paths:
 - `radial-view`: Circle view on Today and Default routine; F019 Push mode, swap, 3-task limit.
 - `morning-check-in` (F023): Buddy welcomes a new user once; 390 px full screen with focus on Close.
 - `settings-persistence`: settings survive reload, incl. F021 `showBuddyNoticed` and F023 `morningCheckIn`.
-- `today-board`: live clock, task dialog, "More" menu.
+- `today-board`: tools row and "More" (keyboard and phone), no overflow while narrowing, task dialog, Reset day.
 - `undo` (F018): keys and buttons, delete restored, Cmd+Z in the Buddy input keeps the board, reload clears; Default routine; fits 320px.
 - `ahead-planning` (F028): tomorrow shows "Plan this day" (Timeline and Circle), planning keeps the day; today+N+1 shows the limit (N from app-config).
 - `lessons` (F029): add, edit, reload keeps it, delete.

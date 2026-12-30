@@ -1,4 +1,6 @@
+import { MOBILE_QUERY } from '../../../components/layout/useSidebar.ts'
 import { useElementSize } from '../../../hooks/useElementSize.ts'
+import { useMediaQuery } from '../../../hooks/useMediaQuery.ts'
 import { useBoardClock } from '../../board/hooks/useBoardClock.ts'
 import { useTaskDrag } from '../../board/hooks/useTaskDrag.ts'
 import { parseTime } from '../../board/utils/dragSession.ts'
@@ -12,7 +14,7 @@ import styles from './RadialBoard.module.css'
 /**
  * Drop-in for EditingBoard that shows the day as a 24-hour circle (specs/F016). Click a task to edit it, drag its arc to move it.
  * The drag follows the Timeline's rules (Push mode, Overlay, 3-task limit) through the shared `useTaskDrag` (F019); there is no resize.
- * Both boards take `BoardProps`; the props a circle has no use for (footer, create/delete/toggle…) are declared there and ignored here.
+ * Both boards take `BoardProps`; the props a circle has no use for (create/delete/toggle…) are declared there and ignored here.
  */
 function RadialBoard<T extends BoardTask>({
   routine,
@@ -26,12 +28,15 @@ function RadialBoard<T extends BoardTask>({
   toolbarStart = null,
   toolbarActions = null,
   toolbarMenuActions = null,
+  history,
+  onAddTask,
   onResetDay,
   resetDisabled = false,
   pushMode: sharedPushMode,
   onTogglePushMode,
   onPersistTaskChange,
 }: BoardProps<T>) {
+  const isPhone = useMediaQuery(MOBILE_QUERY)
   const [bodyRef, bodySize] = useElementSize<HTMLDivElement>()
   const ownClock = useBoardClock(liveClock && !sharedClock)
   const clock = liveClock ? (sharedClock ?? ownClock) : null
@@ -48,24 +53,27 @@ function RadialBoard<T extends BoardTask>({
     liveDuration: task.durationMinutes,
   })
 
-  // The overview is a sibling card above the board (every parent stacks the board in a column).
+  const toolbar = showToolbar ? (
+    <BoardToolbar
+      showZoom={false}
+      pushMode={session.pushMode}
+      onTogglePushMode={session.togglePushMode}
+      onResetDay={onResetDay}
+      resetDisabled={resetDisabled}
+      start={toolbarStart}
+      actions={toolbarActions}
+      history={history}
+      onAddTask={onAddTask}
+      menuActions={toolbarMenuActions}
+    />
+  ) : null
+
+  // The overview is a sibling above the board (every parent stacks the board in a column).
   return (
     <>
       <DayCategoryBar tasks={tasks} categories={categories} />
       <section className={`ob-timeline-board ${styles.board}`} aria-label={label} aria-busy={session.pending}>
-        {showToolbar ? (
-          <BoardToolbar
-            showZoom={false}
-            clock={clock}
-            pushMode={session.pushMode}
-            onTogglePushMode={session.togglePushMode}
-            onResetDay={onResetDay}
-            resetDisabled={resetDisabled}
-            start={toolbarStart}
-            actions={toolbarActions}
-            menuActions={toolbarMenuActions}
-          />
-        ) : null}
+        {!isPhone && toolbar}
         <div className={styles.body} ref={bodyRef}>
           <RadialDayChart
             tasks={tasks}
@@ -84,7 +92,7 @@ function RadialBoard<T extends BoardTask>({
             height={bodySize.height}
           />
         </div>
-        {/* Outside the toolbar: its container query would trap the fixed notice inside it. */}
+        {isPhone && toolbar}
         <BoardNotice message={session.notice} tone="error" onDismiss={session.dismissNotice} />
       </section>
     </>

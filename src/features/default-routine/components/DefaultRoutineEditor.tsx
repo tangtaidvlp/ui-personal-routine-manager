@@ -1,15 +1,14 @@
 import { useState, type ReactNode } from 'react'
 import EditingBoard from '../../board/components/EditingBoard.tsx'
 import RadialBoard from '../../radial-view/components/RadialBoard.tsx'
+import { RepeatIcon } from '../../../components/icons/index.ts'
 import type { BoardView } from '../../../lib/devicePreference.ts'
 import ConfirmDialog from '../../../components/ConfirmDialog.tsx'
 import TaskEditModal, { type TaskFormValue } from '../../board/components/TaskEditModal.tsx'
 import { useTaskCategories } from '../../task-category/hooks/useTaskCategories.ts'
 import { useBuddyPage } from '../../buddy-chat/utils/buddyPageStore.ts'
 import UndoNotices from '../../undo/components/UndoNotices.tsx'
-import UndoRedoButtons from '../../undo/components/UndoRedoButtons.tsx'
 import { useUndoShortcuts } from '../../undo/hooks/useUndoShortcuts.ts'
-import FabButton from '../../../components/FabButton.tsx'
 import { SCHEDULE_TABS, useDefaultRoutines, type DefaultRoutinesState } from '../hooks/useDefaultRoutines.ts'
 import type { RoutineTask } from '../types/routine.ts'
 import type { ScheduleTab } from '../utils/routineTypeForTab.ts'
@@ -51,18 +50,20 @@ type DefaultRoutineEditorProps = {
   banner?: ReactNode
   /** Right-hand panel (onboarding: the Buddy chat). Omitted on the Default Routine page, where Buddy is the shell panel. */
   renderAside?: (routines: DefaultRoutinesState) => ReactNode
-  /** Extra floating buttons next to the add-task FAB (onboarding: open chat on mobile). */
+  /** Floating buttons (onboarding: open chat on mobile). */
   extraFabs?: ReactNode
   /** Board/chat swap on narrow screens (onboarding only). */
   mobileView?: 'board' | 'chat'
   /** F016: 'radial' shows the 24-hour circle instead of the timeline. Onboarding never passes it. */
   view?: BoardView
+  /** Left end of the board's tools row (the Default Routine page on phones: Timeline/Circle). */
+  toolbarStart?: ReactNode
   /** Anything else rendered inside the page root (footers, tour, slides). */
   children?: ReactNode
 }
 
 /**
- * Weekday/Weekend default routine editor: switch, error banner, board, add-task and task modal
+ * Weekday/Weekend default routine editor: switch, error banner, board and task modal
  * (contracts/ui-shell.md "DefaultRoutineEditor"). Keeps the walkthrough targets
  * `schedule-switch`, `routine-board` and `add-task`.
  */
@@ -75,6 +76,7 @@ function DefaultRoutineEditor({
   extraFabs,
   mobileView = 'board',
   view = 'vertical',
+  toolbarStart,
   children,
 }: DefaultRoutineEditorProps) {
   const routines = useDefaultRoutines(userId)
@@ -171,18 +173,9 @@ function DefaultRoutineEditor({
                 {BOARD_SUBTITLE[scheduleMode]} · {view === 'radial' ? 'click to edit · drag to move' : 'drag to move'}
               </p>
             </div>
-            <button
-              type="button"
-              className="ui-btn ui-btn-primary ob-add-task-btn"
-              data-tour="add-task"
-              onClick={() => openCreateTaskModal(nextDefaultDraftTask())}
-              disabled={!canAddTask}
-            >
-              + Add task
-            </button>
           </div>
 
-          {isEmpty ? <p className="ob-board-empty">No tasks yet – add one with + Add task</p> : null}
+          {isEmpty ? <p className="ob-board-empty">No tasks yet – tap an empty time, or use the … menu</p> : null}
 
           <Board
             label={BOARD_TITLE[scheduleMode]}
@@ -195,14 +188,12 @@ function DefaultRoutineEditor({
             onRequestEditTask={openEditTaskModal}
             onPersistTaskChange={persistTaskChange}
             onRequestDeleteTask={handleDeleteTask}
-            toolbarStart={<UndoRedoButtons controls={history} />}
+            toolbarStart={toolbarStart}
+            history={history}
+            onAddTask={canAddTask ? () => openCreateTaskModal(nextDefaultDraftTask()) : undefined}
             toolbarMenuActions={
-              <button
-                type="button"
-                className="ui-btn ui-btn-ghost"
-                onClick={() => setCopyConfirmOpen(true)}
-                disabled={!userId || isCopying}
-              >
+              <button type="button" onClick={() => setCopyConfirmOpen(true)} disabled={!userId || isCopying}>
+                <RepeatIcon size={20} />
                 Copy Weekday to Weekend
               </button>
             }
@@ -212,10 +203,7 @@ function DefaultRoutineEditor({
         {renderAside?.(routines)}
       </main>
 
-      <div className="ob-fab-group">
-        <FabButton onClick={() => openCreateTaskModal(nextDefaultDraftTask())} disabled={!canAddTask} tourId="add-task" />
-        {extraFabs}
-      </div>
+      {extraFabs ? <div className="ob-fab-group">{extraFabs}</div> : null}
 
       <TaskEditModal
         isOpen={Boolean(taskModalState)}

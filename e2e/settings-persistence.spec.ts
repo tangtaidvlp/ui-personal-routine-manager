@@ -3,11 +3,11 @@ import { dismissWalkthrough, registerAndOnboard, signIn } from './helpers.ts'
 
 /** F006 US1: settings stay as the user left them (quickstart scenarios 1–3). */
 test('theme and shared board zoom survive a reload and follow the user to another device', async ({ page, browser }) => {
-  // Wide enough that the board toolbar shows zoom inline, not in "More" (F010).
+  // Wide enough that the tools row shows zoom inline, not in "More".
   await page.setViewportSize({ width: 1600, height: 900 })
   const user = await registerAndOnboard(page)
   const sidebar = page.locator('.app-sidebar')
-  const zoomLabel = page.locator('.ob-board-zoom-label')
+  const zoomLabel = page.getByRole('group', { name: 'Timeline controls' }).getByText(/^\d+%$/)
 
   // 1. Theme kept on reload
   await sidebar.getByRole('radio', { name: 'Dark' }).click()
@@ -34,7 +34,7 @@ test('theme and shared board zoom survive a reload and follow the user to anothe
   await signIn(other, user)
   await expect(other).toHaveURL(/#\/today/)
   await expect(other.locator('html')).toHaveAttribute('data-theme', 'dark')
-  await expect(other.locator('.ob-board-zoom-label')).toHaveText('150%')
+  await expect(other.getByRole('group', { name: 'Timeline controls' }).getByText(/^\d+%$/)).toHaveText('150%')
   await device.close()
 })
 

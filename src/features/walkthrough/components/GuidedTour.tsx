@@ -22,8 +22,7 @@ const isPhone = () => typeof window !== 'undefined' && window.matchMedia(PHONE_Q
 
 /**
  * The first visible element for a tour target. A target can exist twice when each screen size
- * has its own control (F002: "+ Add task" in the board header on wide screens, the round add
- * button on phones); the hidden one has an empty box.
+ * has its own control; the hidden one has an empty box.
  */
 function findTarget(target: string): HTMLElement | null {
   const all = Array.from(document.querySelectorAll<HTMLElement>(`[data-tour="${target}"]`))
