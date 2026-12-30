@@ -1,22 +1,22 @@
-import { useMemo, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
+import { useMemo, type CSSProperties, type ReactNode } from 'react'
 import { usePalette } from '../../palette/hooks/usePalette.ts'
 import { resolveTaskColor } from '../../palette/utils/taskColor.ts'
 import {
   MINUTES_PER_DAY,
-  angleAt,
   annulusPath,
-  angleDelta,
   assignLanes,
   findNowAndNext,
+  formatClockTime,
   laneBand,
   minutesToAngle,
   parseStartMinutes,
   pointAt,
-  startForTurn,
 } from '../utils/radialGeometry.ts'
 import { formatDuration } from '../../../utils/formatDuration.ts'
 import { labelEdgeX, layoutLabels, type LabelSide } from '../utils/radialLabels.ts'
+import ClockArcs, { type ArcDragProps } from './ClockArcs.tsx'
 import ClockFace, { ClockHand } from './ClockFace.tsx'
+import ClockMiddle from './ClockMiddle.tsx'
 import type { TaskCategory } from '../../task-category/types/taskCategory.ts'
 import { categoryName } from '../../task-category/utils/categoryName.ts'
 
@@ -32,22 +32,14 @@ export type RadialTask = {
   categoryId?: string | null
 }
 
-type RadialDayChartProps<T extends RadialTask> = {
+type RadialDayChartProps<T extends RadialTask> = ArcDragProps<T> & {
   tasks: T[]
   /** F026: names the category shown beside a task's time. */
   categories?: TaskCategory[]
   /** Accessible name of the chart, e.g. "Plan". Shown in the clock centre when there is no live clock. */
   label: string
-  /** Absent = view-only: labels are plain text and arcs are not clickable. */
-  onTaskClick?: (task: T) => void
   /** Where a task is drawn (start in minutes): the live drag, a saving drop, else stored. Absent = stored. */
   positionOf?: (task: T) => { start: number; duration: number }
-  /** Drag an arc round the clock to move the task (5-minute steps): the new start while dragging, and on release. Absent `onDrop` = arcs only click. */
-  onDragMove?: (task: T, startMinutes: number) => void
-  onDrop?: (task: T, startMinutes: number) => void
-  onDragCancel?: () => void
-  /** A drop is saving: arcs can't be dragged. */
-  dragDisabled?: boolean
   /** The arc whose drop would break the 3-task limit. */
   blockedId?: string
   showCompletion?: boolean
@@ -68,35 +60,12 @@ const MIN_RADIUS = 48
 const MAX_RADIUS = 240
 // Below this clock radius, labels around the ring would squeeze the clock: list the tasks under it instead.
 const MIN_RING_RADIUS = 100
-const CENTRE_DETAILS_FROM = 64 // centre disc radius needed for the "until" line under the current task
 const DISC_RATIO = 0.62 // centre disc radius / clock radius (T004 sketch: 123 of 200)
 const ARC_CORNER = 3 // corner radius of a task piece (px)
 const ARC_GAP = 1.5 // empty space at each end of a task piece, so touching tasks stay apart (px)
 const MIN_SWEEP = 0.01 // a task too short for its corners is a small block of 2 x ARC_CORNER
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max))
-const CLICK_DISTANCE_PX = 4
-
-
-type DragState = {
-  id: string
-  pointerId: number
-  startX: number
-  startY: number
-  lastAngle: number
-  turned: number // degrees turned since the grab, summed so a drag can pass midnight
-  original: number
-  live: number
-  moved: boolean // past the click distance
-}
-
-const formatTime = (minutes: number) => {
-  const normalized = ((minutes % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY
-  const h = Math.floor(normalized / 60).toString().padStart(2, '0')
-  const m = (normalized % 60).toString().padStart(2, '0')
-  return `${h}:${m}`
-}
-
 function RadialDayChart<T extends RadialTask>({
   tasks,
   categories,
@@ -114,7 +83,6 @@ function RadialDayChart<T extends RadialTask>({
   height: boardHeight,
 }: RadialDayChartProps<T>) {
   const { palette } = usePalette()
-  const [drag, setDrag] = useState<DragState | null>(null)
 
   const items = useMemo(
     () =>
@@ -222,62 +190,14 @@ function RadialDayChart<T extends RadialTask>({
   const live = currentTime !== undefined
   const { current, minutesLeft, next } = live ? findNowAndNext(items, currentTime) : { current: null, minutesLeft: 0, next: null }
   const { cx, cy, radius, track, discRadius } = layout
-  const details = discRadius >= CENTRE_DETAILS_FROM
-
-  // Stable DOM order: moving the dragged element in the DOM would release its pointer capture.
-  const svgArcs = [...layout.arcs].sort((a, b) => a.id.localeCompare(b.id))
-  const pointerAngle = (event: PointerEvent<SVGElement>) => {
-    const rect = (event.currentTarget as SVGElement).ownerSVGElement?.getBoundingClientRect()
-    return rect ? angleAt(rect.left + cx, rect.top + cy, event.clientX, event.clientY) : 0
-  }
-  const finishDrag = () => {
-    if (drag?.moved) onDragCancel?.()
-    setDrag(null)
-  }
-  const dragHandlers = (task: T, id: string, start: number) =>
-    onDrop
-      ? {
-          onPointerDown: (event: PointerEvent<SVGElement>) => {
-            if (event.button !== 0 || dragDisabled) return
-            event.currentTarget.setPointerCapture(event.pointerId)
-            const angle = pointerAngle(event)
-            setDrag({ id, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, lastAngle: angle, turned: 0, original: start, live: start, moved: false })
-          },
-          onPointerMove: (event: PointerEvent<SVGElement>) => {
-            if (!drag || drag.pointerId !== event.pointerId) return
-            const moved = drag.moved || Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) >= CLICK_DISTANCE_PX
-            const angle = pointerAngle(event)
-            const turned = drag.turned + angleDelta(drag.lastAngle, angle)
-            if (!moved) {
-              setDrag({ ...drag, lastAngle: angle, turned })
-              return
-            }
-            const live = startForTurn(drag.original, task.durationMinutes, turned)
-            setDrag({ ...drag, lastAngle: angle, turned, live, moved })
-            onDragMove?.(task, live)
-          },
-          onPointerUp: (event: PointerEvent<SVGElement>) => {
-            if (!drag || drag.pointerId !== event.pointerId) return
-            setDrag(null)
-            if (!drag.moved) onTaskClick?.(task)
-            else onDrop(task, drag.live)
-          },
-          onPointerCancel: finishDrag,
-          // Pointerup comes first and clears the drag, so only a capture lost mid-drag gets here.
-          onLostPointerCapture: (event: PointerEvent<SVGElement>) => {
-            if (drag && drag.pointerId === event.pointerId) finishDrag()
-          },
-        }
-      : { onClick: onTaskClick ? () => onTaskClick(task) : undefined }
-
   const taskLabel = (item: (typeof layout.arcs)[number], extraClass: string, style: CSSProperties): ReactNode => {
     const done = showCompletion && Boolean(item.task.completed)
     const isNow = current?.id === item.id
     const status = isNow ? 'Now' : done ? 'Done' : null
-    const end = formatTime(item.start + item.duration)
+    const end = formatClockTime(item.start + item.duration)
     const duration = formatDuration(item.duration)
     const category = categoryName(categories, item.task.categoryId)
-    const speech = `${item.task.name}, ${formatTime(item.start)} to ${end}, ${duration}${category ? `, ${category}` : ''}${status ? `, ${status.toLowerCase()}` : ''}`
+    const speech = `${item.task.name}, ${formatClockTime(item.start)} to ${end}, ${duration}${category ? `, ${category}` : ''}${status ? `, ${status.toLowerCase()}` : ''}`
     const content = (
       <>
         <span className="rv-row-text">
@@ -286,7 +206,7 @@ function RadialDayChart<T extends RadialTask>({
             {/* The current task shows by its colour fill, so only Done gets a badge (screen readers still hear "now"). */}
             {status === 'Done' ? <span className="rv-badge">Done</span> : null}
           </span>
-          <span className="rv-time">{`${formatTime(item.start)} – ${end} · ${duration}${category ? ` · ${category}` : ''}`}</span>
+          <span className="rv-time">{`${formatClockTime(item.start)} – ${end} · ${duration}${category ? ` · ${category}` : ''}`}</span>
         </span>
       </>
     )
@@ -324,64 +244,32 @@ function RadialDayChart<T extends RadialTask>({
               />
             ) : null,
           )}
-          {svgArcs.map((arc) => {
-            const done = showCompletion && arc.task.completed
-            const props = {
-              className: [
-                'rv-arc',
-                done ? 'is-done' : '',
-                onTaskClick ? 'is-clickable' : '',
-                onDrop ? 'is-draggable' : '',
-                drag?.id === arc.id ? 'is-dragging' : '',
-              ]
-                .filter(Boolean)
-                .join(' '),
-              style: resolveTaskColor(arc.task.color, palette) as CSSProperties,
-              'data-blocked': blockedId === arc.id ? 'true' : undefined,
-              ...dragHandlers(arc.task, arc.id, arc.start),
-            }
-            return <path key={arc.id} {...props} d={arc.path} strokeWidth={arc.strokeWidth} />
-          })}
+          <ClockArcs
+            arcs={layout.arcs}
+            cx={cx}
+            cy={cy}
+            currentId={current?.id}
+            blockedId={blockedId}
+            showCompletion={showCompletion}
+            onTaskClick={onTaskClick}
+            onDragMove={onDragMove}
+            onDrop={onDrop}
+            onDragCancel={onDragCancel}
+            dragDisabled={dragDisabled}
+          />
           {live ? <ClockHand cx={cx} cy={cy} radius={radius} track={track} discRadius={discRadius} minutes={currentTime} /> : null}
         </svg>
 
-        <div
-          className="rv-centre"
-          style={{
-            left: cx,
-            top: cy,
-            width: 2 * discRadius,
-            height: 2 * discRadius,
-          }}
-        >
-          {live ? (
-            <>
-              <span className="rv-centre-time" style={{ fontSize: clamp(discRadius * 0.42, 18, 56) }}>
-                {formatTime(currentTime)}
-              </span>
-              <span
-                className="rv-centre-task"
-                style={current ? (resolveTaskColor(current.task.color, palette) as CSSProperties) : undefined}
-              >
-                {current ? <span className="rv-dot" aria-hidden="true" /> : null}
-                <span className="rv-centre-task-name">{current ? current.task.name : 'Free time'}</span>
-              </span>
-              {details ? (
-                <>
-                  <span className="rv-centre-note">
-                    {current
-                      ? `Until ${formatTime(current.start + current.duration)} · ${formatDuration(minutesLeft)} left`
-                      : next
-                        ? `Next: ${next.task.name} at ${formatTime(next.start)}`
-                        : null}
-                  </span>
-                </>
-              ) : null}
-            </>
-          ) : (
-            <span className="rv-centre-day">{label}</span>
-          )}
-        </div>
+        <ClockMiddle
+          cx={cx}
+          cy={cy}
+          discRadius={discRadius}
+          currentTime={currentTime}
+          taskCount={items.length}
+          current={current}
+          minutesLeft={minutesLeft}
+          next={next}
+        />
 
         {!layout.stacked && layout.arcs.length > 0 ? (
           <ul className="rv-labels">
