@@ -10,21 +10,25 @@ import { BOARD_VIEW_KEY, BOARD_VIEWS } from '../../../lib/devicePreference.ts'
  * panel in the shell, told which routine is on screen. No "complete onboarding" step (FR-013).
  */
 function DefaultRoutinePage() {
-  const { user } = useShellContext()
+  const { user, isMobile } = useShellContext()
   const [boardView, setBoardView] = useDevicePreference(BOARD_VIEW_KEY, BOARD_VIEWS, 'vertical')
 
   if (!user?.id) return null
+
+  // Phones: Timeline/Circle sits in the tools row under the board; wide screens: in the header.
+  const viewSwitch = <BoardViewSwitch value={boardView} onChange={setBoardView} />
 
   return (
     <DefaultRoutineEditor
       userId={user.id}
       className="drt-page"
       view={boardView}
+      toolbarStart={isMobile ? viewSwitch : undefined}
       renderHeader={(switcher) => (
         <PageHeader
           actions={
             <div className="drt-header-actions">
-              <BoardViewSwitch value={boardView} onChange={setBoardView} />
+              {isMobile ? null : viewSwitch}
               {switcher}
             </div>
           }

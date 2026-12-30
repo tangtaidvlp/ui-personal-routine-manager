@@ -599,7 +599,7 @@
 }
 
 .drt-page > .ob-banner-wrap {
-  margin: 0 var(--space-6) var(--space-3);
+  margin: 0 var(--space-gutter) var(--space-3);
 }
 
 .drt-page .ob-main {
@@ -612,7 +612,7 @@
   min-height: 0;
   border: none;
   border-radius: 0;
-  padding: 0 var(--space-6) var(--space-6);
+  padding: 0;
 }
 
 .ob-topbar {
@@ -670,7 +670,9 @@
 }
 
 .ob-canvas-card {
-  padding: var(--space-4) var(--space-5);
+  padding-top: var(--space-4);
+  /* The board has no frame of its own; keep it inside the card's rounded corners. */
+  overflow: hidden;
 }
 
 .ob-card-header {
@@ -679,6 +681,7 @@
   align-items: center;
   gap: var(--space-3);
   margin-bottom: var(--space-3);
+  padding: 0 var(--space-gutter);
   flex-shrink: 0;
 }
 
@@ -690,7 +693,7 @@
 }
 
 .ob-board-empty {
-  margin: 0 0 var(--space-3);
+  margin: 0 var(--space-gutter) var(--space-3);
   padding: var(--space-3) var(--space-4);
   border: 1px dashed var(--color-border-strong);
   border-radius: var(--radius-md);
@@ -702,116 +705,12 @@
 
 .ob-timeline-board {
   position: relative;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
   background: var(--color-bg-surface);
   overflow: hidden;
   display: flex;
   flex-direction: column;
   flex: 1;
   min-height: 0;
-}
-
-.ob-board-toolbar {
-  /* F010: the toolbar's own width decides when secondary tools fold into "More". Positioned above
-     the board's scroll area so the open "More" panel isn't painted under it. */
-  container-type: inline-size;
-  position: relative;
-  z-index: 2;
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--color-border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  /* Only the clock readout may wrap above the tools on very small phones; the tools row never wraps. */
-  flex-wrap: wrap;
-  flex-shrink: 0;
-}
-
-/* Phones: tighter toolbar so clock, Live, undo/redo, Push, Reset and More fit one row at 390px. */
-@media (max-width: 760px) {
-  .ob-board-toolbar {
-    padding-inline: var(--space-3);
-    gap: var(--space-2);
-  }
-
-  .ob-board-toolbar [aria-hidden='true'][class*='divider'] {
-    display: none;
-  }
-}
-
-.ob-board-tools-inline {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.ob-board-tools-compact {
-  display: none;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.ob-board-more {
-  display: none;
-  position: relative;
-}
-
-.ob-board-more-panel {
-  position: absolute;
-  top: calc(100% + var(--space-1));
-  /* Opens to the right of "More"; `.is-end` (set when that doesn't fit) lines it up with the
-     right edge of "More" instead. The board clips anything past its edges. */
-  left: 0;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-1);
-  min-width: 180px;
-  /* Long labels wrap instead of widening the panel past the board's edge (F012). */
-  max-width: 200px;
-  padding: var(--space-2);
-  background: var(--color-bg-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
-}
-
-.ob-board-more-panel.is-end {
-  left: auto;
-  right: 0;
-}
-
-.ob-board-more-panel .ob-board-zoom {
-  justify-content: space-between;
-  margin-right: 0;
-}
-
-.ob-board-more-panel > .ui-btn {
-  justify-content: flex-start;
-  white-space: normal;
-  text-align: left;
-  line-height: 1.3;
-  padding-block: var(--space-1);
-}
-
-/* Measured (F010): the full Today toolbar needed ~751px of content width; Undo/Redo (F018) adds ~80px. */
-@container (max-width: 850px) {
-  .ob-board-tools-inline {
-    display: none;
-  }
-
-  /* Push mode and Reset day stay visible as icon-only buttons, same size as undo/redo. */
-  .ob-board-tools-compact {
-    display: flex;
-    gap: var(--space-1);
-  }
-
-  .ob-board-more {
-    display: block;
-  }
 }
 
 .ob-board-zoom {
@@ -832,11 +731,13 @@
 
 .ob-board-scroll {
   position: relative;
-  /* Keeps the task layer, now-line etc. (z-index 2–5) below the toolbar's "More" panel (F010). */
+  /* Keeps the task layer, now-line etc. (z-index 2–5) below the toolbar's "More" menu (F010). */
   isolation: isolate;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  /* 8px short of the gutter: room between the Push mode frame and the hour labels. */
+  margin: 0 calc(var(--space-gutter) - var(--space-2));
   background: var(--color-bg-surface);
 }
 
@@ -845,7 +746,7 @@
   top: 0;
   bottom: 0;
   left: 80px;
-  right: var(--space-5);
+  right: var(--space-2);
   z-index: 2;
 }
 
@@ -1190,49 +1091,6 @@
   z-index: 50;
 }
 
-.ob-fab-btn {
-  width: 56px;
-  height: 56px;
-  min-width: 44px;
-  min-height: 44px;
-  border: none;
-  border-radius: 50%;
-  background: var(--color-accent);
-  color: var(--color-text-on-accent);
-  font-size: 28px;
-  line-height: 1;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  box-shadow: 0 12px 22px color-mix(in srgb, var(--color-accent) 35%, transparent);
-}
-
-.ob-fab-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* Wide screens use the "+ Add task" button in the board header/toolbar instead. */
-@media (min-width: 761px) {
-  .ob-fab-btn {
-    display: none;
-  }
-}
-
-/* Clear of the phone tab bar. */
-@media (max-width: 760px) {
-  .app-shell .ob-fab-group {
-    bottom: calc(88px + env(safe-area-inset-bottom));
-  }
-}
-
-@media (max-width: 760px) {
-  .ob-add-task-btn,
-  .dr-add-task-btn {
-    display: none;
-  }
-}
-
 .ob-fab-btn-chat {
   display: none;
   width: 56px;
@@ -1505,9 +1363,6 @@
     overflow: hidden;
   }
 
-  .drt-page > .ob-banner-wrap {
-    margin: 0 var(--space-3) var(--space-3);
-  }
 
   .ob-main,
   .drt-page .ob-main {
@@ -1524,9 +1379,6 @@
     min-height: 0;
   }
 
-  .drt-page .ob-canvas-card {
-    padding: 0 var(--space-3) var(--space-3);
-  }
 
   .ob-page[data-mobile-view='board'] .ob-buddy-card {
     display: none;
@@ -1540,9 +1392,6 @@
     display: none;
   }
 
-  .ob-page[data-mobile-view='chat'] .ob-fab-btn {
-    display: none;
-  }
 
   .ob-page[data-mobile-view='chat'] .ob-fab-btn-view-schedule {
     display: block;
@@ -1552,9 +1401,9 @@
     display: none;
   }
 
-  /* Leave room for the floating buttons. */
-  .drt-page .ob-canvas-card .ob-timeline-board {
-    margin-bottom: 64px;
+  /* Leave room for the floating chat button under the tools row. */
+  .ob-page[data-mobile-view='board'] .ob-canvas-card {
+    padding-bottom: 72px;
   }
 
   /* Keep the message box clear of the floating "View schedule" button. */
@@ -1576,7 +1425,7 @@
   }
 
   .ob-canvas-card {
-    padding: var(--space-3);
+    padding-top: var(--space-3);
   }
 }
 
@@ -1587,7 +1436,6 @@
 
   .ob-board-task-layer {
     left: 56px;
-    right: var(--space-2);
   }
 
   .ob-board-now-line {
@@ -1600,12 +1448,6 @@
 
   .ob-board-task-name {
     font-size: var(--font-size-xs);
-  }
-
-  .ob-fab-btn {
-    width: 52px;
-    height: 52px;
-    font-size: 26px;
   }
 
   .ob-modal-backdrop {
@@ -1627,6 +1469,8 @@
 /* ── Daily Routine (F002 layout: header + board in the main column, Routine Buddy on the right) ── */
 
 .dr-page {
+  /* The date and the header spacing follow this page's width: the sidebar and Buddy take a varying share. */
+  container: day / inline-size;
   height: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1653,60 +1497,70 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: 0 var(--space-6) var(--space-6);
-}
-
-.dr-breadcrumb {
-  margin: 0 0 var(--space-2);
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-}
-
-.dr-date-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-}
-
-.dr-date-heading {
   position: relative;
-  flex-shrink: 0;
 }
 
-.dr-date-heading h1 {
-  margin: 0 var(--space-2);
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
+.dr-canvas-card > .rf-note-error,
+.dr-canvas-card > .rf-intro {
+  margin-inline: var(--space-gutter);
 }
 
-.dr-date-short,
-.dr-date-tiny {
-  display: none;
+/* Today header: date row, then Timeline | Circle (wide). The usage bar follows with no extra space. */
+.dr-page > .page-header {
+  padding: var(--space-4) var(--space-gutter);
 }
 
-.dr-date-trigger {
-  padding: 0;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: none;
-  color: var(--color-text-primary);
-  font: inherit;
-  cursor: pointer;
-  white-space: nowrap;
+.dr-page .page-header-start {
+  flex: 1 1 auto;
 }
 
-/* The native date input stays in the DOM so the picker can open from the heading. */
-.dr-date-input {
+.dr-page .page-header-title {
+  flex: 1;
+}
+
+@container day (max-width: 540px) {
+  /* The buttons keep their name from `title`. */
+  .bvs-label { display: none; }
+}
+
+@container day (max-width: 320px) {
+  .dr-page > * { --space-gutter: var(--space-4); }
+  .dr-main > * { --space-gutter: var(--space-4); }
+}
+
+/* Phones, another day: floating above the tools row. */
+.dr-back-today {
   position: absolute;
-  inset: auto 0 0 0;
-  width: 100%;
-  height: 1px;
-  min-height: 0;
-  opacity: 0;
-  pointer-events: none;
-  border: 0;
-  padding: 0;
+  bottom: 72px;
+  left: 50%;
+  z-index: 3;
+  height: 44px;
+  padding: 0 18px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-hover);
+  color: var(--color-text-on-accent);
+  font: inherit;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+
+@container board-toolbar (max-width: 230px) {
+  .dr-todo-label { display: none; }
+}
+
+@container board-toolbar (max-width: 340px) {
+  .rf-toggle-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 @media (max-width: 760px) {
@@ -1730,25 +1584,8 @@
     min-height: 0;
   }
 
-  /* Leave room for the floating buttons. */
-  .dr-canvas-card .ob-timeline-board {
-    margin-bottom: 64px;
-  }
-
-}
-
-@media (max-width: 760px) {
-  .dr-canvas-card {
-    padding: 0 var(--space-3) var(--space-3);
-  }
-
-  .dr-date-heading h1 {
-    margin: 0 var(--space-1);
-    font-size: var(--font-size-md);
-  }
-
-  .dr-date-row {
-    row-gap: var(--space-2);
+  .dr-page > .page-header {
+    padding: 18px 6px 10px var(--space-4);
   }
 }
 
@@ -2361,6 +2198,7 @@
 .rf-compare-col-reality .ob-timeline-board {
   outline: 2px dashed var(--color-accent-bright);
   outline-offset: -2px;
+  border-radius: var(--radius-lg);
 }
 
 .rf-intro {
@@ -2553,18 +2391,16 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  padding: 0 var(--space-gutter) var(--space-4);
+}
+
+/* The compare view has its own edges; nothing inside adds a second gutter. */
+.rf-compare > * {
+  --space-gutter: 0px;
 }
 
 .rf-compare-toolbar {
   flex-shrink: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-bg-surface);
-  /* No overflow clipping: the "More" panel (F010) opens below this box. */
-}
-
-.rf-compare-toolbar .ob-board-toolbar {
-  border-bottom: 0;
 }
 
 .rf-compare-grid {
@@ -3385,38 +3221,6 @@ button.rv-row:focus-visible {
   color: var(--color-text-on-accent);
 }
 
-/* Today header: one grid so the date row starts at the left edge under the label, and the Timeline | Circle
-   switch stays on the date row, right-aligned, at every width. */
-.dr-page > .page-header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    'crumb crumb'
-    'date actions';
-  align-items: center;
-  column-gap: var(--space-2);
-}
-
-.dr-page > .page-header .page-header-start,
-.dr-page > .page-header .page-header-title {
-  display: contents;
-}
-
-.dr-page > .page-header .dr-breadcrumb { grid-area: crumb; }
-.dr-page > .page-header .dr-date-row { grid-area: date; flex-wrap: nowrap; min-width: 0; }
-.dr-page > .page-header .page-header-actions { grid-area: actions; flex-wrap: nowrap; }
-/* No template row for the hint: an empty row would still add its row gap under the date row. */
-.dr-page > .page-header .rf-mode-hint { grid-column: 1 / -1; }
-
-@media (max-width: 360px) {
-  .dr-page > .page-header { padding-inline: var(--space-2); }
-}
-
-/* The phone date bar is one crowded row, so its title is smaller than other page titles (rules §3). */
-@media (max-width: 760px) {
-  .dr-page .dr-date-heading h1 { font-size: 20px; }
-}
-
 @media (max-width: 760px) {
   .drt-page > .page-header {
     flex-wrap: wrap;
@@ -3430,28 +3234,6 @@ button.rv-row:focus-visible {
     flex-shrink: 1;
     min-width: 0;
   }
-}
-
-/* The date bar shortens to the header's own width: the sidebar and Buddy take a varying share of the window. */
-.dr-page > .page-header { container: day-header / inline-size; }
-
-@container day-header (max-width: 700px) {
-  .dr-date-long, .dr-todo-label { display: none; }
-  .dr-date-short { display: inline; }
-}
-
-@container day-header (max-width: 540px) {
-  .dr-date-short { display: none; }
-  .dr-date-tiny { display: inline; }
-  /* The buttons keep their name from `title`. */
-  .bvs-label { display: none; }
-}
-
-@container day-header (max-width: 400px) {
-  .dr-page .dr-date-heading { flex-shrink: 1; min-width: 0; }
-  .dr-page .dr-date-heading h1 { margin: 0; }
-  .dr-page .dr-date-row { gap: var(--space-1); }
-  .dr-page .dr-date-row .ui-btn { padding-inline: var(--space-2); }
 }
 
 /* Default routine header: the Timeline | Circle and Weekday | Weekend switches sit side by side and wrap when narrow. */

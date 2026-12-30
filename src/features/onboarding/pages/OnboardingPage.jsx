@@ -14,7 +14,7 @@ import ThemeControl from '../../../components/ThemeControl.tsx'
 const renderProposal = goalProposalRenderer()
 
 const BUDDY_GREETING =
-  'Hi! I\'m your Routine Buddy. Tell me about your day, like "I wake up at 7:00 and work 9 to 5", and I\'ll build the routine. Or tap + to add tasks yourself.'
+  'Hi! I\'m your Routine Buddy. Tell me about your day, like "I wake up at 7:00 and work 9 to 5", and I\'ll build the routine. Or tap an empty time to add a task yourself.'
 
 function BrandMark() {
   return (
