@@ -229,11 +229,10 @@
 
   /* Layout */
   --control-height: 36px;
-  --sidebar-width: 232px;
-  --sidebar-rail-width: 56px;
+  --sidebar-width: 228px;
+  --sidebar-rail-width: 72px;
   /* Narrows on tablets so the chat stays beside the board (F002 update). */
   --chat-panel-width: clamp(280px, 28vw, 360px);
-  --header-height: 88px;
 
   /* Layers */
   --z-sidebar: 40;
