@@ -36,6 +36,9 @@
   --color-orange-100: #FFE4D3;
   --color-orange-600: #D2420C;
   --color-green-600: #2FA66A;
+  --color-green-100: #BEEFDA;
+  --color-green-800: #0A6240;
+  --color-orange-400: #FF7D29;
   --color-pink-50: #FCEAEE;
   --color-pink-500: #D94A6A;
 
@@ -147,6 +150,11 @@
   --color-active: var(--color-green-600);
   --color-priority-high-bg: var(--color-pink-50);
   --color-priority-high: var(--color-pink-500);
+
+  /* Analytics: praise rows and the orange bars on --color-buddy-bg */
+  --color-praise-bg: var(--color-green-100);
+  --color-praise-text: var(--color-green-800);
+  --color-trust-bar: var(--color-orange-400);
 
   /* Brand artwork (logo, Buddy, default avatar): the same in both themes */
   --color-art-orange-top: #FFA033;
@@ -298,6 +306,10 @@
   --color-buddy-bg: var(--color-orange-dark-soft);
   --color-priority-high-bg: var(--color-pink-dark-soft);
   --color-priority-high: var(--color-pink-dark-400);
+
+  /* Analytics */
+  --color-praise-bg: var(--color-green-dark-soft);
+  --color-praise-text: var(--color-green-dark-400);
 
   /* Buddy (AI) gradient */
   --color-ai-start: var(--color-azure-dark-600);
