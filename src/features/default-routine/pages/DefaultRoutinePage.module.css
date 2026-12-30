@@ -1,0 +1,49 @@
+/* Inside the app shell: header, one explaining line, then the board on the panel itself (as on Today). */
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  color: var(--color-text-primary);
+  --note-gap: var(--space-1);
+}
+
+.page :global(.ob-main) {
+  display: contents;
+}
+
+.page :global(.ob-canvas-card) {
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+  border-radius: 0;
+}
+
+.page :global(.ob-banner-wrap) {
+  margin: 0 var(--space-gutter) var(--space-3);
+}
+
+/* Title where Today has its date; header plus line are as tall as Today's header, so the usage bars line up. */
+@media (min-width: 761px) {
+  .page > :global(.page-header) {
+    min-height: 60px;
+    padding-bottom: 0;
+    /* Keeps the line off the bar without moving the title. */
+    margin-bottom: calc(-1 * var(--space-1));
+  }
+}
+
+/* Phones: Weekday | Weekend takes its own row under the title. */
+@media (max-width: 760px) {
+  .page > :global(.page-header) {
+    flex-wrap: wrap;
+  }
+
+  .page > :global(.page-header) > :global(.page-header-start) {
+    flex-basis: 100%;
+  }
+
+  .page {
+    --note-gap: var(--space-2);
+  }
+}

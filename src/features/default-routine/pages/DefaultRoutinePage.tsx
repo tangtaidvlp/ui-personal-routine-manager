@@ -4,6 +4,7 @@ import DefaultRoutineEditor from '../components/DefaultRoutineEditor.tsx'
 import BoardViewSwitch from '../../radial-view/components/BoardViewSwitch.tsx'
 import { useDevicePreference } from '../../../hooks/useDevicePreference.ts'
 import { BOARD_VIEW_KEY, BOARD_VIEWS } from '../../../lib/devicePreference.ts'
+import styles from './DefaultRoutinePage.module.css'
 
 /**
  * Edit the Weekday/Weekend default routines after onboarding (US2, FR-012). Buddy is the app-wide
@@ -15,24 +16,18 @@ function DefaultRoutinePage() {
 
   if (!user?.id) return null
 
-  // Phones: Timeline/Circle sits in the tools row under the board; wide screens: in the header.
+  // Laid out like Today: wide screens have Timeline/Circle in the header and Weekday/Weekend
+  // in the tools row; phones have them the other way round.
   const viewSwitch = <BoardViewSwitch value={boardView} onChange={setBoardView} />
 
   return (
     <DefaultRoutineEditor
       userId={user.id}
-      className="drt-page"
+      className={styles.page}
       view={boardView}
-      toolbarStart={isMobile ? viewSwitch : undefined}
+      renderToolbarStart={(switcher) => (isMobile ? viewSwitch : switcher)}
       renderHeader={(switcher) => (
-        <PageHeader
-          actions={
-            <div className="drt-header-actions">
-              {isMobile ? null : viewSwitch}
-              {switcher}
-            </div>
-          }
-        >
+        <PageHeader actions={isMobile ? switcher : viewSwitch}>
           <h1>Default routine</h1>
         </PageHeader>
       )}

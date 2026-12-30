@@ -52,31 +52,6 @@
 }
 
 /* ── Onboarding / default-routine editor (restyled for F002; tokens only) ── */
-/* Default routine page lives inside the app shell: header and board; Buddy is the shell's panel (F022). */
-.drt-page {
-  height: 100%;
-  color: var(--color-text-primary);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto minmax(0, 1fr);
-}
-
-.drt-page > .ob-banner-wrap {
-  margin: 0 var(--space-gutter) var(--space-3);
-}
-
-.drt-page .ob-main {
-  display: contents;
-}
-
-/* Inside the shell the board card needs no second frame around the board. */
-.drt-page .ob-canvas-card {
-  grid-row: 3;
-  min-height: 0;
-  border-radius: 0;
-  padding: 0;
-}
-
 .ob-banner-wrap {
   margin-top: var(--space-3);
 }
@@ -100,32 +75,6 @@
   padding-top: var(--space-4);
   /* The board has no frame of its own; keep it inside the card's rounded corners. */
   overflow: hidden;
-}
-
-.ob-card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-3);
-  margin-bottom: var(--space-3);
-  padding: 0 var(--space-gutter);
-  flex-shrink: 0;
-}
-
-.ob-card-header h2 {
-  margin: 0;
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-}
-
-.ob-board-empty {
-  margin: 0 var(--space-gutter) var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border: 1px dashed var(--color-border-strong);
-  border-radius: var(--radius-md);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
 }
 
 /* ── Timeline board (shared by Daily, onboarding and Default routine) ── */
@@ -172,14 +121,7 @@
 }
 
 @media (max-width: 760px) {
-  .drt-page {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-
-  .ob-main,
-  .drt-page .ob-main {
+  .ob-main {
     display: flex;
     flex-direction: column;
     flex: 1;
@@ -315,31 +257,6 @@
   .dr-page > .page-header {
     padding: 18px 6px 10px var(--space-4);
   }
-}
-
-/* ── Onboarding: board subtitle + routine load/save error (specs/.done.002-onboarding-instruction) ── */
-.ob-card-subtitle {
-  margin: 4px 0 0;
-  font-size: 12px;
-  color: var(--color-text-secondary);
-}
-
-.ob-routine-error {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.ob-routine-retry {
-  border: 1px solid currentColor;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 12px;
-  padding: 4px 10px;
-  cursor: pointer;
 }
 
 /* ── Profile page (F006, .pf-*) ── */
@@ -1161,28 +1078,4 @@
 
 .pt-tone .pt-note:empty {
   display: none;
-}
-
-
-@media (max-width: 760px) {
-  .drt-page > .page-header {
-    flex-wrap: wrap;
-  }
-
-  .drt-page > .page-header .page-header-start {
-    flex-basis: 100%;
-  }
-
-  .drt-page > .page-header .page-header-actions {
-    flex-shrink: 1;
-    min-width: 0;
-  }
-}
-
-/* Default routine header: the Timeline | Circle and Weekday | Weekend switches sit side by side and wrap when narrow. */
-.drt-header-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
 }
