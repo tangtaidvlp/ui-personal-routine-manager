@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type RefObject } from 'react'
 import { BuddyIcon, PanelRightIcon, XIcon } from '../../../components/icons/index.ts'
 import { goalProposalRenderer } from '../../personal-target/components/renderGoalProposal.tsx'
 import { todoDeletionRenderer } from '../../todo/components/renderTodoDeletion.tsx'
@@ -18,15 +18,16 @@ type BuddyPanelProps = {
   auto?: boolean
   /** Phone width: the page behind is inert, so focus must move into the panel. */
   isMobile?: boolean
+  /** The control that opens the panel (rendered by the shell); it gets focus back on close. */
+  launcherRef: RefObject<HTMLButtonElement | null>
 }
 
 /**
  * The one Buddy chat of the app (F022), in the shell on every page. Open on load on wide screens, closed on phones; the chat mounts on the
  * first open and stays mounted, so the thread, unsent text and scroll position survive close and navigation.
  */
-function BuddyPanel({ userId, open, onOpenChange, auto = false, isMobile = false }: BuddyPanelProps) {
+function BuddyPanel({ userId, open, onOpenChange, auto = false, isMobile = false, launcherRef }: BuddyPanelProps) {
   const panelRef = useRef<HTMLElement>(null)
-  const launcherRef = useRef<HTMLButtonElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const openingRef = useRef({ auto, isMobile })
@@ -55,61 +56,46 @@ function BuddyPanel({ userId, open, onOpenChange, auto = false, isMobile = false
       launcherRef.current?.focus()
     }
     wasOpen.current = open
-  }, [open])
+  }, [open, launcherRef])
 
   return (
-    <>
-      {open ? null : (
-        <button
-          ref={launcherRef}
-          type="button"
-          className={styles.launcher}
-          aria-expanded={false}
-          aria-controls="buddy-panel"
-          onClick={() => onOpenChange(true)}
-        >
-          <BuddyIcon size={26} />
-          <span>Open Buddy</span>
-        </button>
-      )}
-      <aside
-        id="buddy-panel"
-        ref={panelRef}
-        className={styles.panel}
-        aria-label="Buddy"
-        hidden={!open}
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') close()
-        }}
-      >
-        <div className="ob-buddy-head">
-          <div className="ob-buddy-icon">
-            <BuddyIcon size={24} />
-          </div>
-          <p className="ob-buddy-title">Buddy</p>
-          {isMobile ? (
-            <button ref={closeRef} type="button" className={`ui-icon-btn is-plain ${styles.close}`} aria-label="Close Buddy" onClick={close}>
-              <XIcon size={18} />
-            </button>
-          ) : (
-            <button
-              type="button"
-              className={`ui-icon-btn is-plain ${styles.close}`}
-              aria-label="Hide Buddy"
-              title="Hide Buddy"
-              aria-expanded={true}
-              aria-controls="buddy-panel"
-              onClick={close}
-            >
-              <PanelRightIcon size={18} />
-            </button>
-          )}
+    <aside
+      id="buddy-panel"
+      ref={panelRef}
+      className={styles.panel}
+      aria-label="Buddy"
+      hidden={!open}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') close()
+      }}
+    >
+      <div className="ob-buddy-head">
+        <div className="ob-buddy-icon">
+          <BuddyIcon size={24} />
         </div>
-        {everOpened.current ? (
-          <BuddyChat userId={userId} greeting={GREETING} renderProposal={renderProposal} renderTodoDeletion={renderTodoDeletion} inputRef={inputRef} />
-        ) : null}
-      </aside>
-    </>
+        <p className="ob-buddy-title">Buddy</p>
+        {isMobile ? (
+          <button ref={closeRef} type="button" className={`ui-icon-btn is-plain ${styles.close}`} aria-label="Close Buddy" onClick={close}>
+            <XIcon size={18} />
+          </button>
+        ) : (
+          <button
+            type="button"
+            className={`ui-icon-btn is-plain ${styles.close}`}
+            aria-label="Hide Buddy"
+            title="Hide Buddy"
+            aria-expanded={true}
+            aria-controls="buddy-panel"
+            onClick={close}
+          >
+            <PanelRightIcon size={18} />
+          </button>
+        )}
+      </div>
+      {everOpened.current ? (
+        <BuddyChat userId={userId} greeting={GREETING} renderProposal={renderProposal} renderTodoDeletion={renderTodoDeletion} inputRef={inputRef} />
+      ) : null}
+    </aside>
   )
 }
 

@@ -13,7 +13,7 @@ vi.mock('../hooks/useSelectedDate.ts')
 vi.mock('../api/dailyRoutineTasks.ts')
 vi.mock('../../reflection/api/reflection.ts')
 vi.mock('../../../components/layout/shellContext.ts', () => ({
-  useShellContext: () => ({ user: { id: 'u1' }, openSidebar: () => {}, isMobile: false, isMobileOpen: false, menuButtonRef: { current: null } }),
+  useShellContext: () => ({ user: { id: 'u1' }, isMobile: false, isBuddyOpen: true }),
 }))
 
 const days = {

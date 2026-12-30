@@ -169,7 +169,7 @@ function PersonalTargetPage() {
     <div className="pt-layout">
       <div className="pt-main">
         <PageHeader>
-          <h1>Personal Setting</h1>
+          <h1>Personal setting</h1>
         </PageHeader>
         <div className="pt-page">
           <section className="ui-card pt-card" aria-labelledby="pt-goals-title">

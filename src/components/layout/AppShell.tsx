@@ -8,6 +8,7 @@ import { publishBuddyMessage } from '../../features/buddy-chat/utils/buddyMessag
 import BuddyPanel from '../../features/buddy-chat/components/BuddyPanel.tsx'
 import IntroSlides from '../../features/walkthrough/components/IntroSlides.tsx'
 import Sidebar from './Sidebar.tsx'
+import TabBar from './TabBar.tsx'
 import type { ShellOutletContext } from './shellContext.ts'
 import { readBuddyOpen, writeBuddyOpen } from './buddyPreference.ts'
 import { safeLocalStorage } from './sidebarPreference.ts'
@@ -18,15 +19,13 @@ type AppShellProps = {
   onLogout: () => void
 }
 
-/** Layout route for every signed-in, onboarded page: sidebar + page outlet (contracts/ui-shell.md). */
+/** Layout route for every signed-in, onboarded page: sidebar (wide) or tab bar (phone), page outlet and Buddy. */
 function AppShell({ onLogout }: AppShellProps) {
   const { user } = useContext(AuthContext)
-  const sidebar = useSidebar()
-  const { isMobile, isCollapsed, isMobileOpen, closeMobile, openMobile, toggleCollapsed } = sidebar
+  const { isMobile, isCollapsed, toggleCollapsed } = useSidebar()
   // After onboarding, the instructions only open on request ("Replay tour", FR-009).
   const walkthrough = useWalkthrough()
-  const menuButtonRef = useRef<HTMLButtonElement>(null)
-  const overlayOpen = isMobile && isMobileOpen
+  const buddyLauncherRef = useRef<HTMLButtonElement>(null)
   // Wide screens open Buddy by default and remember the choice; phones start closed. The state lives here so the
   // panel keeps it across pages.
   const [buddyOpen, setBuddyOpen] = useState(() => !isMobile && readBuddyOpen(safeLocalStorage()))
@@ -57,51 +56,24 @@ function AppShell({ onLogout }: AppShellProps) {
     setBuddyAuto(true)
     setBuddyOpen(true)
   })
-  const wasOverlayOpen = useRef(false)
-
-  // Escape closes the overlay.
-  useEffect(() => {
-    if (!overlayOpen) return
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') closeMobile()
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [overlayOpen, closeMobile])
-
-  // Closing the overlay returns focus to the burger.
-  useEffect(() => {
-    if (wasOverlayOpen.current && !overlayOpen) menuButtonRef.current?.focus()
-    wasOverlayOpen.current = overlayOpen
-  }, [overlayOpen])
-
-  const sidebarState = isMobile ? (isMobileOpen ? 'open' : 'closed') : isCollapsed ? 'collapsed' : 'expanded'
+  const replayTour = () => walkthrough.open('app')
 
   const outletContext: ShellOutletContext = {
     user,
     onLogout,
-    openSidebar: openMobile,
+    onReplayTour: replayTour,
     isMobile,
-    isMobileOpen,
-    menuButtonRef,
+    isBuddyOpen: buddyOpen,
+    openBuddy: () => setBuddyOpenByUser(true),
+    buddyLauncherRef,
   }
 
   return (
-    <div className="app-shell" data-sidebar={sidebarState} data-buddy={buddyOpen ? 'open' : 'closed'}>
-      <Sidebar
-        user={user}
-        isCollapsed={isCollapsed}
-        isMobile={isMobile}
-        isMobileOpen={isMobileOpen}
-        onToggleCollapsed={toggleCollapsed}
-        onCloseMobile={closeMobile}
-        onReplayTour={() => {
-          closeMobile()
-          walkthrough.open('app')
-        }}
-      />
-      {overlayOpen ? <div className="app-shell-backdrop" onClick={closeMobile} aria-hidden="true" /> : null}
-      <main className="app-shell-main" inert={overlayOpen || (isMobile && buddyOpen) || undefined}>
+    <div className="app-shell" data-sidebar={isCollapsed ? 'collapsed' : 'expanded'} data-buddy={buddyOpen ? 'open' : 'closed'}>
+      {isMobile ? null : (
+        <Sidebar user={user} isCollapsed={isCollapsed} onToggleCollapsed={toggleCollapsed} onReplayTour={replayTour} />
+      )}
+      <main className="app-shell-main" inert={(isMobile && buddyOpen) || undefined}>
         <Outlet context={outletContext} />
       </main>
       {user?.id ? (
@@ -112,7 +84,11 @@ function AppShell({ onLogout }: AppShellProps) {
           onOpenChange={setBuddyOpenByUser}
           auto={buddyAuto}
           isMobile={isMobile}
+          launcherRef={buddyLauncherRef}
         />
+      ) : null}
+      {isMobile ? (
+        <TabBar isBuddyOpen={buddyOpen} onOpenBuddy={() => setBuddyOpenByUser(true)} buddyRef={buddyLauncherRef} isInert={buddyOpen} />
       ) : null}
       <IntroSlides state={walkthrough.state} dispatch={walkthrough.dispatch} />
     </div>

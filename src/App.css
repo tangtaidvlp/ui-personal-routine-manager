@@ -592,7 +592,7 @@
 .drt-page {
   height: 100%;
   padding: 0;
-  background: var(--color-bg-app);
+  background: transparent;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto minmax(0, 1fr);
@@ -1219,10 +1219,10 @@
   }
 }
 
-/* The Buddy launcher (56px, 20px gap to the edge) takes the right-most spot; the group sits to its left. */
+/* Clear of the phone tab bar. */
 @media (max-width: 760px) {
   .app-shell .ob-fab-group {
-    right: calc(86px + env(safe-area-inset-right));
+    bottom: calc(88px + env(safe-area-inset-bottom));
   }
 }
 
@@ -1632,7 +1632,6 @@
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   color: var(--color-text-primary);
-  background: var(--color-bg-app);
 }
 
 /* F030: the to-do panel takes a column beside the board. */
@@ -3386,17 +3385,16 @@ button.rv-row:focus-visible {
   color: var(--color-text-on-accent);
 }
 
-/* Today header: one grid so the burger shares a row with the label, the date row starts at the left edge,
-   and the Timeline | Circle switch stays on the date row, right-aligned, at every width. */
+/* Today header: one grid so the date row starts at the left edge under the label, and the Timeline | Circle
+   switch stays on the date row, right-aligned, at every width. */
 .dr-page > .page-header {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
-    'menu crumb crumb'
-    'date date actions';
+    'crumb crumb'
+    'date actions';
   align-items: center;
   column-gap: var(--space-2);
-  padding-bottom: var(--space-2);
 }
 
 .dr-page > .page-header .page-header-start,
@@ -3404,7 +3402,6 @@ button.rv-row:focus-visible {
   display: contents;
 }
 
-.dr-page > .page-header .page-header-menu { grid-area: menu; margin-right: var(--space-1); }
 .dr-page > .page-header .dr-breadcrumb { grid-area: crumb; }
 .dr-page > .page-header .dr-date-row { grid-area: date; flex-wrap: nowrap; min-width: 0; }
 .dr-page > .page-header .page-header-actions { grid-area: actions; flex-wrap: nowrap; }
@@ -3413,6 +3410,11 @@ button.rv-row:focus-visible {
 
 @media (max-width: 360px) {
   .dr-page > .page-header { padding-inline: var(--space-2); }
+}
+
+/* The phone date bar is one crowded row, so its title is smaller than other page titles (rules §3). */
+@media (max-width: 760px) {
+  .dr-page .dr-date-heading h1 { font-size: 20px; }
 }
 
 @media (max-width: 760px) {

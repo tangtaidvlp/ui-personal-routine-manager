@@ -21,13 +21,15 @@ export {
   RepeatIcon,
   ResetIcon,
   SendIcon,
-  SparkIcon,
   SparklesIcon,
   BuddyIcon,
   SunIcon,
   TimelineIcon,
-  TargetIcon,
+  SlidersIcon,
   UndoIcon,
+  UserIcon,
+  ChevronsUpDownIcon,
+  PlayCircleIcon,
   XIcon,
 } from './Icons'
 export { BuddyFace, DefaultAvatar, MilosLogo } from './brand'

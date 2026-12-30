@@ -1,0 +1,76 @@
+/* White groups split by bands of the page colour. */
+.page {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px var(--space-4);
+  border-bottom: var(--space-2) solid var(--color-bg-app);
+  text-decoration: none;
+}
+
+.accountText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.routine {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.group {
+  padding: var(--space-2) 6px;
+  border-bottom: var(--space-2) solid var(--color-bg-app);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 54px;
+  padding: 0 var(--space-3);
+  border: none;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 16px;
+  text-align: left;
+  text-decoration: none;
+}
+
+button.row {
+  cursor: pointer;
+}
+
+.rowIcon {
+  flex-shrink: 0;
+  color: var(--color-accent-text);
+}
+
+.rowLabel {
+  flex: 1;
+}
+
+.chevron {
+  color: var(--color-text-secondary);
+}
+
+.theme {
+  width: 156px;
+}

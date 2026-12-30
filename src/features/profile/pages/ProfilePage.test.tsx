@@ -18,10 +18,11 @@ function renderProfile(overrides: Partial<ShellOutletContext> = {}) {
   const context: ShellOutletContext = {
     user: { id: 'u1', email: 'tom@example.com', name: 'Tom' },
     onLogout: vi.fn(),
-    openSidebar: vi.fn(),
+    onReplayTour: vi.fn(),
     isMobile: false,
-    isMobileOpen: false,
-    menuButtonRef: createRef<HTMLButtonElement>(),
+    isBuddyOpen: true,
+    openBuddy: vi.fn(),
+    buddyLauncherRef: createRef<HTMLButtonElement>(),
     ...overrides,
   }
   render(

@@ -7,6 +7,7 @@ import AuthContext from '../../context/AuthContext.ts'
 import { fetchBuddyHistory } from '../../features/buddy-chat/api/buddyChat.ts'
 import { postCheckIn } from '../../features/buddy-chat/api/buddyCheckIn.ts'
 import AppShell from './AppShell.tsx'
+import PageHeader from './PageHeader.tsx'
 import { BUDDY_OPEN_KEY } from './buddyPreference.ts'
 
 vi.mock('../../features/buddy-chat/api/buddyChat.ts')
@@ -27,7 +28,7 @@ function renderShell() {
       <MemoryRouter initialEntries={['/today']}>
         <Routes>
           <Route element={<AppShell onLogout={() => {}} />}>
-            <Route path="/today" element={<p>Board</p>} />
+            <Route path="/today" element={<PageHeader />} />
           </Route>
         </Routes>
       </MemoryRouter>
@@ -67,10 +68,23 @@ describe('Buddy panel default and memory (F024)', () => {
     expect(window.localStorage.getItem(BUDDY_OPEN_KEY)).toBe('true')
   })
 
-  it('is closed by default on a phone, with the launcher', () => {
+  it('is closed by default on a phone, with the tab bar face', () => {
     setViewport(true)
     renderShell()
     expect(screen.queryByRole('complementary', { name: 'Buddy' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Open Buddy' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Buddy' })).toBeInTheDocument()
+    expect(screen.queryByRole('complementary', { name: 'Sidebar' })).not.toBeInTheDocument()
+  })
+
+  it.each([
+    [false, 'Open Buddy', 'Hide Buddy'],
+    [true, 'Buddy', 'Close Buddy'],
+  ])('returns focus to the control that opens Buddy (phone: %s)', async (mobile, opener, closer) => {
+    setViewport(mobile)
+    window.localStorage.setItem(BUDDY_OPEN_KEY, 'false')
+    renderShell()
+    await userEvent.click(screen.getByRole('button', { name: opener }))
+    await userEvent.click(screen.getByRole('button', { name: closer }))
+    expect(screen.getByRole('button', { name: opener })).toHaveFocus()
   })
 })

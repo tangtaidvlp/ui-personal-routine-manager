@@ -3,15 +3,6 @@ import Icon, { type IconProps } from './Icon'
 /* Milos icon set, exported from the "Milos – Personal Routine Manager" Figma file.
    All icons use a 24×24 grid and currentColor. */
 
-/** Routine Buddy avatar / AI spark. */
-export function SparkIcon(props: IconProps) {
-  return (
-    <Icon variant="fill" {...props}>
-      <path d="M12 3l1.9 4.8L19 10l-5.1 2.2L12 17l-1.9-4.8L5 10l5.1-2.2L12 3z" />
-    </Icon>
-  )
-}
-
 /** Buddy: a large curved spark with two small ones (launcher and chat avatar). */
 export function BuddyIcon(props: IconProps) {
   return (
@@ -92,8 +83,7 @@ export function CheckIcon(props: IconProps) {
 export function CalendarIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <rect x="3" y="5" width="18" height="16" rx="2" />
-      <path d="M3 10h18M8 3v4M16 3v4" />
+      <path d="M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4" />
     </Icon>
   )
 }
@@ -102,10 +92,7 @@ export function CalendarIcon(props: IconProps) {
 export function RepeatIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <path d="M17 2l4 4-4 4" />
-      <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
-      <path d="M7 22l-4-4 4-4" />
-      <path d="M21 13v1a4 4 0 0 1-4 4H3" />
+      <path d="M17 3l3 3-3 3M20 6H8a4 4 0 0 0-4 4v1M7 21l-3-3 3-3M4 18h12a4 4 0 0 0 4-4v-1" />
     </Icon>
   )
 }
@@ -114,18 +101,16 @@ export function RepeatIcon(props: IconProps) {
 export function BarChartIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <path d="M4 20V11M10 20V5M16 20v-7M21 20H3" />
+      <path d="M5 20v-6M12 20V5M19 20v-9" />
     </Icon>
   )
 }
 
 /** Personal Target page (F013): goals. */
-export function TargetIcon(props: IconProps) {
+export function SlidersIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <circle cx="12" cy="12" r="9" />
-      <circle cx="12" cy="12" r="5" />
-      <circle cx="12" cy="12" r="1" />
+      <path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4" />
     </Icon>
   )
 }
@@ -134,7 +119,7 @@ export function TargetIcon(props: IconProps) {
 export function MenuIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <path d="M4 6h16M4 12h16M4 18h16" />
+      <path d="M4 7h16M4 12h16M4 17h16" />
     </Icon>
   )
 }
@@ -274,7 +259,31 @@ export function LightbulbIcon(props: IconProps) {
 export function ChecklistIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <path d="M3 7l2 2 3-4M3 17l2 2 3-4M12 7h9M12 17h9" />
+      <path d="M4 6l1.5 1.5L8 5M4 13l1.5 1.5L8 12M12 6.5h8M12 13.5h8M4 20h16" />
+    </Icon>
+  )
+}
+
+export function ChevronsUpDownIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M8 9.5L12 5.5l4 4M8 14.5l4 4 4-4" />
+    </Icon>
+  )
+}
+
+export function PlayCircleIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM10.5 9l4.5 3-4.5 3z" />
+    </Icon>
+  )
+}
+
+export function UserIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4.5 20a7.5 7.5 0 0 1 15 0" />
     </Icon>
   )
 }

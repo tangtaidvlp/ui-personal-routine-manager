@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import AuthContext from '../../../context/AuthContext.ts'
@@ -26,10 +26,15 @@ const reply = (text: string, extra: Partial<BuddyReply> = {}): BuddyReply => ({ 
 function Harness({ isMobile = false }: { isMobile?: boolean }) {
   const [open, setOpen] = useState(false)
   const [auto, setAuto] = useState(false)
+  const launcherRef = useRef<HTMLButtonElement>(null)
   return (
     <AuthContext.Provider value={{ user: { id: 'u1', name: 'Tom' } }}>
       <MemoryRouter>
-        <BuddyPanel userId="u1" open={open} onOpenChange={(value) => { setAuto(false); setOpen(value) }} auto={auto} isMobile={isMobile} />
+        {/* The shell renders the launcher only while the panel is closed. */}
+        {open ? null : (
+          <button ref={launcherRef} type="button" aria-expanded={false} onClick={() => setOpen(true)}>Open Buddy</button>
+        )}
+        <BuddyPanel launcherRef={launcherRef} userId="u1" open={open} onOpenChange={(value) => { setAuto(false); setOpen(value) }} auto={auto} isMobile={isMobile} />
         <button type="button" onClick={() => { setAuto(true); setOpen(true) }}>auto open</button>
         <input aria-label="page field" />
       </MemoryRouter>
