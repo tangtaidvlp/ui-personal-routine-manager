@@ -1,4 +1,6 @@
-import { useEffect, useState, type DragEvent } from 'react'
+import { useEffect, useRef, useState, type DragEvent } from 'react'
+import MenuButton from '../../../components/MenuButton.tsx'
+import { FlagIcon, MoreIcon } from '../../../components/icons/index.ts'
 import { useToday } from '../../../hooks/useToday.ts'
 import { ApiError } from '../../../lib/api.ts'
 import { TASK_DRAFT_DRAG_TYPE, type DropDraft } from '../../board/types/board.ts'
@@ -6,7 +8,9 @@ import BoardNotice from '../../board/components/BoardNotice.tsx'
 import { affectsTodos, hasDay, useBuddyChanges } from '../../buddy-chat/utils/buddyChanges.ts'
 import { useTodos } from '../hooks/useTodos.ts'
 import type { Todo } from '../types/todo.ts'
+import { priorityLabel } from '../utils/priority.ts'
 import { DEFAULT_BLOCK_MINUTES } from '../utils/scheduleForm.ts'
+import { todoCheckId } from '../utils/todoElementIds.ts'
 import { formatDay, isScheduled, sortTodos } from '../utils/todoViews.ts'
 import ScheduleDialog from './ScheduleDialog.tsx'
 import TodoQuickAdd from './TodoQuickAdd.tsx'
@@ -28,10 +32,11 @@ type TodoPanelProps = {
   onDropDraftChange: (draft: DropDraft | null) => void
 }
 
-/** Open to-dos beside the Today board (F030). The page's date bar opens and closes it. */
+/** Open to-dos beside the Today board (F030, F037). The page's To-do list button opens and closes it. */
 function TodoPanel({ id, ...listProps }: TodoPanelProps) {
   return (
     <aside id={id} className={styles.panel} aria-label="To-do list">
+      <h2 className={styles.heading}>To-do</h2>
       <TodoPanelList {...listProps} />
     </aside>
   )
@@ -40,10 +45,13 @@ function TodoPanel({ id, ...listProps }: TodoPanelProps) {
 function TodoPanelList({ userId, date, canDrag, revision, change, onDropDraftChange }: Omit<TodoPanelProps, 'id'>) {
   const today = useToday()
   const { todos, status, retry, refresh, create, setDone, schedule, unschedule } = useTodos(userId)
+  // Finished while the panel is open: they stay, crossed out, so a misclick can be undone.
+  const [finished, setFinished] = useState<Todo[]>([])
   const [scheduling, setScheduling] = useState<Todo | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   // The first load already covers the revision the list was opened with.
   const [seenRevision, setSeenRevision] = useState(revision)
+  const toggledIdRef = useRef<string | null>(null)
 
   useEffect(() => {
     if (revision === seenRevision) return
@@ -59,13 +67,21 @@ function TodoPanelList({ userId, date, canDrag, revision, change, onDropDraftCha
   // A drag can't finish once the list is gone.
   useEffect(() => () => onDropDraftChange(null), [onDropDraftChange])
 
+  // A clicked to-do moves to the other end of the list, which drops the focus: give it back.
+  useEffect(() => {
+    if (!toggledIdRef.current || document.activeElement !== document.body) return
+    document.getElementById(todoCheckId(toggledIdRef.current))?.focus()
+  }, [todos])
+
   const report = (err: unknown) => setNotice(err instanceof ApiError ? err.message : "Couldn't update the to-do. Please try again.")
 
-  const handleTick = async (todo: Todo) => {
+  const handleToggle = async (todo: Todo, done: boolean) => {
+    toggledIdRef.current = todo.id
+    if (done) setFinished((current) => [...current.filter((item) => item.id !== todo.id), todo])
     try {
-      await change(() => setDone(todo.id, true), { notify: false })
-      if (document.activeElement === document.body) document.getElementById(QUICK_ADD_ID)?.focus()
+      await change(() => setDone(todo.id, done), { notify: false })
     } catch (err) {
+      if (err instanceof ApiError && err.status === 404) setFinished((current) => current.filter((item) => item.id !== todo.id))
       report(err)
     }
   }
@@ -79,50 +95,72 @@ function TodoPanelList({ userId, date, canDrag, revision, change, onDropDraftCha
     })
   }
 
-  // Unscheduled first, each group by due date.
-  const sorted = sortTodos(todos, 'due')
-  const ordered = [...sorted.filter((todo) => !isScheduled(todo, today)), ...sorted.filter((todo) => isScheduled(todo, today))]
+  // Unscheduled first, each group high priority first.
+  const sorted = sortTodos(todos, 'priority')
+  const open = [...sorted.filter((todo) => !isScheduled(todo, today)), ...sorted.filter((todo) => isScheduled(todo, today))]
+  const crossedOut = finished.filter((item) => !todos.some((todo) => todo.id === item.id))
 
   if (status === 'loading') return <p className={styles.note} role="status">Loading to-dos…</p>
   if (status === 'error') {
     return (
       <div className={styles.note} role="alert">
         Couldn&apos;t load your to-dos.{' '}
-        <button type="button" className="ui-btn ui-btn-ghost" onClick={retry}>
+        <button type="button" className="ui-btn" onClick={retry}>
           Retry
         </button>
       </div>
     )
   }
 
-  return (
-    <>
-      <TodoQuickAdd inputId={QUICK_ADD_ID} onAdd={create} />
-      {ordered.length === 0 ? <p className={styles.note}>No open to-dos.</p> : null}
-      <ul className={styles.list}>
-        {ordered.map((todo) => (
-          <li
-            key={todo.id}
-            className={styles.row}
-            draggable={canDrag}
-            onDragStart={(event) => handleDragStart(event, todo)}
-            onDragEnd={() => onDropDraftChange(null)}
-          >
-            <input type="checkbox" className={styles.check} checked={false} onChange={() => void handleTick(todo)} aria-label={`Done: ${todo.title}`} />
-            <div className={styles.text}>
-              <p className={styles.title}>{todo.title}</p>
-              {todo.scheduled && isScheduled(todo, today) ? (
-                <p className={styles.meta}>
-                  Scheduled {formatDay(todo.scheduled.date)}, {todo.scheduled.startTime}
-                </p>
-              ) : null}
-            </div>
-            <button type="button" className="ui-btn ui-btn-ghost" onClick={() => setScheduling(todo)} aria-label={`Schedule to-do: ${todo.title}`}>
+  const renderBlock = (todo: Todo, isFinished: boolean) => (
+    <li
+      key={todo.id}
+      className={styles.block}
+      data-priority={todo.priority ?? undefined}
+      data-done={isFinished || undefined}
+      draggable={canDrag && !isFinished}
+      onDragStart={(event) => handleDragStart(event, todo)}
+      onDragEnd={() => onDropDraftChange(null)}
+    >
+      <button type="button" id={todoCheckId(todo.id)} className={styles.toggle} aria-pressed={isFinished} onClick={() => void handleToggle(todo, !isFinished)}>
+        <span className={styles.text}>
+          <span className={styles.title}>{todo.title}</span>
+          {!isFinished && todo.scheduled && isScheduled(todo, today) ? (
+            <span className={styles.meta}>
+              Scheduled {formatDay(todo.scheduled.date, today)}, {todo.scheduled.startTime}
+            </span>
+          ) : null}
+        </span>
+        {!isFinished && todo.priority ? (
+          <span className={styles.flag} role="img" aria-label={`${priorityLabel(todo.priority)} priority`} title={`${priorityLabel(todo.priority)} priority`}>
+            <FlagIcon size={16} />
+          </span>
+        ) : null}
+      </button>
+      {isFinished ? null : (
+        <div className={styles.menu}>
+          <MenuButton label={`Options: ${todo.title}`} content={<MoreIcon size={18} />} className={styles.more} align="end" panelWidth="fit">
+            <button type="button" onClick={() => setScheduling(todo)}>
               Schedule
             </button>
-          </li>
-        ))}
+            {isScheduled(todo, today) ? (
+              <button type="button" onClick={() => void change(() => unschedule(todo.id)).catch(report)}>
+                Unschedule
+              </button>
+            ) : null}
+          </MenuButton>
+        </div>
+      )}
+    </li>
+  )
+
+  return (
+    <>
+      {open.length === 0 && crossedOut.length === 0 ? <p className={styles.note}>No open to-dos.</p> : null}
+      <ul className={styles.list}>
+        {[...open.map((todo) => renderBlock(todo, false)), ...crossedOut.map((todo) => renderBlock(todo, true))]}
       </ul>
+      <TodoQuickAdd inputId={QUICK_ADD_ID} onAdd={create} isCompact />
 
       {scheduling ? (
         <ScheduleDialog

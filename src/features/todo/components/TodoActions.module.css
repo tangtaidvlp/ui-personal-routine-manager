@@ -1,0 +1,10 @@
+.priority {
+  padding: var(--space-2);
+}
+
+.line {
+  flex-shrink: 0;
+  height: 1px;
+  margin: 6px 10px;
+  background: var(--color-line);
+}

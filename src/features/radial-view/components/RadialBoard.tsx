@@ -35,6 +35,7 @@ function RadialBoard<T extends BoardTask>({
   pushMode: sharedPushMode,
   onTogglePushMode,
   onPersistTaskChange,
+  beside = null,
 }: BoardProps<T>) {
   const isPhone = useMediaQuery(MOBILE_QUERY)
   const [bodyRef, bodySize] = useElementSize<HTMLDivElement>()
@@ -74,23 +75,26 @@ function RadialBoard<T extends BoardTask>({
       <DayCategoryBar tasks={tasks} categories={categories} />
       <section className={`ob-timeline-board ${styles.board}`} aria-label={label} aria-busy={session.pending}>
         {!isPhone && toolbar}
-        <div className={styles.body} ref={bodyRef}>
-          <RadialDayChart
-            tasks={tasks}
-            categories={categories}
-            currentTime={clock?.currentTime}
-            label={label}
-            onTaskClick={onRequestEditTask}
-            positionOf={session.positionOf}
-            onDragMove={onPersistTaskChange ? (task, minutes) => session.move(changeFor(task, minutes)) : undefined}
-            onDrop={onPersistTaskChange ? (task, minutes) => void session.drop(changeFor(task, minutes)) : undefined}
-            onDragCancel={session.cancel}
-            dragDisabled={session.pending}
-            blockedId={session.blocked ? session.drag?.taskId : undefined}
-            showCompletion={showCompletion}
-            width={bodySize.width}
-            height={bodySize.height}
-          />
+        <div className={styles.split}>
+          {beside}
+          <div className={styles.body} ref={bodyRef}>
+            <RadialDayChart
+              tasks={tasks}
+              categories={categories}
+              currentTime={clock?.currentTime}
+              label={label}
+              onTaskClick={onRequestEditTask}
+              positionOf={session.positionOf}
+              onDragMove={onPersistTaskChange ? (task, minutes) => session.move(changeFor(task, minutes)) : undefined}
+              onDrop={onPersistTaskChange ? (task, minutes) => void session.drop(changeFor(task, minutes)) : undefined}
+              onDragCancel={session.cancel}
+              dragDisabled={session.pending}
+              blockedId={session.blocked ? session.drag?.taskId : undefined}
+              showCompletion={showCompletion}
+              width={bodySize.width}
+              height={bodySize.height}
+            />
+          </div>
         </div>
         {isPhone && toolbar}
         <BoardNotice message={session.notice} tone="error" onDismiss={session.dismissNotice} />
