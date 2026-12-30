@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { newTestUser, registerAndOnboard, signOut, signUpAndOnboard } from './helpers.ts'
+import { newTestUser, openBuddyButton, registerAndOnboard, signOut, signUpAndOnboard } from './helpers.ts'
 
 /**
  * F022 (specs/F022-unified-buddy-chat): one Buddy panel in the shell, one conversation across pages,
@@ -9,7 +9,7 @@ import { newTestUser, registerAndOnboard, signOut, signUpAndOnboard } from './he
  * understands `add <name> at HH:mm` on Today.
  */
 
-const openBuddy = (page: Page) => page.getByRole('button', { name: 'Open Buddy' })
+const openBuddy = openBuddyButton
 const hideBuddy = (page: Page) => page.getByRole('button', { name: 'Hide Buddy' })
 const messageBox = (page: Page) => page.getByRole('textbox', { name: 'Message Buddy' })
 const sidebarLink = (page: Page, name: string) => page.locator('.app-sidebar').getByRole('link', { name })
@@ -34,7 +34,7 @@ test('one conversation follows the user across pages; the panel keeps its state'
   await messageBox(page).fill('unsent text')
 
   // Another page: the panel stays open with the same messages and the unsent text.
-  await sidebarLink(page, 'Personal Setting').click()
+  await sidebarLink(page, 'Personal setting').click()
   await expect(page).toHaveURL(/#\/personal-setting/)
   await expect(page.locator('#buddy-panel')).toBeVisible()
   await expect(page.getByRole('log').getByText('hello', { exact: true })).toBeVisible()
@@ -44,7 +44,7 @@ test('one conversation follows the user across pages; the panel keeps its state'
   // The per-page chats are gone (SC-004).
   await expect(page.getByRole('button', { name: /Chat with Routine Buddy|Show Buddy chat|Hide Buddy chat/ })).toHaveCount(0)
 
-  // Hide returns focus to the launcher; the choice survives a reload; opening again keeps the stored messages.
+  // Hide returns focus to the face in the header; the choice survives a reload; opening again keeps the stored messages.
   await hideBuddy(page).click()
   await expect(openBuddy(page)).toBeFocused()
   await page.reload()
