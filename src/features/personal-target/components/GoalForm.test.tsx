@@ -14,7 +14,7 @@ const refusal: GoalReview = {
 describe('GoalForm with Buddy review (F013 US5)', () => {
   it("keeps the text, shows Buddy's reason and fills the form with the suggestion", async () => {
     const onSave = vi.fn().mockResolvedValueOnce(refusal).mockResolvedValueOnce(null)
-    render(<GoalForm onSave={onSave} onCancel={vi.fn()} />)
+    render(<GoalForm onSave={onSave} onClose={vi.fn()} />)
 
     await userEvent.type(screen.getByLabelText('Goal'), 'Sleep 3 hours a night')
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
@@ -36,7 +36,7 @@ describe('GoalForm with Buddy review (F013 US5)', () => {
 
   it("shows the server's message when Buddy is unavailable, and the text stays", async () => {
     const onSave = vi.fn().mockRejectedValue(new ApiError(503, "Buddy couldn't check your goal right now. Please try again in a moment."))
-    render(<GoalForm onSave={onSave} onCancel={vi.fn()} />)
+    render(<GoalForm onSave={onSave} onClose={vi.fn()} />)
 
     await userEvent.type(screen.getByLabelText('Goal'), 'Run a 10k')
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))

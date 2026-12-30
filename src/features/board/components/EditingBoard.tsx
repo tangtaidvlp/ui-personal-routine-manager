@@ -88,6 +88,7 @@ function EditingBoard<T extends BoardTask>({
   scrollContainerRef,
   showCompletion = true,
   dropDraft = null,
+  beside = null,
 }: BoardProps<T>) {
   // Task colours come from the backend palette; the stylesheet picks the light/dark pair (specs/F005).
   const { palette } = usePalette()
@@ -457,157 +458,160 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
       <section className="ob-timeline-board" aria-label="Timeline board" aria-busy={isPending}>
         {!isPhone && toolbar}
 
-        {/* Focusable so the keyboard can scroll an empty day. */}
-        <div ref={setScrollContainer} className="ob-board-scroll" tabIndex={0}>
-          <div
-            ref={trackRef}
-            className={[
-              styles.track,
-              pushMode ? styles.pushMode : ''
-            ].filter(Boolean).join(' ')}
-            style={{ height: `${boardHeightPx}px` }}
-            data-saving={isPending ? 'true' : undefined}
-            onClick={handleTrackClick}
-            onDragOver={handleDraftOver}
-            onDragLeave={handleDraftLeave}
-            onDrop={handleDraftDrop}
-            onContextMenu={(event) => {
-              // A long press must not open the browser menu while it waits to become a drag.
-              if (pressRef.current || armedRef.current) event.preventDefault()
-            }}
-          >
-            {Array.from({ length: 25 }).map((_, index) => (
-              <div
-                key={`grid-${index}`}
-                className={styles.hourLine}
-                style={{ top: `${(index * 60 * 100) / MINUTES_PER_DAY}%` }}
-              >
-                <span data-hidden={liveClock && Math.abs(index * 60 - currentTime) / minutesPerPixel < NOW_LABEL_CLEARANCE_PX ? 'true' : undefined}>
-                  {`${index.toString().padStart(2, '0')}:00`}
-                </span>
-              </div>
-            ))}
-
-            <div className={`ob-board-task-layer ${styles.taskLayer}`}>
-              {(() => {
-                const items = tasks.map((task, index) => {
-                  const stored = { start: parseTime(task.startTime), duration: task.durationMinutes }
-                  const shown = positionOf(task)
-                  // endTime wraps past midnight (22:00 + 8h → 06:00), so the duration comes from durationMinutes (F011).
-                  return { task, index, start: shown.start, duration: shown.duration, storedStart: stored.start, storedDuration: stored.duration, segments: taskSegments(shown.start, shown.duration) }
-                })
-                // The dragged task floats full width on top and stays out of the lanes, so the
-                // other tasks never shift sideways during a drag. Lanes are worked out again after the drop.
-                const lanes = layoutLanes(
-                  items
-                    .filter((item) => item.task.id !== drag?.taskId)
-                    .flatMap((item) =>
-                      item.segments.map((segment) => ({ key: `${item.task.id}-${segment.part}`, start: segment.start, end: segment.end })),
-                    ),
-                )
-                // A card stops 2px short of the task that starts where it ends.
-                const segmentStarts = new Set(items.flatMap((item) => item.segments.map((segment) => segment.start)))
-                return items.flatMap(({ task, index, start: taskStartTime, duration: taskDuration, storedStart: storedStartTime, storedDuration, segments }) => {
-                const isDragging = drag !== null && drag.taskId === task.id
-                const isTogglingThis = isToggling.has(task.id)
-                const isDone = onToggleComplete
-                  ? (isTogglingThis ? Boolean(completedTasks[index]) : Boolean(task.completed))
-                  : Boolean(completedTasks[index])
-
-                return segments.map((segment, segmentIndex) => {
-                  const { part } = segment
-                  const top = (segment.start * 100) / MINUTES_PER_DAY
-                  const height = ((segment.end - segment.start) * 100) / MINUTES_PER_DAY
-                  const { lane, lanes: laneCount } = lanes.get(`${task.id}-${part}`) ?? { lane: 0, lanes: 1 }
-                  // Otherwise it covers its hour lines by 1px at both ends.
-                  const overhang = segmentStarts.has(segment.end) ? -2 : 2
-                  const heightPx = (segment.end - segment.start) / minutesPerPixel + overhang
-                  const isNow = liveClock && currentTime >= segment.start && currentTime < segment.end
-
-                  return (
-                  <TaskBlock
-                    key={`${task.id}-${part}`}
-                    ref={part === 'main' ? (element) => {
-                      mainPartsRef.current.set(task.id, element)
-                      return () => {
-                        mainPartsRef.current.delete(task.id)
-                      }
-                    } : undefined}
-                    task={task}
-                    part={part}
-                    start={taskStartTime}
-                    duration={taskDuration}
-                    minutesLeft={isNow ? (taskStartTime + taskDuration - currentTime + MINUTES_PER_DAY) % MINUTES_PER_DAY : undefined}
-                    layout={taskLayout(heightPx)}
-                    isPhone={isPhone}
-                    isDone={isDone}
-                    isDragging={isDragging}
-                    isBlocked={isDragging && blocked}
-                    isToggling={isTogglingThis}
-                    style={{
-                      top: `calc(${top}% - 1px)`,
-                      height: `calc(${height}% + ${overhang}px)`,
-                      left: `${(lane * 100) / laneCount}%`,
-                      width: lane < laneCount - 1 ? `calc(${100 / laneCount}% - 2px)` : `${100 / laneCount}%`,
-                      ...resolveTaskColor(task.color, palette),
-                    }}
-                    onOpen={() => {
-                      if (!isPending) onRequestEditTask?.(task)
-                    }}
-                    onPress={(event, mode) => beginPress(event, mode, task, storedStartTime, storedDuration)}
-                    onPointerMove={handleDragPointerMove}
-                    onPointerUp={handleDragPointerUp}
-                    onPointerCancel={handleDragPointerCancel}
-                    onToggleDone={showCompletion && part === 'main' ? (event) => toggleTaskCompletion(task, index, event) : undefined}
-                    hasResizeHandle={segmentIndex === segments.length - 1}
-                  />
-                  )
-                })
-                })
-              })()}
-            </div>
-
-            {dropDraft && dropStart !== null && (
-              <div className={`ob-board-task-layer ${styles.taskLayer}`} style={{ pointerEvents: 'none' }} aria-hidden="true">
+        <div className={styles.split}>
+          {beside}
+          {/* Focusable so the keyboard can scroll an empty day. */}
+          <div ref={setScrollContainer} className="ob-board-scroll" tabIndex={0}>
+            <div
+              ref={trackRef}
+              className={[
+                styles.track,
+                pushMode ? styles.pushMode : ''
+              ].filter(Boolean).join(' ')}
+              style={{ height: `${boardHeightPx}px` }}
+              data-saving={isPending ? 'true' : undefined}
+              onClick={handleTrackClick}
+              onDragOver={handleDraftOver}
+              onDragLeave={handleDraftLeave}
+              onDrop={handleDraftDrop}
+              onContextMenu={(event) => {
+                // A long press must not open the browser menu while it waits to become a drag.
+                if (pressRef.current || armedRef.current) event.preventDefault()
+              }}
+            >
+              {Array.from({ length: 25 }).map((_, index) => (
                 <div
-                  className={styles.dropGhost}
-                  style={{ top: `${(dropStart * 100) / MINUTES_PER_DAY}%`, height: `${(dropDraft.durationMinutes * 100) / MINUTES_PER_DAY}%` }}
+                  key={`grid-${index}`}
+                  className={styles.hourLine}
+                  style={{ top: `${(index * 60 * 100) / MINUTES_PER_DAY}%` }}
                 >
-                  {formatTime(dropStart)} to {formatTime(dropStart + dropDraft.durationMinutes)}
+                  <span data-hidden={liveClock && Math.abs(index * 60 - currentTime) / minutesPerPixel < NOW_LABEL_CLEARANCE_PX ? 'true' : undefined}>
+                    {`${index.toString().padStart(2, '0')}:00`}
+                  </span>
                 </div>
-              </div>
-            )}
+              ))}
 
-            {draggedShown && (() => {
-              // While dragging: start and end times and the duration in the time column (F017, resources/drag-time-indicator.png).
-              const { start, duration } = draggedShown
-              const end = start + duration
-              // A task past midnight ends on the next day's top part (F011).
-              const endPosition = end > MINUTES_PER_DAY ? end - MINUTES_PER_DAY : end
-              const middle = (start + Math.min(end, MINUTES_PER_DAY)) / 2
-              const at = (minutes: number) => ({ top: `${(minutes * 100) / MINUTES_PER_DAY}%` })
-              const mark = (minutes: number, label: string) => (
-                <div className={styles.dragMark} style={at(minutes)}>
-                  <span>{label}</span>
+              <div className={`ob-board-task-layer ${styles.taskLayer}`}>
+                {(() => {
+                  const items = tasks.map((task, index) => {
+                    const stored = { start: parseTime(task.startTime), duration: task.durationMinutes }
+                    const shown = positionOf(task)
+                    // endTime wraps past midnight (22:00 + 8h → 06:00), so the duration comes from durationMinutes (F011).
+                    return { task, index, start: shown.start, duration: shown.duration, storedStart: stored.start, storedDuration: stored.duration, segments: taskSegments(shown.start, shown.duration) }
+                  })
+                  // The dragged task floats full width on top and stays out of the lanes, so the
+                  // other tasks never shift sideways during a drag. Lanes are worked out again after the drop.
+                  const lanes = layoutLanes(
+                    items
+                      .filter((item) => item.task.id !== drag?.taskId)
+                      .flatMap((item) =>
+                        item.segments.map((segment) => ({ key: `${item.task.id}-${segment.part}`, start: segment.start, end: segment.end })),
+                      ),
+                  )
+                  // A card stops 2px short of the task that starts where it ends.
+                  const segmentStarts = new Set(items.flatMap((item) => item.segments.map((segment) => segment.start)))
+                  return items.flatMap(({ task, index, start: taskStartTime, duration: taskDuration, storedStart: storedStartTime, storedDuration, segments }) => {
+                  const isDragging = drag !== null && drag.taskId === task.id
+                  const isTogglingThis = isToggling.has(task.id)
+                  const isDone = onToggleComplete
+                    ? (isTogglingThis ? Boolean(completedTasks[index]) : Boolean(task.completed))
+                    : Boolean(completedTasks[index])
+
+                  return segments.map((segment, segmentIndex) => {
+                    const { part } = segment
+                    const top = (segment.start * 100) / MINUTES_PER_DAY
+                    const height = ((segment.end - segment.start) * 100) / MINUTES_PER_DAY
+                    const { lane, lanes: laneCount } = lanes.get(`${task.id}-${part}`) ?? { lane: 0, lanes: 1 }
+                    // Otherwise it covers its hour lines by 1px at both ends.
+                    const overhang = segmentStarts.has(segment.end) ? -2 : 2
+                    const heightPx = (segment.end - segment.start) / minutesPerPixel + overhang
+                    const isNow = liveClock && currentTime >= segment.start && currentTime < segment.end
+
+                    return (
+                    <TaskBlock
+                      key={`${task.id}-${part}`}
+                      ref={part === 'main' ? (element) => {
+                        mainPartsRef.current.set(task.id, element)
+                        return () => {
+                          mainPartsRef.current.delete(task.id)
+                        }
+                      } : undefined}
+                      task={task}
+                      part={part}
+                      start={taskStartTime}
+                      duration={taskDuration}
+                      minutesLeft={isNow ? (taskStartTime + taskDuration - currentTime + MINUTES_PER_DAY) % MINUTES_PER_DAY : undefined}
+                      layout={taskLayout(heightPx)}
+                      isPhone={isPhone}
+                      isDone={isDone}
+                      isDragging={isDragging}
+                      isBlocked={isDragging && blocked}
+                      isToggling={isTogglingThis}
+                      style={{
+                        top: `calc(${top}% - 1px)`,
+                        height: `calc(${height}% + ${overhang}px)`,
+                        left: `${(lane * 100) / laneCount}%`,
+                        width: lane < laneCount - 1 ? `calc(${100 / laneCount}% - 2px)` : `${100 / laneCount}%`,
+                        ...resolveTaskColor(task.color, palette),
+                      }}
+                      onOpen={() => {
+                        if (!isPending) onRequestEditTask?.(task)
+                      }}
+                      onPress={(event, mode) => beginPress(event, mode, task, storedStartTime, storedDuration)}
+                      onPointerMove={handleDragPointerMove}
+                      onPointerUp={handleDragPointerUp}
+                      onPointerCancel={handleDragPointerCancel}
+                      onToggleDone={showCompletion && part === 'main' ? (event) => toggleTaskCompletion(task, index, event) : undefined}
+                      hasResizeHandle={segmentIndex === segments.length - 1}
+                    />
+                    )
+                  })
+                  })
+                })()}
+              </div>
+
+              {dropDraft && dropStart !== null && (
+                <div className={`ob-board-task-layer ${styles.taskLayer}`} style={{ pointerEvents: 'none' }} aria-hidden="true">
+                  <div
+                    className={styles.dropGhost}
+                    style={{ top: `${(dropStart * 100) / MINUTES_PER_DAY}%`, height: `${(dropDraft.durationMinutes * 100) / MINUTES_PER_DAY}%` }}
+                  >
+                    {formatTime(dropStart)} to {formatTime(dropStart + dropDraft.durationMinutes)}
+                  </div>
                 </div>
-              )
-              return (
+              )}
+
+              {draggedShown && (() => {
+                // While dragging: start and end times and the duration in the time column (F017, resources/drag-time-indicator.png).
+                const { start, duration } = draggedShown
+                const end = start + duration
+                // A task past midnight ends on the next day's top part (F011).
+                const endPosition = end > MINUTES_PER_DAY ? end - MINUTES_PER_DAY : end
+                const middle = (start + Math.min(end, MINUTES_PER_DAY)) / 2
+                const at = (minutes: number) => ({ top: `${(minutes * 100) / MINUTES_PER_DAY}%` })
+                const mark = (minutes: number, label: string) => (
+                  <div className={styles.dragMark} style={at(minutes)}>
+                    <span>{label}</span>
+                  </div>
+                )
+                return (
+                  <div aria-hidden="true">
+                    {mark(start, formatTime(start))}
+                    {mark(endPosition, formatTime(end))}
+                    <div className={styles.dragDuration} style={at(middle)}>{formatDuration(duration)}</div>
+                  </div>
+                )
+              })()}
+
+              {liveClock && (
                 <div aria-hidden="true">
-                  {mark(start, formatTime(start))}
-                  {mark(endPosition, formatTime(end))}
-                  <div className={styles.dragDuration} style={at(middle)}>{formatDuration(duration)}</div>
+                  <div className={styles.nowLine} style={{ top: `${(currentTime * 100) / MINUTES_PER_DAY}%` }} />
+                  <span className={styles.nowLabel} style={{ top: `${(currentTime * 100) / MINUTES_PER_DAY}%` }}>
+                    {formatTime(currentTime)}
+                  </span>
                 </div>
-              )
-            })()}
-
-            {liveClock && (
-              <div aria-hidden="true">
-                <div className={styles.nowLine} style={{ top: `${(currentTime * 100) / MINUTES_PER_DAY}%` }} />
-                <span className={styles.nowLabel} style={{ top: `${(currentTime * 100) / MINUTES_PER_DAY}%` }}>
-                  {formatTime(currentTime)}
-                </span>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
 

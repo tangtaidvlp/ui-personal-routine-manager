@@ -40,7 +40,7 @@ function TodoDeletionCard({ todos }: { todos: TodoDeletion[] }) {
   const isActionable = !isKept && remaining.length > 0
 
   return (
-    <section className={`ui-card ${styles.card}`} aria-label="Delete to-dos">
+    <section className={styles.card} aria-label="Delete to-dos">
       <p className={styles.title}>Delete these to-dos?</p>
       <ul className={styles.list}>
         {todos.map((todo) => (
@@ -49,7 +49,7 @@ function TodoDeletionCard({ todos }: { todos: TodoDeletion[] }) {
       </ul>
       {isActionable ? (
         <div className={styles.actions}>
-          <button type="button" className="ui-btn ui-btn-ghost" onClick={() => setIsKept(true)} disabled={isDeleting}>
+          <button type="button" className="ui-btn" onClick={() => setIsKept(true)} disabled={isDeleting}>
             Keep
           </button>
           <button type="button" className="ui-btn ui-btn-primary" onClick={handleDelete} disabled={isDeleting}>

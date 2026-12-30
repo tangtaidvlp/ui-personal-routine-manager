@@ -8,45 +8,55 @@ import { ApiError } from '../../../lib/api.ts'
 import { affectsTodos, useBuddyChanges } from '../../buddy-chat/utils/buddyChanges.ts'
 import { useTaskCategories } from '../../task-category/hooks/useTaskCategories.ts'
 import { fetchTodo } from '../api/todos.ts'
+import DoneTodos from '../components/DoneTodos.tsx'
 import ScheduleDialog from '../components/ScheduleDialog.tsx'
+import type { TodoActionHandlers } from '../components/TodoActions.tsx'
 import TodoEditDialog from '../components/TodoEditDialog.tsx'
+import TodoOptionsCard from '../components/TodoOptionsCard.tsx'
 import TodoQuickAdd from '../components/TodoQuickAdd.tsx'
 import TodoRow from '../components/TodoRow.tsx'
-import TodoToolbar, { type PageView, type TodoFilters } from '../components/TodoToolbar.tsx'
+import TodoRowMenu from '../components/TodoRowMenu.tsx'
+import TodoToolbar from '../components/TodoToolbar.tsx'
 import { useDoneTodos } from '../hooks/useDoneTodos.ts'
 import { TODO_GONE, useTodos } from '../hooks/useTodos.ts'
-import type { Todo, TodoRequest } from '../types/todo.ts'
-import { todoCheckId, todoEditId, todoScheduleId } from '../utils/todoElementIds.ts'
-import { todoLimitMessage } from '../utils/todoRules.ts'
-import { filterByCategory, OPEN_VIEWS, searchTodos, sortTodos, todosInView, type TodoView } from '../utils/todoViews.ts'
+import type { Todo, TodoPriority, TodoRequest } from '../types/todo.ts'
+import { todoCheckId, todoEditId } from '../utils/todoElementIds.ts'
+import { todoLimitMessage, toTodoRequest } from '../utils/todoRules.ts'
+import { applyFilters, countActiveFilters, DEFAULT_FILTERS, OPEN_VIEWS, todosInView, type TodoView } from '../utils/todoViews.ts'
 import styles from './TodoPage.module.css'
 
 const QUICK_ADD_ID = 'todo-quick-add'
+const FILTER_ID = 'todo-filter'
 
 const errorMessage = (err: unknown, fallback: string) => (err instanceof ApiError ? err.message : fallback)
 
-/** To-do list (specs/F030-todo-list). `?open=<id>` opens that to-do's dialog. */
+/** To-do list (specs/F030-todo-list, specs/F037-todo). `?open=<id>` opens that to-do's dialog. */
 function TodoPage() {
-  const { user } = useShellContext()
+  const { user, isMobile } = useShellContext()
   const userId = user?.id
   const today = useToday()
   const { todos, limit, status, retry, refresh, create, update, setDone, schedule, unschedule, remove } = useTodos(userId)
   const { categories, status: categoriesStatus, reload: reloadCategories } = useTaskCategories(userId)
-  const [view, setView] = useState<PageView>('ALL')
-  const done = useDoneTodos(userId, view === 'DONE')
-  const [filters, setFilters] = useState<TodoFilters>({ query: '', categoryId: '', sort: 'due' })
+  const [filters, setFilters] = useState(DEFAULT_FILTERS)
+  const [isFilterOpen, setIsFilterOpen] = useState(false)
+  const [isDoneOpen, setIsDoneOpen] = useState(false)
+  // Once loaded it stays up to date while folded, so its count is never stale.
+  const [hasOpenedDone, setHasOpenedDone] = useState(false)
+  const done = useDoneTodos(userId, hasOpenedDone)
   const [editing, setEditing] = useState<Todo | null>(null)
   const [scheduling, setScheduling] = useState<Todo | null>(null)
   const [pendingDelete, setPendingDelete] = useState<Todo | null>(null)
+  const [optionsId, setOptionsId] = useState<string | null>(null)
   const [pageError, setPageError] = useState<string | null>(null)
   const [isDeleting, startDeleting] = useTransition()
   const [searchParams, setSearchParams] = useSearchParams()
   const openId = searchParams.get('open')
   const focusTargetsRef = useRef<string[] | null>(null)
 
-  const visible =
-    view === 'DONE' ? done.todos : sortTodos(filterByCategory(searchTodos(todosInView(todos, view, today), filters.query), filters.categoryId), filters.sort)
+  const openTodos = applyFilters(todos, filters, today)
+  const shown = isDoneOpen ? [...openTodos, ...done.todos] : openTodos
   const counts = Object.fromEntries(OPEN_VIEWS.map(({ id }) => [id, todosInView(todos, id, today).length])) as Record<TodoView, number>
+  const activeFilters = countActiveFilters(filters)
 
   useBuddyChanges((changes) => {
     if (!affectsTodos(changes)) return
@@ -64,8 +74,8 @@ function TodoPage() {
   })
 
   const focusNeighbourOf = (todoId: string) => {
-    const index = visible.findIndex((todo) => todo.id === todoId)
-    const neighbours = [visible[index + 1], visible[index - 1]].filter(Boolean)
+    const index = shown.findIndex((todo) => todo.id === todoId)
+    const neighbours = [shown[index + 1], shown[index - 1]].filter(Boolean)
     focusTargetsRef.current = [...neighbours.map((todo) => todoCheckId(todo.id)), QUICK_ADD_ID]
   }
 
@@ -103,7 +113,7 @@ function TodoPage() {
   }
 
   const closeSchedule = () => {
-    if (scheduling) focusTargetsRef.current = [todoScheduleId(scheduling.id), QUICK_ADD_ID]
+    if (scheduling) focusTargetsRef.current = [todoEditId(scheduling.id), QUICK_ADD_ID]
     setScheduling(null)
   }
 
@@ -130,6 +140,16 @@ function TodoPage() {
     closeDialog()
   }
 
+  const handleChangePriority = async (todo: Todo, priority: TodoPriority | null) => {
+    try {
+      await update(todo.id, { ...toTodoRequest(todo), priority })
+      setPageError(null)
+      done.reload()
+    } catch (err) {
+      handleWriteError(err, "Couldn't update the to-do. Please try again.")
+    }
+  }
+
   const handleToggleDone = async (todo: Todo) => {
     focusNeighbourOf(todo.id)
     try {
@@ -154,88 +174,120 @@ function TodoPage() {
         handleWriteError(err, "Couldn't delete the to-do. Please try again.")
       }
       setPendingDelete(null)
+      // Deleted from its own dialog: that closes too.
+      if (editing?.id === todo.id) {
+        setEditing(null)
+        if (openId) clearOpenParam()
+      }
     })
   }
 
-  const emptyText = view === 'ALL' && todos.length === 0 ? "You haven't added any to-dos yet." : 'No to-dos here.'
-  const isDoneView = view === 'DONE'
+  const actions: TodoActionHandlers = {
+    onChangePriority: (todo, priority) => void handleChangePriority(todo, priority),
+    onSchedule: setScheduling,
+    onEdit: setEditing,
+    onDelete: setPendingDelete,
+  }
+
+  const renderRow = (todo: Todo) => (
+    <TodoRow
+      key={todo.id}
+      todo={todo}
+      today={today}
+      categoryName={categories.find((category) => category.id === todo.categoryId)?.name}
+      onToggleDone={handleToggleDone}
+      onEdit={setEditing}
+      menu={<TodoRowMenu todo={todo} isMobile={isMobile} onOpenCard={(picked) => setOptionsId(picked.id)} {...actions} />}
+    />
+  )
+
+  const quickAdd =
+    status === 'ready' ? (
+      <div className={styles.add}>
+        <TodoQuickAdd inputId={QUICK_ADD_ID} onAdd={handleAdd} />
+        {todos.length >= limit ? <p className={styles.note}>{todoLimitMessage(limit)}</p> : null}
+      </div>
+    ) : null
 
   return (
     <>
-      <PageHeader>
+      <PageHeader
+        actions={
+          status === 'ready' ? (
+            <button
+              type="button"
+              className="ui-btn ui-btn-ghost"
+              aria-expanded={isFilterOpen}
+              aria-controls={isFilterOpen ? FILTER_ID : undefined}
+              onClick={() => setIsFilterOpen(!isFilterOpen)}
+            >
+              Filter
+              {activeFilters > 0 ? (
+                <span className={styles.badge}>
+                  {activeFilters}
+                  <span className="visually-hidden"> active</span>
+                </span>
+              ) : null}
+            </button>
+          ) : undefined
+        }
+      >
         <h1>To-do</h1>
       </PageHeader>
-      <div className={styles.page}>
-        {pageError ? (
-          <p className={styles.error} role="alert">
-            {pageError}
-          </p>
-        ) : null}
-
-        {status === 'loading' ? (
-          <p className={styles.note} role="status">
-            Loading to-dos…
-          </p>
-        ) : null}
-
-        {status === 'error' ? (
-          <div className={styles.loadError} role="alert">
-            <span>Couldn&apos;t load your to-dos.</span>
-            <button type="button" className="ui-btn ui-btn-ghost" onClick={retry}>
-              Retry
-            </button>
+      <section className={styles.page} aria-label="Your to-dos">
+        {isFilterOpen && status === 'ready' ? (
+          <div className={styles.filter}>
+            <TodoToolbar id={FILTER_ID} counts={counts} filters={filters} categories={categories} onFiltersChange={setFilters} />
           </div>
         ) : null}
+        {/* Phones: the field sits at the bottom, above the tabs. */}
+        {isMobile ? null : quickAdd}
 
-        {status === 'ready' ? (
-          <section className={`ui-card ${styles.card}`} aria-label="Your to-dos">
-            <TodoQuickAdd inputId={QUICK_ADD_ID} onAdd={handleAdd} />
-            {todos.length >= limit ? <p className={styles.note}>{todoLimitMessage(limit)}</p> : null}
+        <div className={styles.scroll}>
+          {pageError ? (
+            <p className={styles.error} role="alert">
+              {pageError}
+            </p>
+          ) : null}
 
-            <TodoToolbar view={view} counts={counts} filters={filters} categories={categories} onViewChange={setView} onFiltersChange={setFilters} />
+          {status === 'loading' ? (
+            <p className={styles.note} role="status">
+              Loading to-dos…
+            </p>
+          ) : null}
 
-            {isDoneView && done.hasFailed ? (
-              <div className={styles.loadError} role="alert">
-                <span>Couldn&apos;t load your done to-dos.</span>
-                <button type="button" className="ui-btn ui-btn-ghost" onClick={done.reload}>
-                  Retry
-                </button>
-              </div>
-            ) : null}
-
-            {isDoneView && done.isLoading ? (
-              <p className={styles.note} role="status">
-                Loading done to-dos…
-              </p>
-            ) : null}
-
-            {visible.length === 0 && !(isDoneView && (done.isLoading || done.hasFailed)) ? <p className={styles.note}>{emptyText}</p> : null}
-
-            {visible.length > 0 ? (
-              <ul className={styles.list}>
-                {visible.map((todo) => (
-                  <TodoRow
-                    key={todo.id}
-                    todo={todo}
-                    today={today}
-                    categoryName={categories.find((category) => category.id === todo.categoryId)?.name}
-                    onToggleDone={handleToggleDone}
-                    onEdit={setEditing}
-                    onDelete={setPendingDelete}
-                    onSchedule={setScheduling}
-                  />
-                ))}
-              </ul>
-            ) : null}
-
-            {isDoneView && done.hasMore ? (
-              <button type="button" className="ui-btn" onClick={done.showMore} disabled={done.isLoading}>
-                Show more
+          {status === 'error' ? (
+            <div className={styles.loadError} role="alert">
+              <span>Couldn&apos;t load your to-dos.</span>
+              <button type="button" className="ui-btn" onClick={retry}>
+                Retry
               </button>
-            ) : null}
-          </section>
-        ) : null}
-      </div>
+            </div>
+          ) : null}
+
+          {status === 'ready' ? (
+            <>
+              {openTodos.length > 0 ? <ul className={styles.list}>{openTodos.map(renderRow)}</ul> : null}
+              {openTodos.length === 0 ? <p className={styles.note}>{todos.length === 0 ? 'Nothing to do yet.' : 'No to-dos here.'}</p> : null}
+              <DoneTodos
+                isOpen={isDoneOpen}
+                onToggle={() => {
+                  setIsDoneOpen(!isDoneOpen)
+                  setHasOpenedDone(true)
+                }}
+                done={done}
+                renderRow={renderRow}
+              />
+            </>
+          ) : null}
+        </div>
+
+        {isMobile ? quickAdd : null}
+      </section>
+
+      {isMobile ? (
+        <TodoOptionsCard todo={[...todos, ...done.todos].find((todo) => todo.id === optionsId)} onClose={() => setOptionsId(null)} {...actions} />
+      ) : null}
 
       {editing ? (
         <TodoEditDialog
@@ -245,6 +297,7 @@ function TodoPage() {
           hasCategoriesError={categoriesStatus === 'error'}
           onRetryCategories={reloadCategories}
           onSave={(request) => handleSave(editing, request)}
+          onDelete={() => setPendingDelete(editing)}
           onClose={closeDialog}
         />
       ) : null}

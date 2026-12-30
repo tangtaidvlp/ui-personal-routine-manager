@@ -17,6 +17,7 @@ export {
   PanelLeftIcon,
   PanelRightIcon,
   PlusIcon,
+  PencilIcon,
   PushDownIcon,
   RedoIcon,
   RepeatIcon,
@@ -33,5 +34,7 @@ export {
   ChevronsUpDownIcon,
   PlayCircleIcon,
   XIcon,
+  FlagIcon,
+  TrashIcon,
 } from './Icons'
 export { BuddyFace, DefaultAvatar, MilosLogo } from './brand'

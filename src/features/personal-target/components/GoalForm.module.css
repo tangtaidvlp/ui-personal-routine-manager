@@ -1,0 +1,37 @@
+.goal {
+  font-weight: var(--font-weight-semibold);
+}
+
+.goal::placeholder {
+  font-weight: var(--font-weight-regular);
+}
+
+.left {
+  align-self: flex-end;
+  font-size: var(--font-size-xs);
+}
+
+.review {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-soft);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.review p {
+  margin: 0;
+}
+
+.strong {
+  font-weight: var(--font-weight-semibold);
+}
+
+.help {
+  color: var(--color-text-secondary);
+}

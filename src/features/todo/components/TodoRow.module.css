@@ -1,58 +1,152 @@
 .row {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-subtle);
+  align-items: center;
+  gap: var(--space-2);
   min-width: 0;
+  min-height: 56px;
+  padding: 6px var(--space-2) 6px var(--space-1);
+  border-radius: var(--radius-task);
+  background: var(--color-accent-soft);
 }
 
+.row[data-priority='HIGH'] {
+  background: var(--color-priority-high-bg);
+}
+
+.row[data-priority='MEDIUM'] {
+  background: var(--color-priority-medium-bg);
+}
+
+.row[data-priority='LOW'] {
+  background: var(--color-priority-low-bg);
+}
+
+.row[data-done] {
+  background: transparent;
+}
+
+/* A round tick in a 44px target. */
 .check {
+  display: grid;
   flex-shrink: 0;
-  width: 24px;
-  height: 24px;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   margin: 0;
-  accent-color: var(--color-accent);
+  border-radius: var(--radius-task);
+  appearance: none;
   cursor: pointer;
 }
 
+.check::before,
+.check::after {
+  content: '';
+  grid-area: 1 / 1;
+}
+
+.check::before {
+  width: 22px;
+  height: 22px;
+  border: 1.2px solid var(--color-border-strong);
+  border-radius: 50%;
+  background: var(--color-bg-surface);
+}
+
+.check:checked::before {
+  border-color: var(--color-text-secondary);
+  background: var(--color-text-secondary);
+}
+
+.check:checked::after {
+  width: 5px;
+  height: 10px;
+  margin-bottom: 2px;
+  border: solid var(--color-bg-surface);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* The quiet texts drop under the title when there is no room beside it. */
 .body {
-  flex: 1 1 180px;
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-3);
   min-width: 0;
 }
 
 .title {
-  margin: 0;
+  flex: 1 1 140px;
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--space-1) 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
   color: var(--color-text-primary);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: 20px;
+  text-align: left;
   overflow-wrap: anywhere;
+  cursor: pointer;
 }
 
-.title[data-done] {
-  text-decoration: line-through;
+.row[data-done] .title {
   color: var(--color-text-secondary);
+  text-decoration: line-through;
 }
 
 .meta {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
-  margin-top: var(--space-1);
-  font-size: var(--font-size-xs);
+  column-gap: var(--space-3);
+  min-width: 0;
   color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
+}
+
+.meta:empty {
+  display: none;
 }
 
 .overdue {
   color: var(--color-danger);
-  font-weight: var(--font-weight-bold);
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-left: auto;
+.flag {
+  display: grid;
+  flex-shrink: 0;
+}
+
+.row[data-priority='HIGH'] .flag {
+  color: var(--color-priority-high);
+}
+
+.row[data-priority='MEDIUM'] .flag {
+  color: var(--color-priority-medium);
+}
+
+.row[data-priority='LOW'] .flag {
+  color: var(--color-priority-low);
+}
+
+.menu {
+  flex-shrink: 0;
+}
+
+/* With a mouse, "…" shows only while it is wanted. */
+@media (hover: hover) {
+  .menu {
+    opacity: 0;
+  }
+
+  .row:hover .menu,
+  .row:focus-within .menu,
+  .menu:has([aria-expanded='true']) {
+    opacity: 1;
+  }
 }

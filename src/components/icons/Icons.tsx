@@ -66,6 +66,15 @@ export function PlusIcon(props: IconProps) {
   )
 }
 
+/** Write. */
+export function PencilIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4 20l1.2-4.7L16.1 4.4a1.7 1.7 0 0 1 2.4 0l1.1 1.1a1.7 1.7 0 0 1 0 2.4L8.7 18.8zM13.8 6.7l3.5 3.5" />
+    </Icon>
+  )
+}
+
 /** Zoom out. */
 export function MinusIcon(props: IconProps) {
   return (
@@ -298,6 +307,23 @@ export function MoreIcon(props: IconProps) {
   return (
     <Icon variant="fill" {...props}>
       <path d="M5.5 10.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zM12 10.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zM18.5 10.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z" />
+    </Icon>
+  )
+}
+
+/** Priority. Filled unless `fill="none"`. */
+export function FlagIcon(props: IconProps) {
+  return (
+    <Icon fill="currentColor" {...props}>
+      <path d="M6 21V4M6 5h11l-2.500 4 2.500 4H6" />
+    </Icon>
+  )
+}
+
+export function TrashIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M5 7h14M9.500 7V4.500h5V7M7 7l1 12.500h8L17 7" />
     </Icon>
   )
 }

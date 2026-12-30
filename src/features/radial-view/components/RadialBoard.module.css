@@ -2,6 +2,12 @@
   min-width: 0;
 }
 
+.split {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
 .body {
   position: relative;
   isolation: isolate;

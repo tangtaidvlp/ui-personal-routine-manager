@@ -1,66 +1,64 @@
 import type { TaskCategory } from '../../task-category/types/taskCategory.ts'
-import { OPEN_VIEWS, type TodoSort, type TodoView } from '../utils/todoViews.ts'
+import { countActiveFilters, DEFAULT_FILTERS, OPEN_VIEWS, type TodoFilters, type TodoSort, type TodoView } from '../utils/todoViews.ts'
 import styles from './TodoToolbar.module.css'
 
-export type PageView = TodoView | 'DONE'
-
-export type TodoFilters = { query: string; categoryId: string; sort: TodoSort }
-
 type TodoToolbarProps = {
-  view: PageView
+  id: string
   counts: Record<TodoView, number>
   filters: TodoFilters
   categories: TaskCategory[]
-  onViewChange: (view: PageView) => void
   onFiltersChange: (filters: TodoFilters) => void
 }
 
-/** View buttons; search, category and sort for the open views. */
-function TodoToolbar({ view, counts, filters, categories, onViewChange, onFiltersChange }: TodoToolbarProps) {
-  const views: { id: PageView; label: string; count?: number }[] = [
-    ...OPEN_VIEWS.map((item) => ({ ...item, count: counts[item.id] })),
-    { id: 'DONE', label: 'Done' },
-  ]
-
+/** What "Filter" opens: views, search, category and sort of the open to-dos. */
+function TodoToolbar({ id, counts, filters, categories, onFiltersChange }: TodoToolbarProps) {
   return (
-    <>
-      <div className={styles.views} role="group" aria-label="Views">
-        {views.map(({ id, label, count }) => (
-          <button key={id} type="button" className={view === id ? 'ui-btn is-active' : 'ui-btn'} aria-pressed={view === id} onClick={() => onViewChange(id)}>
-            {label}
-            {count === undefined ? null : <span className={styles.count}>{count}</span>}
+    <div id={id} className={styles.filters} role="group" aria-label="Filter">
+      <div className={`ui-segmented ${styles.views}`} role="group" aria-label="Views">
+        {OPEN_VIEWS.map((view) => (
+          <button
+            key={view.id}
+            type="button"
+            className={`ui-segmented-btn ${styles.view}`}
+            aria-pressed={filters.view === view.id}
+            onClick={() => onFiltersChange({ ...filters, view: view.id })}
+          >
+            {view.label} <span className={styles.count}>{counts[view.id]}</span>
           </button>
         ))}
       </div>
-      {view === 'DONE' ? null : (
-        <div className={styles.filters}>
-          <label className={styles.field}>
-            <span>Search</span>
-            <input type="search" className={styles.control} value={filters.query} onChange={(event) => onFiltersChange({ ...filters, query: event.target.value })} />
-          </label>
-          <label className={styles.field}>
-            <span>Category</span>
-            <select className={styles.control} value={filters.categoryId} onChange={(event) => onFiltersChange({ ...filters, categoryId: event.target.value })}>
-              <option value="">All categories</option>
-              {categories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className={styles.field}>
-            <span>Sort by</span>
-            <select className={styles.control} value={filters.sort} onChange={(event) => onFiltersChange({ ...filters, sort: event.target.value as TodoSort })}>
-              <option value="due">Due date</option>
-              <option value="priority">Priority</option>
-              <option value="created">Created</option>
-              <option value="title">Title</option>
-            </select>
-          </label>
-        </div>
-      )}
-    </>
+      <div className={styles.fields}>
+        <label className={styles.field}>
+          <span>Search</span>
+          <input type="search" value={filters.query} onChange={(event) => onFiltersChange({ ...filters, query: event.target.value })} />
+        </label>
+        <label className={styles.field}>
+          <span>Category</span>
+          <select value={filters.categoryId} onChange={(event) => onFiltersChange({ ...filters, categoryId: event.target.value })}>
+            <option value="">All categories</option>
+            {categories.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className={styles.field}>
+          <span>Sort by</span>
+          <select value={filters.sort} onChange={(event) => onFiltersChange({ ...filters, sort: event.target.value as TodoSort })}>
+            <option value="priority">Priority</option>
+            <option value="due">Due date</option>
+            <option value="created">Created</option>
+            <option value="title">Title</option>
+          </select>
+        </label>
+      </div>
+      {countActiveFilters(filters) > 0 ? (
+        <button type="button" className={`ui-btn ui-btn-ghost ${styles.clear}`} onClick={() => onFiltersChange(DEFAULT_FILTERS)}>
+          Clear
+        </button>
+      ) : null}
+    </div>
   )
 }
 
