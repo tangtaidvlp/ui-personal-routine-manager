@@ -18,7 +18,7 @@ import SettingsSaveNotice from '../features/settings/components/SettingsSaveNoti
 
 function LoadingScreen() {
   return (
-    <div className="page" style={{ justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
       <div style={{ color: 'var(--color-accent)', fontSize: '18px', display: 'flex', alignItems: 'center', gap: '8px' }}>
         <svg className="spinner" viewBox="0 0 24 24" style={{ width: '32px', height: '32px' }}>
           <circle className="path" cx="12" cy="12" r="10" fill="none" strokeWidth="3" />
