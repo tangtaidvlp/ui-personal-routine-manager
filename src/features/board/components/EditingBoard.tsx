@@ -2,7 +2,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent, type PointerEvent } from 'react'
 import styles from './EditingBoard.module.css'
 import ConfirmDialog from '../../../components/ConfirmDialog.tsx'
-import { CheckIcon, ChecklistIcon } from '../../../components/icons/index.ts'
 import { formatDuration } from '../../../utils/formatDuration.ts'
 import {
   minutesForScrollTop,
@@ -28,6 +27,7 @@ import BoardToolbar from './BoardToolbar.tsx'
 import { TASK_DRAFT_DRAG_TYPE, type BoardProps, type BoardTask } from '../types/board.ts'
 import { categoryName } from '../../task-category/utils/categoryName.ts'
 import DayCategoryBar from './DayCategoryBar.tsx'
+import TaskBlock from './TaskBlock.tsx'
 
 const MINUTES_PER_DAY = 1440
 const BASE_BOARD_HEIGHT_PX = 2400
@@ -504,7 +504,7 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
                   const { lane, lanes: laneCount } = lanes.get(`${task.id}-${part}`) ?? { lane: 0, lanes: 1 }
 
                   return (
-                  <div
+                  <TaskBlock
                     key={`${task.id}-${part}`}
                     ref={part === 'main' ? (element) => {
                       mainPartsRef.current.set(task.id, element)
@@ -512,21 +512,14 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
                         mainPartsRef.current.delete(task.id)
                       }
                     } : undefined}
-                    data-part={part}
-                    data-blocked={isDragging && blocked ? 'true' : undefined}
-                    onPointerDown={(event) => beginPress(event, 'move', task, storedStartTime, storedDuration)}
-                    onPointerMove={handleDragPointerMove}
-                    onPointerUp={handleDragPointerUp}
-                    onPointerCancel={handleDragPointerCancel}
-                    onClick={(event) => event.stopPropagation()}
-                    className={[
-                      'ob-board-task',
-                      isDone ? 'is-done' : '',
-                      isActive ? 'is-active is-current' : '',
-                      isDragging ? 'is-dragging' : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
+                    task={task}
+                    part={part}
+                    timeText={`${formatTime(taskStartTime)} – ${formatTime(taskEndTime)} · ${formatDuration(taskDuration)}${category ? ` · ${category}` : ''}`}
+                    isDone={isDone}
+                    isNow={isActive}
+                    isDragging={isDragging}
+                    isBlocked={isDragging && blocked}
+                    isToggling={isTogglingThis}
                     style={{
                       top: `${top}%`,
                       height: `${height}%`,
@@ -535,74 +528,14 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
                       right: 'auto',
                       ...resolveTaskColor(task.color, palette),
                     }}
-                  >
-                    <div className={styles.taskContent}>
-                      <span className="ob-board-task-name">
-                        {task.todoId ? <ChecklistIcon size={12} title="From your to-do list" className={styles.todoMark} /> : null}
-                        {task.name}
-                      </span>
-                      <span className="ob-board-task-time">
-                        {formatTime(taskStartTime)} – {formatTime(taskEndTime)} · {formatDuration(taskDuration)}
-                        {category ? ` · ${category}` : ''}
-                      </span>
-                    </div>
-
-                    {showCompletion && part === 'main' && (
-                    <button
-                      type="button"
-                      onClick={(event) => toggleTaskCompletion(task, index, event)}
-                      onPointerDown={(event) => event.stopPropagation()}
-                      className={[
-                        styles.taskCheck,
-                        isDone ? styles.checked : '',
-                        isTogglingThis ? styles.toggling : '',
-                      ]
-                        .filter(Boolean)
-                        .join(' ')}
-                      aria-label={isDone ? 'Mark as incomplete' : 'Mark as done'}
-                      disabled={isTogglingThis}
-                    >
-                      {isTogglingThis ? '…' : isDone ? <CheckIcon size={14} strokeWidth={3} /> : null}
-                    </button>
-                    )}
-
-                    {onRequestDeleteTask && part === 'main' && (
-                      <button
-                        type="button"
-                        className="ob-board-task-delete"
-                        onClick={(event) => {
-                          event.stopPropagation()
-                          setDeleteConfirmTask(task)
-                        }}
-                        onPointerDown={(event) => event.stopPropagation()}
-                        aria-label={`Delete ${task.name}`}
-                        title="Delete task"
-                      >
-                        ✕
-                      </button>
-                    )}
-
-                    {segmentIndex === segments.length - 1 && (
-                    <div
-                      className="ob-board-task-resize-handle"
-                      onPointerDown={(event) => beginPress(event, 'resize', task, storedStartTime, storedDuration)}
-                      onPointerMove={(event) => {
-                        event.stopPropagation()
-                        handleDragPointerMove(event)
-                      }}
-                      onPointerUp={(event) => {
-                        event.stopPropagation()
-                        handleDragPointerUp(event)
-                      }}
-                      onPointerCancel={(event) => {
-                        event.stopPropagation()
-                        handleDragPointerCancel(event)
-                      }}
-                      onClick={(event) => event.stopPropagation()}
-                      aria-hidden="true"
-                    />
-                    )}
-                  </div>
+                    onPress={(event, mode) => beginPress(event, mode, task, storedStartTime, storedDuration)}
+                    onPointerMove={handleDragPointerMove}
+                    onPointerUp={handleDragPointerUp}
+                    onPointerCancel={handleDragPointerCancel}
+                    onToggleDone={showCompletion && part === 'main' ? (event) => toggleTaskCompletion(task, index, event) : undefined}
+                    onDelete={onRequestDeleteTask && part === 'main' ? () => setDeleteConfirmTask(task) : undefined}
+                    hasResizeHandle={segmentIndex === segments.length - 1}
+                  />
                   )
                 })
                 })

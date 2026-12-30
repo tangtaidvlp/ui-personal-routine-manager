@@ -32,42 +32,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.taskContent {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.taskCheck {
-  width: 20px;
-  height: 20px;
-  padding: 0;
-  border-radius: 6px;
-  border: 1.5px solid var(--color-border-strong);
-  background: var(--color-bg-surface);
-  color: var(--color-text-on-accent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  margin-left: auto;
-  cursor: pointer;
-}
-
-.taskCheck.checked {
-  background: var(--color-success-muted);
-  border-color: var(--color-success-muted);
-}
-
-.taskCheck.toggling {
-  opacity: 0.6;
-  cursor: wait;
-}
-
-.taskCheck:disabled {
-  cursor: wait;
-}
-
 /* Saving: the drop shows at once, the board waits for the server (T002 R2). */
 .track[data-saving='true'] :global(.ob-board-task-layer) {
   pointer-events: none;
@@ -186,12 +150,7 @@
   }
 }
 
-/* F030: the mark on a block scheduled from a to-do, and the ghost while one is dragged in. */
-.todoMark {
-  margin-right: var(--space-1);
-  vertical-align: -1px;
-}
-
+/* F030: the ghost while a to-do is dragged in. */
 .dropGhost {
   position: absolute;
   left: 0;

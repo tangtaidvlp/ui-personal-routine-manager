@@ -1,0 +1,40 @@
+.taskContent {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.taskCheck {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1.5px solid var(--color-border-strong);
+  background: var(--color-bg-surface);
+  color: var(--color-text-on-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-left: auto;
+  cursor: pointer;
+}
+
+.taskCheck.checked {
+  background: var(--color-success-muted);
+  border-color: var(--color-success-muted);
+}
+
+.taskCheck.toggling {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.taskCheck:disabled {
+  cursor: wait;
+}
+
+.todoMark {
+  margin-right: var(--space-1);
+  vertical-align: -1px;
+}
