@@ -28,14 +28,14 @@ Testing Trophy (constitution Principle II): types and lint catch cheap bugs, uni
 | Static | Typos, wrong props, broken imports | Strict TypeScript (`tsc -b`), oxlint | `pnpm build`, `pnpm lint` |
 | Unit | Every pure function, reducer, schema or transformer, with edge cases (empty, null, zero, negative, malformed) | `*.test.ts` next to the code; Vitest in Node | `pnpm test` |
 | Component | Only complex widgets: multi-step flows, conditional forms, stateful lists. Not simple buttons, headers or static pages; existing simple tests stay, add no new ones | `*.test.tsx` next to the code; Testing Library; `// @vitest-environment jsdom` at the top | `pnpm test` |
-| E2E | About 10 core journeys (`e2e/*.spec.ts`): register/onboard/sign in-out, default and daily routine, reflection, settings, profile, Buddy | Playwright; see `.claude/rules/e2e.md` | `pnpm test:e2e` |
+| E2E | About 10 core journeys (`e2e/*.spec.ts`): register/onboard/sign in-out, default and daily routine, reflection, settings, profile, Buddy, accessibility | Playwright; see `.claude/rules/e2e.md` | `pnpm test:e2e` |
 
 Rules:
 - **Test user behaviour, not implementation.** Query by role, label or text (`getByRole`, `getByLabelText`, `getByText`). Never assert on internal state, hook calls or CSS classes.
 - **No snapshot tests.** Never create `.snap` files.
 - **Fake the backend at the feature's API module** with `vi.mock('../api/<module>.ts')` (example: `settings/hooks/useUserSettings.test.ts`). Don't mock custom hooks or child components; don't add MSW.
 - **No coverage targets.** Spend tests on core journeys (e2e) and pure logic (unit).
-- **Keep the targeted style checks:** `src/styles/contrast.test.ts` and `src/styles/noRawColors.test.ts`. Skip visual regression, Storybook interaction tests, full automated accessibility suites.
+- **Keep the targeted style checks:** `src/styles/contrast.test.ts` and `src/styles/noRawColors.test.ts`. Skip visual regression and Storybook interaction tests. The one accessibility suite is `e2e/accessibility.spec.ts`; add a new page or open state to it.
 - **Bug fixes start with a failing test** at the layer where the bug lives: unit (logic), component (widget), Playwright (journey).
 - **Workflow:** a built or changed feature updates its Playwright journey and adds unit tests for new logic. Before committing: `pnpm lint && pnpm test`, plus `pnpm test:e2e` for touched journeys.
 - `src/test/setupDom.ts` adds jest-dom matchers and cleanup only when a DOM exists. Test files are type-checked by `tsconfig.test.json` (`*.test.tsx`, `src/test/`, `e2e/`); `tsconfig.app.json` excludes them.
