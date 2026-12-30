@@ -9,6 +9,7 @@ import BoardToolbar from '../../board/components/BoardToolbar.tsx'
 import type { BoardProps, BoardTask } from '../../board/types/board.ts'
 import DayCategoryBar from '../../board/components/DayCategoryBar.tsx'
 import RadialDayChart from './RadialDayChart.tsx'
+import styles from './RadialBoard.module.css'
 
 /**
  * Drop-in for EditingBoard that shows the day as a 24-hour circle (specs/F016). Click a task to edit it, drag its arc to move it.
@@ -71,9 +72,9 @@ function RadialBoard<T extends BoardTask>({
   return (
     <>
       <DayCategoryBar tasks={tasks} categories={categories} />
-      <section className="ob-timeline-board rv-board" aria-label={label} aria-busy={session.pending}>
+      <section className={`ob-timeline-board ${styles.board}`} aria-label={label} aria-busy={session.pending}>
         {!isPhone && toolbar}
-        <div className="rv-body" ref={bodyRef}>
+        <div className={styles.body} ref={bodyRef}>
           <RadialDayChart
             tasks={tasks}
             categories={categories}

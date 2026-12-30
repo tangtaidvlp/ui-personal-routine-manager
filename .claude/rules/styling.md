@@ -12,7 +12,7 @@ Plain CSS, no framework. System font, no web font. Token contract: `specs/F031-t
 ## Three layers
 1. **Tokens** `src/styles/tokens.css`: primitives + semantic tokens, both themes. Use semantic tokens (`var(--color-accent)`, `var(--color-text-secondary)`), never a raw hex/rgb.
 2. **Primitives** `src/styles/base.css`: generic `.ui-*` classes (`.ui-btn`, `.ui-btn-primary`, `.ui-icon-btn`, `.ui-card`, `.ui-pill`, `.ui-segmented`, `.ui-notice`), no domain knowledge.
-3. **Component styles** (T001): `Foo.module.css` next to `Foo.tsx`, scoped by Vite CSS Modules. Move a component's rules out of `App.css` when you touch it; no big bang. Done so far: the board (`features/board/components/*.module.css`), `DateNav.module.css`, `PhoneCard.module.css`, the Buddy chat (`features/buddy-chat/components/*.module.css`), `RadialDayChart.module.css`.
+3. **Component styles** (T001): `Foo.module.css` next to `Foo.tsx`, scoped by Vite CSS Modules. Move a component's rules out of `App.css` when you touch it; what is still global is listed below.
 
 ## Shared controls
 - "Pick one" switch: `.ui-segmented` + `.ui-segmented-btn`; the picked part is `.active` or `aria-selected` / `aria-pressed` / `aria-checked="true"`.

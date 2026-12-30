@@ -1,4 +1,4 @@
-/** Pure label placement around the radial 24h clock (specs/F016 research R3). Angles: 0 = midnight at the top, clockwise. */
+/** Pure label placement around the radial 24h clock (specs/F016 research R3). Angles: 0 = the top, clockwise. */
 
 export type LabelSide = 'left' | 'right'
 export type LabelPlacement = { id: string; side: LabelSide; y: number }
@@ -14,14 +14,14 @@ type LabelOptions = {
   bottom: number
 }
 
-/** A label only switches to the other side when its angle is this close to midnight or noon (short leader). */
+/** A label only switches to the other side when its angle is this close to the top or bottom (short leader). */
 export const MAX_MOVE_DEGREES = 30
 
 /**
  * Right half (0–180°) labels go right, the rest left, each at the height of its angle on the ring.
  * A side with more labels than fit hands its labels nearest the top/bottom to the other side.
  * Overlapping labels form clusters centred on their ideal heights; a column is kept inside [top, bottom]
- * when it fits, else centred on that range (the caller grows the chart evenly).
+ * when it fits, else centred on that range (the caller sees they don't fit and lists them instead).
  */
 export function layoutLabels(items: { id: string; angle: number }[], opts: LabelOptions): LabelPlacement[] {
   const { cy, ringRadius, slotHeight, gap, top, bottom } = opts
@@ -88,6 +88,12 @@ export function layoutLabels(items: { id: string; angle: number }[], opts: Label
   }
 
   return labels.map(({ id, side, y }) => ({ id, side, y }))
+}
+
+/** False when a side had more labels than fit its range, so `layoutLabels` spilled past it. */
+export function fitsRange(placed: readonly { y: number }[], range: { slotHeight: number; top: number; bottom: number }): boolean {
+  const slack = 0.5 // rounding of the cluster averages
+  return placed.every(({ y }) => y >= range.top - slack && y + range.slotHeight <= range.bottom + slack)
 }
 
 /**

@@ -41,12 +41,12 @@ test('Today circle view', async ({ page }) => {
   await expect(page.getByRole('button', { name: /^Blocker, 09:45 to/ })).toBeVisible()
 
   // Dragging the arc one hour clockwise swaps it with the passed task (the svg is decorative, so locate the arc by class).
-  const centre = await page.locator('.rv-centre').boundingBox()
+  const centre = await page.locator('[data-radial-middle]').boundingBox()
   if (!centre) throw new Error('circle not rendered')
   const cx = centre.x + centre.width / 2
   const cy = centre.y + centre.height / 2
   // Arcs have no name and their DOM order is by id: take the one earliest on the clock (09:00, not 09:45).
-  const boxes = await page.locator('.rv-arc').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()))
+  const boxes = await page.locator('[data-radial-arc]').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()))
   const clockAngle = (b: { x: number; y: number; width: number; height: number }) =>
     (Math.atan2(b.x + b.width / 2 - cx, cy - (b.y + b.height / 2)) + 2 * Math.PI) % (2 * Math.PI)
   const arc = boxes.sort((p, q) => clockAngle(p) - clockAngle(q))[0]
@@ -109,13 +109,14 @@ async function addCircleTask(page: Page, name: string, start: string, overlay = 
 
 /** Presses the arc of the task whose middle is at `fromMinutes` and drags it round the clock by `turnMinutes` (1440 = a full turn). Releases unless `release` is false. */
 async function dragCircleArc(page: Page, fromMinutes: number, turnMinutes: number, release = true) {
-  const centre = await page.locator('.rv-centre').boundingBox()
+  const centre = await page.locator('[data-radial-middle]').boundingBox()
   if (!centre) throw new Error('circle not rendered')
   const cx = centre.x + centre.width / 2
   const cy = centre.y + centre.height / 2
   const clockAngle = (x: number, y: number) => (Math.atan2(x - cx, cy - y) + 2 * Math.PI) % (2 * Math.PI)
-  const wanted = (fromMinutes / 1440) * 2 * Math.PI
-  const boxes = await page.locator('.rv-arc').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()))
+  // 06:00 is at the top of the clock.
+  const wanted = (((fromMinutes - 360 + 1440) % 1440) / 1440) * 2 * Math.PI
+  const boxes = await page.locator('[data-radial-arc]').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()))
   const gap = (b: { x: number; y: number; width: number; height: number }) => {
     const d = Math.abs(clockAngle(b.x + b.width / 2, b.y + b.height / 2) - wanted)
     return Math.min(d, 2 * Math.PI - d)
