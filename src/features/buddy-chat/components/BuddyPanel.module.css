@@ -11,17 +11,8 @@
   display: none;
 }
 
-.close {
-  margin-left: auto;
-}
-
-/* Phones: full screen over the page; the shell makes the page inert meanwhile. */
-@media (max-width: 760px) {
-  .panel {
-    position: fixed;
-    inset: 0;
-    z-index: var(--z-buddy);
-    height: 100dvh;
-    border-radius: 0;
-  }
+.button {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-task);
 }

@@ -15,5 +15,6 @@ Rationale: `specs/F032-app-shell/`; visual rules `../milos-design-rules.md` §6,
 - Short windows: the nav list scrolls; theme switch and account stay.
 
 ## Buddy panel state (F022, F024)
+- On phones Buddy is a modal card, so the browser makes the page and tab bar inert.
 - `AppShell` owns the open state and sets `data-buddy="open|closed"` on `.app-shell`.
 - Wide screens: stored per device in `localStorage["milos.buddy.open"]` (`buddyPreference.ts`); first visit = open; only `"false"` means hidden. Phone width: always starts closed, not stored.
