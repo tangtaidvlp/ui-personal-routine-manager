@@ -65,7 +65,11 @@ function MenuButton({ label, content, className, isCurrent, placement = 'down', 
         aria-current={isCurrent || undefined}
         aria-expanded={isOpen}
         aria-controls={isOpen ? panelId : undefined}
-        onClick={() => setIsOpen((open) => !open)}
+        onClick={(event) => {
+          // Safari doesn't focus a clicked button, and Escape is only heard from inside the menu.
+          event.currentTarget.focus()
+          setIsOpen((open) => !open)
+        }}
       >
         {content}
       </button>
