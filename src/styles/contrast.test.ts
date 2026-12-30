@@ -31,12 +31,11 @@ const AA_PAIRS: [string, string][] = [
   ['--color-accent-text', '--color-accent-soft'],
   ['--color-danger', '--color-bg-surface'],
   ['--color-text-on-highlight', '--color-highlight'],
-  // Buddy launcher: white text over both ends of the gradient.
-  ['--color-text-on-accent', '--color-ai-start'],
-  ['--color-text-on-accent', '--color-ai-end'],
   ['--color-text-secondary', '--color-bg-app'],
   ['--color-text-secondary', '--color-bg-subtle'],
   ['--color-text-primary', '--color-buddy-bg'],
+  // Buddy's error bubble.
+  ['--color-danger', '--color-buddy-bg'],
   ['--color-text-on-accent', '--color-now'],
   ['--color-accent-text', '--color-bg-surface'],
   // Analytics rows.
