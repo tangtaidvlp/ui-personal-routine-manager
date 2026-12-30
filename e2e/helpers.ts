@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 
 /** Shared steps for the F006 headless checks (quickstart.md). */
 
@@ -95,4 +95,10 @@ export function trackAppConfig(page: Page) {
     reflectionEnabled: async () => (await config()).reflectionEnabled,
     aheadPlanDays: async () => (await config()).aheadPlanDays,
   }
+}
+
+/** "Add a task" lives in the tools row's "More" menu (F033); `scope` holds that row. */
+export async function openAddTask(scope: Locator) {
+  await scope.getByRole('button', { name: 'More', exact: true }).click()
+  await scope.getByRole('button', { name: 'Add a task' }).click()
 }
