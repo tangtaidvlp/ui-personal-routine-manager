@@ -34,6 +34,11 @@ const AA_PAIRS: [string, string][] = [
   // Buddy launcher: white text over both ends of the gradient.
   ['--color-text-on-accent', '--color-ai-start'],
   ['--color-text-on-accent', '--color-ai-end'],
+  ['--color-text-secondary', '--color-bg-app'],
+  ['--color-text-secondary', '--color-bg-subtle'],
+  ['--color-text-primary', '--color-buddy-bg'],
+  ['--color-text-on-accent', '--color-now'],
+  ['--color-accent-text', '--color-bg-surface'],
   // Task-card backgrounds come from the backend palette (specs/F005); their contrast is checked by
   // TaskPaletteContrastTest in ms-personal-routine-manager.
 ]
@@ -58,6 +63,11 @@ describe.each(Object.entries(THEMES))('design token contrast (%s theme)', (_them
     ['--color-clock-day-tone', '--color-bg-surface'],
   ])('%s on %s reaches 3:1', (fg, bg) => {
     expect(contrastRatio(tokens[fg], tokens[bg])).toBeGreaterThanOrEqual(3)
+  })
+
+  // Hint text in empty fields (F031 FR-005).
+  it('--color-text-placeholder on --color-bg-surface reaches 3:1', () => {
+    expect(contrastRatio(tokens['--color-text-placeholder'], tokens['--color-bg-surface'])).toBeGreaterThanOrEqual(3)
   })
 
   it('--color-text-muted on --color-bg-surface reaches 3:1', () => {

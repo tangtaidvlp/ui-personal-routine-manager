@@ -110,5 +110,5 @@
   align-self: flex-start;
   min-height: 24px;
   font-size: var(--font-size-sm);
-  color: var(--color-accent);
+  color: var(--color-accent-text);
 }
