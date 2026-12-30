@@ -27,7 +27,7 @@ Plain CSS, no framework. System font, no web font. Token contract: `specs/F031-t
 - A component styles only its own elements, never a child's classes; pass a prop or `className`.
 - Variants use `data-*` attributes or props, not new global classes.
 - Promote a pattern to `base.css` as `.ui-*` only once a second feature needs it.
-- Global CSS left: `src/App.css` (`.ob-*` onboarding/board, `.drt-*` default routine, `.dr-*` daily, `.rf-*` reflection, `.alert`, `.spinner`) and `src/components/layout/AppShell.css` (shell, sidebar, page header). Classes that code, e2e tests or page-level `[data-*]` rules select by name stay global.
+- Global CSS left: `src/App.css` (`.ob-*` onboarding/board, `.dr-*` daily, `.rf-*` reflection, `.alert`, `.spinner`) and `src/components/layout/AppShell.css` (shell, sidebar, page header). Classes that code, e2e tests or page-level `[data-*]` rules select by name stay global.
 
 ## Theme (F005, F006)
 - `tokens.css`: light values in `:root`; `:root[data-theme="dark"]` overrides tier-2 semantic tokens only. Never style per theme anywhere else, except task-card/swatch palette variables.
