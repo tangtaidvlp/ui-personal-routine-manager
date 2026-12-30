@@ -1,0 +1,22 @@
+.dialog {
+  position: fixed;
+  top: auto;
+  right: var(--space-4);
+  /* --keyboard-inset: useKeyboardInset. The card sits 16px above the keyboard and stays inside what is visible. */
+  bottom: max(calc(var(--space-4) + env(safe-area-inset-bottom)), calc(var(--keyboard-inset, 0px) + var(--space-4)));
+  left: var(--space-4);
+  width: auto;
+  max-width: none;
+  max-height: calc(100dvh - var(--keyboard-inset, 0px) - 2 * var(--space-4) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-card);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  overflow-y: auto;
+}
+
+.dialog::backdrop {
+  background: var(--color-bg-overlay);
+}

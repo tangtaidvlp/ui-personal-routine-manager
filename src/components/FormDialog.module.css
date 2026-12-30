@@ -1,0 +1,129 @@
+dialog.dialog[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.frame {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-height: 0;
+  padding: var(--space-5);
+}
+
+/* The 44px tap area of the X must not push things apart. */
+.header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: -10px -12px calc(-1 * var(--space-6)) 0;
+}
+
+.title {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-regular);
+}
+
+.close {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-task);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.close:disabled {
+  color: var(--color-text-placeholder);
+  cursor: not-allowed;
+}
+
+/* The margin and padding cancel out; they keep focus rings from being clipped by the scroll box. */
+.body {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-height: 0;
+  margin: -4px calc(-1 * var(--space-5));
+  padding: 4px var(--space-5);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.body > * {
+  flex-shrink: 0;
+}
+
+.footer {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.error {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.actions > button {
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: var(--radius-md);
+}
+
+@media (max-width: 760px) {
+  .actions > :global(.ui-btn-primary) {
+    flex: 1;
+    min-height: 48px;
+    font-size: var(--font-size-md);
+  }
+}
+
+@media (min-width: 761px) {
+  dialog.dialog {
+    inset: 0;
+    width: 460px;
+    max-width: calc(100% - 2 * var(--space-4));
+    height: fit-content;
+    max-height: calc(100% - 2 * var(--space-4));
+    margin: auto;
+    border-radius: var(--radius-xl);
+  }
+
+  .frame {
+    padding: var(--space-6);
+  }
+
+  .body {
+    margin-right: calc(-1 * var(--space-6));
+    margin-left: calc(-1 * var(--space-6));
+    padding-right: var(--space-6);
+    padding-left: var(--space-6);
+  }
+}

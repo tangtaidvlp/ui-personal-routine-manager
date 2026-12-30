@@ -1,5 +1,5 @@
-import { useEffect, useRef, type ReactNode } from 'react'
-import { useKeyboardInset } from '../hooks/useKeyboardInset.ts'
+import type { ReactNode } from 'react'
+import ModalDialog from './ModalDialog.tsx'
 import styles from './PhoneCard.module.css'
 
 type PhoneCardProps = {
@@ -15,45 +15,13 @@ type PhoneCardProps = {
   isTall?: boolean
 }
 
-/**
- * A card floating at the bottom of a phone screen over a dark layer: a native modal dialog, so the browser
- * traps focus and makes the page inert. Tapping the dark layer or Escape closes it; focus returns to the opener.
- */
-function PhoneCard({ isOpen, onClose, label, children, id, keepMounted = false, isTall = false }: PhoneCardProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null)
-
-  useKeyboardInset(isOpen)
-
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!isOpen || !dialog) return
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    dialog.showModal()
-    return () => {
-      dialog.close()
-      opener?.focus()
-    }
-  }, [isOpen])
-
-  if (!isOpen && !keepMounted) return null
-
+/** A card floating at the bottom of a phone screen (`ModalDialog` as it comes). */
+function PhoneCard({ children, isTall = false, ...dialog }: PhoneCardProps) {
   return (
-    <dialog
-      ref={dialogRef}
-      id={id}
-      className={styles.card}
-      data-tall={isTall || undefined}
-      aria-label={label}
-      onCancel={(event) => {
-        event.preventDefault()
-        onClose()
-      }}
-      // The content fills the dialog, so a click on the dialog itself is a click on the dark layer.
-      onClick={(event) => event.target === event.currentTarget && onClose()}
-    >
+    <ModalDialog {...dialog} className={isTall ? styles.tall : undefined}>
       {isTall ? <div className={styles.grabBar} aria-hidden="true" /> : null}
       <div className={styles.content}>{children}</div>
-    </dialog>
+    </ModalDialog>
   )
 }
 
