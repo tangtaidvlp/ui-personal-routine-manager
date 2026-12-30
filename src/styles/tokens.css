@@ -32,6 +32,15 @@
   --color-slate-500: #566074;
   --color-slate-800: #1C2740;
 
+  /* Lined paper (Lessons) */
+  --color-cream-50: #FFF9EF;
+  --color-cream-200: #F4E7D3;
+  --color-brown-600: #7F6A54;
+  --color-cream-dark-900: #25211C;
+  --color-cream-dark-700: #3D362B;
+  --color-cream-dark-100: #EFE6D8;
+  --color-brown-dark-300: #B7A58C;
+
   --color-red-700: #A32A1C;
   --color-orange-100: #FFE4D3;
   --color-orange-600: #D2420C;
@@ -152,6 +161,13 @@
   --color-active: var(--color-green-600);
   --color-priority-high-bg: var(--color-pink-50);
   --color-priority-high: var(--color-pink-500);
+
+  /* Lessons: lined paper */
+  --color-paper: var(--color-cream-50);
+  --color-paper-line: var(--color-cream-200);
+  --color-paper-ink: var(--color-slate-800);
+  --color-paper-muted: var(--color-brown-600);
+  --color-paper-dot: var(--color-orange-500);
 
   /* Analytics: praise rows and the orange bars on --color-buddy-bg */
   --color-praise-bg: var(--color-green-100);
@@ -291,6 +307,12 @@
   --color-buddy-bg: var(--color-orange-dark-soft);
   --color-priority-high-bg: var(--color-pink-dark-soft);
   --color-priority-high: var(--color-pink-dark-400);
+
+  /* Lessons */
+  --color-paper: var(--color-cream-dark-900);
+  --color-paper-line: var(--color-cream-dark-700);
+  --color-paper-ink: var(--color-cream-dark-100);
+  --color-paper-muted: var(--color-brown-dark-300);
 
   /* Analytics */
   --color-praise-bg: var(--color-green-dark-soft);

@@ -11,44 +11,48 @@ test('personal setting: add, edit, limit and delete goals', async ({ page }) => 
   await expect(goals.getByText("You haven't set any goals yet.")).toBeVisible()
 
   // Add a goal; it survives a reload.
-  await goals.getByRole('button', { name: 'Add goal' }).click()
-  await goals.getByLabel('Goal', { exact: true }).fill('  Run a 10k by March  ')
-  await goals.getByLabel('How should Buddy help? (optional)').fill('Keep me training 3 times a week')
-  await goals.getByRole('button', { name: 'Save' }).click()
+  const dialog = page.getByRole('dialog')
+  const goalField = dialog.getByLabel('Goal', { exact: true })
+  const save = dialog.getByRole('button', { name: 'Save' })
+  await goals.getByRole('button', { name: 'Add a goal' }).click()
+  await goalField.fill('  Run a 10k by March  ')
+  await dialog.getByLabel('How should Buddy help? (optional)').fill('Keep me training 3 times a week')
+  await save.click()
   await expect(goals.getByText('Run a 10k by March')).toBeVisible()
   await page.reload()
   await expect(goals.getByText('Run a 10k by March')).toBeVisible()
   await expect(goals.getByText('Keep me training 3 times a week')).toBeVisible()
 
   // Edit it.
-  await goals.getByRole('button', { name: 'Edit goal: Run a 10k by March' }).click()
-  await goals.getByLabel('Goal', { exact: true }).fill('Run a half marathon')
-  await goals.getByRole('button', { name: 'Save' }).click()
+  await goals.getByRole('button', { name: 'Change goal: Run a 10k by March' }).click()
+  await goalField.fill('Run a half marathon')
+  await save.click()
   await expect(goals.getByText('Run a half marathon')).toBeVisible()
 
   // A blank goal is refused on the spot.
-  await goals.getByRole('button', { name: 'Add goal' }).click()
-  await goals.getByRole('button', { name: 'Save' }).click()
-  await expect(goals.getByText('Goal is required.')).toBeVisible()
-  await goals.getByLabel('Goal', { exact: true }).fill('Sleep by 11 PM')
-  await goals.getByRole('button', { name: 'Save' }).click()
+  await goals.getByRole('button', { name: 'Add a goal' }).click()
+  await save.click()
+  await expect(dialog.getByText('Goal is required.')).toBeVisible()
+  await goalField.fill('Sleep by 11 PM')
+  await save.click()
 
   // The third goal reaches the limit.
-  await goals.getByRole('button', { name: 'Add goal' }).click()
-  await goals.getByLabel('Goal', { exact: true }).fill('Read 20 pages a day')
-  await goals.getByRole('button', { name: 'Save' }).click()
+  await goals.getByRole('button', { name: 'Add a goal' }).click()
+  await goalField.fill('Read 20 pages a day')
+  await save.click()
   await expect(goals.getByText('Read 20 pages a day')).toBeVisible()
-  await expect(goals.getByRole('button', { name: 'Add goal' })).toBeDisabled()
-  await expect(goals.getByText('You can have up to 3 goals.')).toBeVisible()
+  await expect(goals.getByRole('button', { name: 'Add a goal' })).toHaveCount(0)
+  await expect(goals.getByText("That's all 3 goals. Delete one to add another.")).toBeVisible()
 
   // Delete: Cancel keeps the goal, Delete removes it.
-  await goals.getByRole('button', { name: 'Delete goal: Sleep by 11 PM' }).click()
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Cancel' }).click()
-  await expect(goals.getByText('Sleep by 11 PM')).toBeVisible()
-  await goals.getByRole('button', { name: 'Delete goal: Sleep by 11 PM' }).click()
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click()
+  const confirm = page.getByRole('alertdialog')
+  await goals.getByRole('button', { name: 'Change goal: Sleep by 11 PM' }).click()
+  await dialog.getByRole('button', { name: 'Delete' }).click()
+  await confirm.getByRole('button', { name: 'Cancel' }).click()
+  await dialog.getByRole('button', { name: 'Delete' }).click()
+  await confirm.getByRole('button', { name: 'Delete' }).click()
   await expect(goals.getByText('Sleep by 11 PM')).toHaveCount(0)
-  await expect(goals.getByRole('button', { name: 'Add goal' })).toBeEnabled()
+  await expect(goals.getByRole('button', { name: 'Add a goal' })).toBeFocused()
 })
 
 /** F014 US1: choose Buddy's tone; it is saved to the account (quickstart A1–A2). */
@@ -56,7 +60,7 @@ test('personal setting: choose Buddy tone and keep it after a reload', async ({ 
   await registerAndOnboard(page)
 
   await page.locator('.app-sidebar').getByRole('link', { name: 'Personal setting' }).click()
-  const tone = page.getByRole('region', { name: 'Buddy tone' })
+  const tone = page.getByRole('region', { name: 'How Buddy talks' })
   await expect(tone.getByRole('radio')).toHaveCount(6)
   await expect(tone.getByRole('radio', { name: /Balanced/ })).toBeChecked()
 
@@ -91,20 +95,21 @@ test('personal setting: Buddy refuses an unrealistic goal and its suggestion can
 
   await page.locator('.app-sidebar').getByRole('link', { name: 'Personal setting' }).click()
   const goals = page.getByRole('region', { name: 'Your goals' })
-  await goals.getByRole('button', { name: 'Add goal' }).click()
+  await goals.getByRole('button', { name: 'Add a goal' }).click()
+  const dialog = page.getByRole('dialog')
   // The test backend's mock reviewer refuses text containing "impossible".
-  await goals.getByLabel('Goal', { exact: true }).fill('Do the impossible every day')
-  await goals.getByRole('button', { name: 'Save' }).click()
+  await dialog.getByLabel('Goal', { exact: true }).fill('Do the impossible every day')
+  await dialog.getByRole('button', { name: 'Save' }).click()
 
-  const review = goals.getByRole('alert')
+  const review = dialog.getByRole('alert')
   await expect(review).toContainText("Buddy can't save this goal yet")
-  await expect(goals.getByLabel('Goal', { exact: true })).toHaveValue('Do the impossible every day')
+  await expect(dialog.getByLabel('Goal', { exact: true })).toHaveValue('Do the impossible every day')
 
   await review.getByRole('button', { name: 'Use suggestion' }).click()
-  await expect(goals.getByLabel('Goal', { exact: true })).toHaveValue('Take one small step toward it each day')
-  await goals.getByRole('button', { name: 'Save' }).click()
-  await expect(goals.getByText('Take one small step toward it each day')).toBeVisible()
-  await expect(goals.getByText('1/3')).toBeVisible()
+  await expect(dialog.getByLabel('Goal', { exact: true })).toHaveValue('Take one small step toward it each day')
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(goals.getByRole('button', { name: /^Change goal:/ })).toHaveText(/Take one small step toward it each day/)
 })
 
 /** F021 US3: "What Buddy noticed" (on Analytics since F025) shows its empty state for a new user. */
@@ -121,16 +126,16 @@ test('personal setting: a category is used on a task and its deletion clears it'
   await registerAndOnboard(page)
 
   await page.locator('.app-sidebar').getByRole('link', { name: 'Personal setting' }).click()
-  const categories = page.getByRole('region', { name: 'Task categories' })
-  await categories.getByRole('button', { name: 'Add category' }).click()
-  await categories.getByLabel('Name', { exact: true }).fill('Deep focus')
-  await categories.getByRole('button', { name: 'Save' }).click()
-  await expect(categories.getByRole('button', { name: 'Delete category: Deep focus' })).toBeVisible()
+  const categories = page.getByRole('region', { name: 'Categories' })
+  const dialog = page.getByRole('dialog')
+  await categories.getByRole('button', { name: 'Add a category' }).click()
+  await dialog.getByLabel('Category name').fill('Deep focus')
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await expect(categories.getByRole('button', { name: 'Change category: Deep focus' })).toBeVisible()
 
   await page.locator('.app-sidebar').getByRole('link', { name: 'Today' }).click()
   const board = page.locator('.dr-canvas-card')
   await openAddTask(board)
-  const dialog = page.getByRole('dialog')
   await dialog.getByRole('textbox', { name: 'Task name' }).fill('Write report')
   await dialog.getByRole('radio', { name: 'Deep focus' }).check({ force: true })
   await dialog.locator('button[type="submit"]').click()
@@ -142,9 +147,10 @@ test('personal setting: a category is used on a task and its deletion clears it'
   await dialog.getByRole('button', { name: 'Cancel' }).click()
 
   await page.locator('.app-sidebar').getByRole('link', { name: 'Personal setting' }).click()
-  await categories.getByRole('button', { name: 'Delete category: Deep focus' }).click()
+  await categories.getByRole('button', { name: 'Change category: Deep focus' }).click()
+  await dialog.getByRole('button', { name: 'Delete' }).click()
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click()
-  await expect(categories.getByRole('button', { name: 'Delete category: Deep focus' })).toHaveCount(0)
+  await expect(categories.getByRole('button', { name: 'Change category: Deep focus' })).toHaveCount(0)
 
   await page.locator('.app-sidebar').getByRole('link', { name: 'Today' }).click()
   await card.click()
