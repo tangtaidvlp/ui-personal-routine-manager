@@ -11,6 +11,7 @@ export {
   LightbulbIcon,
   MenuIcon,
   MinusIcon,
+  MoreIcon,
   MonitorIcon,
   MoonIcon,
   PanelLeftIcon,

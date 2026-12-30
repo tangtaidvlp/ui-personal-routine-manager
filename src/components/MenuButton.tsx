@@ -12,15 +12,17 @@ type MenuButtonProps = {
   placement?: 'up' | 'down'
   /** Which edge of the button the panel lines up with. */
   align?: 'start' | 'end'
-  /** The items: plain buttons and links. */
+  /** `data-tour` anchor for the guided tour, on the button. */
+  tourId?: string
+  /** The items: plain buttons and links. Those inside `[data-keep-open]` leave the panel open. */
   children: ReactNode
 }
 
 /**
  * A button that discloses a small floating panel of actions. Closes on Escape (focus returns to the button),
- * a pointer down outside, or picking an item.
+ * a pointer down outside, or picking an item (focus returns to the button).
  */
-function MenuButton({ label, content, className, isCurrent, placement = 'down', align = 'start', children }: MenuButtonProps) {
+function MenuButton({ label, content, className, isCurrent, placement = 'down', align = 'start', tourId, children }: MenuButtonProps) {
   const [isOpen, setIsOpen] = useState(false)
   const panelId = useId()
   const wrapperRef = useRef<HTMLDivElement>(null)
@@ -43,7 +45,11 @@ function MenuButton({ label, content, className, isCurrent, placement = 'down', 
   }
 
   const handlePanelClick = (event: MouseEvent<HTMLDivElement>) => {
-    if ((event.target as Element).closest('a, button')) setIsOpen(false)
+    const target = event.target as Element
+    if (!target.closest('a, button') || target.closest('[data-keep-open]')) return
+    setIsOpen(false)
+    // The item goes away with the panel; a dialog it opened hands focus back to whatever has it now.
+    buttonRef.current?.focus()
   }
 
   return (
@@ -53,6 +59,7 @@ function MenuButton({ label, content, className, isCurrent, placement = 'down', 
         type="button"
         className={className}
         aria-label={label}
+        data-tour={tourId}
         aria-current={isCurrent || undefined}
         aria-expanded={isOpen}
         aria-controls={isOpen ? panelId : undefined}
