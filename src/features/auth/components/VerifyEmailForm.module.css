@@ -1,0 +1,27 @@
+.heading {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+}
+
+.text {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-secondary);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.sent {
+  margin-bottom: 0;
+  border: 1px solid var(--color-success);
+  background: var(--color-success-soft);
+  color: var(--color-praise-text);
+  overflow-wrap: anywhere;
+}
+
+.secondary {
+  width: 100%;
+  min-height: 48px;
+  font-size: var(--font-size-md);
+}
