@@ -35,7 +35,6 @@ export {
   PlayCircleIcon,
   XIcon,
   FlagIcon,
-  PencilIcon,
   TrashIcon,
 } from './Icons'
 export { BuddyFace, DefaultAvatar, MilosLogo } from './brand'

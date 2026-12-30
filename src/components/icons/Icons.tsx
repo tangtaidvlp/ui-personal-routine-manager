@@ -320,14 +320,6 @@ export function FlagIcon(props: IconProps) {
   )
 }
 
-export function PencilIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <path d="M5 19l1-4L16.500 4.500l3 3L9 18z" />
-    </Icon>
-  )
-}
-
 export function TrashIcon(props: IconProps) {
   return (
     <Icon {...props}>
