@@ -736,18 +736,9 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  /* 8px short of the gutter: room between the Push mode frame and the hour labels. */
-  margin: 0 calc(var(--space-gutter) - var(--space-2));
+  margin-right: var(--space-gutter);
   background: var(--color-bg-surface);
-}
-
-.ob-board-task-layer {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 80px;
-  right: var(--space-2);
-  z-index: 2;
+  scrollbar-width: none;
 }
 
 .ob-board-task {
@@ -929,28 +920,6 @@
 
 .ob-board-task:hover .ob-board-task-resize-handle::after {
   opacity: 1;
-}
-
-.ob-board-now-line {
-  position: absolute;
-  left: 64px;
-  right: 0;
-  border-top: 2px solid var(--color-now-line);
-  z-index: 5;
-  pointer-events: none;
-}
-
-.ob-board-now-pill {
-  position: absolute;
-  top: -10px;
-  left: -58px;
-  padding: 1px 6px;
-  border-radius: var(--radius-pill);
-  background: var(--color-now);
-  color: var(--color-text-on-accent);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  font-variant-numeric: tabular-nums;
 }
 
 /* ── Routine Buddy chat (thread + message box; the card or panel around it is the caller's) ── */
@@ -1432,18 +1401,6 @@
 @media (max-width: 480px) {
   .ob-page {
     padding: var(--space-2);
-  }
-
-  .ob-board-task-layer {
-    left: 56px;
-  }
-
-  .ob-board-now-line {
-    left: 48px;
-  }
-
-  .ob-board-now-pill {
-    left: -46px;
   }
 
   .ob-board-task-name {

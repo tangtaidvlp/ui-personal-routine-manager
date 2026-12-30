@@ -1,5 +1,5 @@
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent, type PointerEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type DragEvent, type MouseEvent, type PointerEvent } from 'react'
 import styles from './EditingBoard.module.css'
 import ConfirmDialog from '../../../components/ConfirmDialog.tsx'
 import { formatDuration } from '../../../utils/formatDuration.ts'
@@ -30,7 +30,11 @@ import DayCategoryBar from './DayCategoryBar.tsx'
 import TaskBlock from './TaskBlock.tsx'
 
 const MINUTES_PER_DAY = 1440
-const BASE_BOARD_HEIGHT_PX = 2400
+// One hour at 100% zoom.
+const HOUR_HEIGHT_PX = 72
+const PHONE_HOUR_HEIGHT_PX = 64
+// An hour label this close to the "now" label would collide with it.
+const NOW_LABEL_CLEARANCE_PX = 15
 const SNAP_MINUTES = 5
 const MIN_DURATION_MINUTES = 5
 const CLICK_DISTANCE_THRESHOLD_PX = 5
@@ -116,8 +120,8 @@ function EditingBoard<T extends BoardTask>({
   // click to their common parent (the track). Ignore that one click so it doesn't open "Add task".
   const ignoreTrackClickRef = useRef(false)
 
-  const boardHeightPx = useMemo(() => BASE_BOARD_HEIGHT_PX * zoomLevel, [zoomLevel])
-  const minutesPerPixel = useMemo(() => MINUTES_PER_DAY / boardHeightPx, [boardHeightPx])
+  const boardHeightPx = 24 * (isPhone ? PHONE_HOUR_HEIGHT_PX : HOUR_HEIGHT_PX) * zoomLevel
+  const minutesPerPixel = MINUTES_PER_DAY / boardHeightPx
 
   const tasks: T[] = routine?.tasks || [];
   const {
@@ -175,8 +179,9 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
     if (previousHeight === boardHeightPx || !containerRef.current) {
       return
     }
-    const topMinutes = minutesForScrollTop(containerRef.current.scrollTop, previousHeight)
-    containerRef.current.scrollTop = scrollTopForMinutes(topMinutes, boardHeightPx)
+    const trackTop = trackRef.current?.offsetTop ?? 0
+    const topMinutes = minutesForScrollTop(containerRef.current.scrollTop - trackTop, previousHeight)
+    containerRef.current.scrollTop = scrollTopForMinutes(topMinutes, boardHeightPx, -trackTop)
   }, [boardHeightPx])
 
 
@@ -465,11 +470,13 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
                 className={styles.hourLine}
                 style={{ top: `${(index * 60 * 100) / MINUTES_PER_DAY}%` }}
               >
-                <span>{`${index.toString().padStart(2, '0')}:00`}</span>
+                <span data-hidden={liveClock && Math.abs(index * 60 - currentTime) / minutesPerPixel < NOW_LABEL_CLEARANCE_PX ? 'true' : undefined}>
+                  {`${index.toString().padStart(2, '0')}:00`}
+                </span>
               </div>
             ))}
 
-            <div className="ob-board-task-layer">
+            <div className={`ob-board-task-layer ${styles.taskLayer}`}>
               {(() => {
                 const items = tasks.map((task, index) => {
                   const stored = { start: parseTime(task.startTime), duration: task.durationMinutes }
@@ -543,12 +550,12 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
             </div>
 
             {dropDraft && dropStart !== null && (
-              <div className="ob-board-task-layer" style={{ pointerEvents: 'none' }} aria-hidden="true">
+              <div className={`ob-board-task-layer ${styles.taskLayer}`} style={{ pointerEvents: 'none' }} aria-hidden="true">
                 <div
                   className={styles.dropGhost}
                   style={{ top: `${(dropStart * 100) / MINUTES_PER_DAY}%`, height: `${(dropDraft.durationMinutes * 100) / MINUTES_PER_DAY}%` }}
                 >
-                  {formatTime(dropStart)} – {formatTime(dropStart + dropDraft.durationMinutes)}
+                  {formatTime(dropStart)} to {formatTime(dropStart + dropDraft.durationMinutes)}
                 </div>
               </div>
             )}
@@ -563,9 +570,7 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
               const at = (minutes: number) => ({ top: `${(minutes * 100) / MINUTES_PER_DAY}%` })
               const mark = (minutes: number, label: string) => (
                 <div className={styles.dragMark} style={at(minutes)}>
-                  <i className={styles.dragLineLeft} />
                   <span>{label}</span>
-                  <div className={styles.dragLineTrack}><i className={styles.dragLineRight} /></div>
                 </div>
               )
               return (
@@ -578,12 +583,11 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
             })()}
 
             {liveClock && (
-              <div
-                className="ob-board-now-line"
-                style={{ top: `${(currentTime * 100) / MINUTES_PER_DAY}%` }}
-                aria-hidden="true"
-              >
-                <span className="ob-board-now-pill">{formatTime(currentTime)}</span>
+              <div aria-hidden="true">
+                <div className={styles.nowLine} style={{ top: `${(currentTime * 100) / MINUTES_PER_DAY}%` }} />
+                <span className={styles.nowLabel} style={{ top: `${(currentTime * 100) / MINUTES_PER_DAY}%` }}>
+                  {formatTime(currentTime)}
+                </span>
               </div>
             )}
           </div>
