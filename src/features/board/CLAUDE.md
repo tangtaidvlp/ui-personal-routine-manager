@@ -65,10 +65,12 @@ Timeline board, toolbar and task dialog, shared by Today, Default routine, Onboa
 ## BoardNotice
 - Bottom-of-screen message (`.ui-notice`), auto-hides after 5 s. Drag messages show there too (B016 removed the centre placement).
 
-## TaskEditModal
-- Duration as Hours + Minutes, saved as `durationMinutes` 1–1440 (`utils/duration.ts`).
-- `showColor` (default `true`, every page uses it) shows `PaletteSwatches`; no colour picked = the server assigns the next one.
-- `showOverlay` (default `true`; Today passes `false` for the Reality dialog): an Overlay switch (`role="switch"`) saved as `overlay` on create and edit.
+## TaskEditModal (F035; rules §12, `specs/F035-task-form/`)
+- A `FormDialog`: name, `TimeField` Starts/Ends, `LengthPicker` (15m 30m 45m 1h + Custom), `CategoryPills`, `PaletteSwatches`, "Can overlap other tasks" `Switch`. Mounted per opening; state starts from `draftTask`.
+- Times are text fields with a number keyboard (`utils/clockText.ts`: `1605` = `16:05`; Ends allows `24:00`). Changing Starts keeps the length; an end at or before the start is dropped on leaving the field (a task that may cross midnight reads it as next day). Saved as `durationMinutes`.
+- No notes field: `draftTask.description` is sent back unchanged.
+- `tasks` (the edited board's) feed `utils/taskClash.ts` → `findClash`: a clash pales Save and explains. Skipped with the switch on, for Reality (`showOverlay={false}`) and when start, length and switch are unchanged. The server still enforces the 3-task limit.
+- No colour picked = the server assigns the next one.
 
 ## Day overview (F027)
 - `components/DayCategoryBar.tsx`: 18px bar of planned time per category (every part shows its length, free time last) + legend (2 columns on phones), then a divider. No card or title.

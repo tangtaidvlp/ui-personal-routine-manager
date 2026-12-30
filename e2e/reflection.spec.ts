@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { registerAndOnboard, trackAppConfig, openAddTask } from './helpers.ts'
+import { registerAndOnboard, trackAppConfig, openAddTask, setLength } from './helpers.ts'
 
 /**
  * F007 daily reflection (specs/.done.F007-reflection/quickstart.md scenarios 1, 2, 4, 6 and 9–13):
@@ -21,10 +21,9 @@ const WIDE = { width: 1400, height: 900 }
 async function addTask(page: Page, addButton: Pick<Locator, 'click'>, name: string, start: string, minutes: number) {
   await addButton.click()
   const dialog = page.getByRole('dialog')
-  await dialog.getByPlaceholder('e.g. Morning walk').fill(name)
-  await dialog.locator('input[type="time"]').fill(start)
-  await dialog.getByLabel('hour', { exact: true }).fill(String(Math.floor(minutes / 60)))
-  await dialog.getByLabel('mins', { exact: true }).fill(String(minutes % 60))
+  await dialog.getByRole('textbox', { name: 'Task name' }).fill(name)
+  await dialog.getByRole('textbox', { name: 'Start time' }).fill(start)
+  await setLength(dialog, minutes)
   await dialog.locator('button[type="submit"]').click()
   await expect(dialog).toBeHidden()
 }
@@ -68,7 +67,7 @@ test('narrow: the toggle swaps the board, copies the plan once and shows a statu
   await expect(popup).toContainText('16:00 · 45m')
   await popup.getByRole('button', { name: 'Edit' }).click()
   const editor = page.getByRole('dialog')
-  await expect(editor.getByPlaceholder('e.g. Morning walk')).toHaveValue('Coffee with Sam')
+  await expect(editor.getByRole('textbox', { name: 'Task name' })).toHaveValue('Coffee with Sam')
   await editor.getByRole('button', { name: 'Cancel' }).click()
   await expect(editor).toBeHidden()
   // Reality tasks have no "done" checks; that belongs to the plan.

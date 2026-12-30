@@ -1,6 +1,8 @@
 import type { CSSProperties, KeyboardEvent } from 'react'
+import { CheckIcon, PlusIcon } from '../../../components/icons/index.ts'
 import type { PaletteEntry } from '../types/palette.ts'
-import { isCustomColor, resolveTaskColor } from '../utils/taskColor.ts'
+import { isCustomColor, needsInkTick, resolveTaskColor } from '../utils/taskColor.ts'
+import styles from './PaletteSwatches.module.css'
 
 export type PaletteSwatchesProps = {
   /** Palette id, `#RRGGBB`, or null for "let the server choose". */
@@ -15,58 +17,62 @@ export type PaletteSwatchesProps = {
 const CUSTOM_DEFAULT = '#2563EB'
 
 /**
- * Task colour picker (specs/F005): one swatch per backend palette entry, plus "Custom"
- * for an exact colour. Swatches use the same light/dark CSS variables as task cards.
+ * Task colour picker (specs/F005): one row of dots, one per backend palette entry, plus "+"
+ * for an exact colour. Dots use the same light/dark CSS variables as task cards.
  */
 function PaletteSwatches({ value, onChange, palette, allowCustom = true }: PaletteSwatchesProps) {
   const customValue = isCustomColor(value) ? value : null
   const entries = palette ?? []
+  const hasTabStop = entries.some((entry) => entry.id === value)
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0
-    if (!step || entries.length === 0) return
+    if (!step) return
     event.preventDefault()
-    const next = entries[(index + step + entries.length) % entries.length]
-    onChange(next.id)
-    const group = event.currentTarget.parentElement
-    group?.querySelectorAll<HTMLButtonElement>('.ob-swatch')[(index + step + entries.length) % entries.length]?.focus()
+    const next = (index + step + entries.length) % entries.length
+    onChange(entries[next].id)
+    event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="radio"]')[next]?.focus()
   }
 
   return (
-    <div className="ob-swatches" role="radiogroup" aria-label="Task color">
-      {entries.map((entry, index) => {
-        const selected = value === entry.id
-        return (
-          <button
-            key={entry.id}
-            type="button"
-            role="radio"
-            aria-checked={selected}
-            aria-label={entry.label}
-            title={entry.label}
-            tabIndex={selected || (value === null && index === 0) || (customValue && index === 0) ? 0 : -1}
-            className={selected ? 'ob-swatch is-selected' : 'ob-swatch'}
-            style={resolveTaskColor(entry.id, palette) as CSSProperties}
-            onClick={() => onChange(entry.id)}
-            onKeyDown={(event) => handleKeyDown(event, index)}
-          />
-        )
-      })}
+    <div className={styles.row} role="radiogroup" aria-label="Colour">
+      {entries.map((entry, index) => (
+        <button
+          key={entry.id}
+          type="button"
+          role="radio"
+          aria-checked={value === entry.id}
+          aria-label={entry.label}
+          title={entry.label}
+          tabIndex={value === entry.id || (!hasTabStop && index === 0) ? 0 : -1}
+          className={styles.swatch}
+          style={resolveTaskColor(entry.id, palette) as CSSProperties}
+          data-tick-light={needsInkTick(entry.light.accent) ? 'ink' : undefined}
+          data-tick-dark={needsInkTick(entry.dark.accent) ? 'ink' : undefined}
+          onClick={() => onChange(entry.id)}
+          onKeyDown={(event) => handleKeyDown(event, index)}
+        >
+          <span className={styles.dot}>{value === entry.id ? <CheckIcon size={16} strokeWidth={3} /> : null}</span>
+        </button>
+      ))}
       {allowCustom && (
-      <label
-        className={customValue ? 'ob-swatch ob-swatch-custom is-selected' : 'ob-swatch ob-swatch-custom'}
-        title="Custom color"
-        style={resolveTaskColor(customValue, palette) as CSSProperties}
-      >
-        <input
-          type="color"
-          className="ob-swatch-input"
-          aria-label="Custom color"
-          value={customValue ?? CUSTOM_DEFAULT}
-          onChange={(event) => onChange(event.target.value.toUpperCase())}
-        />
-        <span aria-hidden="true">+</span>
-      </label>
+        <label
+          className={styles.swatch}
+          title="Your own colour"
+          style={resolveTaskColor(customValue, palette) as CSSProperties}
+          data-custom={customValue ? 'picked' : 'empty'}
+        >
+          <input
+            type="color"
+            className={styles.colorInput}
+            aria-label="Your own colour"
+            value={customValue ?? CUSTOM_DEFAULT}
+            onChange={(event) => onChange(event.target.value.toUpperCase())}
+          />
+          <span className={styles.dot} aria-hidden="true">
+            <PlusIcon size={16} />
+          </span>
+        </label>
       )}
     </div>
   )

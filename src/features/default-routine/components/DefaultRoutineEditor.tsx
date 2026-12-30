@@ -203,6 +203,7 @@ function DefaultRoutineEditor({
         isOpen={Boolean(taskModalState)}
         mode={taskModalState?.mode ?? 'create'}
         draftTask={(taskModalState?.draft as TaskFormValue | undefined) ?? null}
+        tasks={activeRoutine?.tasks}
         categories={categories}
         categoriesError={categoryStatus === 'error'}
         onRetryCategories={reloadCategories}

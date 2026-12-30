@@ -11,7 +11,7 @@ Plain CSS, no framework. System font, no web font. Token contract: `specs/F031-t
 
 ## Three layers
 1. **Tokens** `src/styles/tokens.css`: primitives + semantic tokens, both themes. Use semantic tokens (`var(--color-accent)`, `var(--color-text-secondary)`), never a raw hex/rgb.
-2. **Primitives** `src/styles/base.css`: generic `.ui-*` classes (`.ui-btn`, `.ui-btn-primary`, `.ui-icon-btn`, `.ui-card`, `.ui-pill`, `.ui-segmented`, `.ui-notice`), no domain knowledge.
+2. **Primitives** `src/styles/base.css`: generic `.ui-*` classes (`.ui-btn`, `.ui-btn-primary`, `.ui-icon-btn`, `.ui-card`, `.ui-pill`, `.ui-segmented`, `.ui-notice`, `.ui-field`), no domain knowledge.
 3. **Component styles** (T001): `Foo.module.css` next to `Foo.tsx`, scoped by Vite CSS Modules. Move a component's rules out of `App.css` when you touch it; what is still global is listed below.
 
 ## Shared controls
@@ -37,5 +37,5 @@ Plain CSS, no framework. System font, no web font. Token contract: `specs/F031-t
 - `components/ThemeControl.tsx` (Light / Dark / System radiogroup; variants `sidebar` and `compact` icons only, `full` labelled) sits in the sidebar footer (stacked when folded), More, the sign-in corner, onboarding header and Profile.
 
 ## Task colours
-- `resolveTaskColor()` (`features/palette/utils/taskColor.ts`) turns a task's `color` into inline `--task-accent-light/-dark` and `--task-bg-light/-dark`; the timeline card (`TaskBlock.module.css`) and `.ob-swatch` pick the pair for the current theme.
+- `resolveTaskColor()` (`features/palette/utils/taskColor.ts`) turns a task's `color` into inline `--task-accent-light/-dark` and `--task-bg-light/-dark`; the timeline card (`TaskBlock.module.css`), the swatches and the category buttons pick the pair for the current theme.
 - No `--color-task-N-*` tokens exist; an unresolved colour falls back to the neutral card style.

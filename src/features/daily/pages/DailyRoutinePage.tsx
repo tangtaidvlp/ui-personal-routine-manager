@@ -71,7 +71,10 @@ function DailyRoutinePage() {
   const [dropDraft, setDropDraft] = useState<DropDraft | null>(null)
   const isWide = useMediaQuery(COMPARE_MEDIA_QUERY)
 
-  const openCreateTaskModal = (target: Target, draft: TaskDraft) => setTaskModalState({ mode: 'create', draft, target })
+  const openCreateTaskModal = (target: Target, draft: TaskDraft) => {
+    const nextColor = (target === 'reality' ? reflectionView : plan.routine)?.nextColor ?? undefined
+    setTaskModalState({ mode: 'create', draft: { ...draft, color: nextColor }, target })
+  }
   const openEditTaskModal = (target: Target, task: BoardTask) => setTaskModalState({ mode: 'edit', draft: task, target })
 
   const toggleReflection = () => {
@@ -242,6 +245,8 @@ function DailyRoutinePage() {
         isOpen={Boolean(taskModalState)}
         mode={taskModalState?.mode ?? 'create'}
         draftTask={taskModalState?.draft ?? null}
+        // Reality tasks aren't checked for overlap, so only the plan's are needed.
+        tasks={plan.routine?.tasks}
         showOverlay={modalTarget !== 'reality'}
         categories={modalTarget === 'reality' ? undefined : categories}
         categoriesError={modalTarget !== 'reality' && categoryStatus === 'error'}

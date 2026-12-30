@@ -131,7 +131,7 @@ test('personal setting: a category is used on a task and its deletion clears it'
   const board = page.locator('.dr-canvas-card')
   await openAddTask(board)
   const dialog = page.getByRole('dialog')
-  await dialog.getByPlaceholder('e.g. Morning walk').fill('Write report')
+  await dialog.getByRole('textbox', { name: 'Task name' }).fill('Write report')
   await dialog.getByRole('radio', { name: 'Deep focus' }).check({ force: true })
   await dialog.locator('button[type="submit"]').click()
   await expect(dialog).toBeHidden()

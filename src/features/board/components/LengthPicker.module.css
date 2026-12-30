@@ -1,0 +1,52 @@
+.row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.picks {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  border-radius: var(--radius-md);
+}
+
+.picks > .pick {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  font-weight: var(--font-weight-regular);
+}
+
+.picks > .pick[aria-pressed='true'] {
+  font-weight: var(--font-weight-semibold);
+}
+
+.custom,
+.row .minutes {
+  flex-shrink: 0;
+  width: 84px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-base);
+  white-space: nowrap;
+}
+
+.custom {
+  background: var(--color-bg-surface);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.custom[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+  font-weight: var(--font-weight-semibold);
+}
+
+.row .minutes {
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+}

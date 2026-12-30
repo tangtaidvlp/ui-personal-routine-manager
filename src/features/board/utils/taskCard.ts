@@ -1,4 +1,3 @@
-import { contrastRatio } from '../../../styles/contrast.ts'
 import { formatDuration } from '../../../utils/formatDuration.ts'
 import { formatTime } from './dragSession.ts'
 
@@ -27,9 +26,4 @@ export function taskTimeText({ start, duration, minutesLeft, isPhone, layout }: 
   const left = minutesLeft === undefined ? null : `${formatDuration(minutesLeft)} left`
   if (!isPhone) return left ? `${range}, ${left}` : range
   return left ?? (layout === 'two' ? range : formatDuration(duration))
-}
-
-/** The tick on a done task is white, unless white is hard to see on the accent (F034 R3). */
-export function needsInkTick(accent: string): boolean {
-  return contrastRatio('fff', accent) < 3
 }

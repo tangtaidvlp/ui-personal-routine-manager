@@ -1,39 +1,16 @@
-.card {
-  position: fixed;
-  top: auto;
-  right: var(--space-4);
-  /* --keyboard-inset: useKeyboardInset. The card sits 16px above the keyboard and stays inside what is visible. */
-  bottom: max(calc(var(--space-4) + env(safe-area-inset-bottom)), calc(var(--keyboard-inset, 0px) + var(--space-4)));
-  left: var(--space-4);
-  width: auto;
-  max-width: none;
-  max-height: calc(100dvh - var(--keyboard-inset, 0px) - 2 * var(--space-4) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  margin: 0;
-  padding: 0;
-  border: none;
-  border-radius: var(--radius-card);
-  background: var(--color-bg-surface);
-  color: var(--color-text-primary);
-  overflow-y: auto;
-}
-
-.card::backdrop {
-  background: var(--color-bg-overlay);
-}
-
 .content {
   padding: var(--space-3);
 }
 
 /* 60% of the screen from the bottom; with the keyboard up, two thirds of what is left (320px at least). */
-.card[data-tall][open] {
+.tall[open] {
   display: flex;
   flex-direction: column;
   height: min(calc(60dvh - var(--space-4) - env(safe-area-inset-bottom)), max(calc((100dvh - var(--keyboard-inset, 0px)) * 2 / 3), 320px));
   overflow: hidden;
 }
 
-.card[data-tall] .content {
+.tall .content {
   display: flex;
   flex: 1;
   flex-direction: column;

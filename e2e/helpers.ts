@@ -106,3 +106,11 @@ export async function openAddTask(scope: Locator) {
   await scope.getByRole('button', { name: 'More', exact: true }).click()
   await scope.getByRole('button', { name: 'Add a task' }).click()
 }
+
+/** Any length in the task dialog, typed under Custom (F035). */
+export async function setLength(dialog: Locator, minutes: number) {
+  await dialog.getByRole('button', { name: /^Custom length/ }).click()
+  const field = dialog.getByRole('textbox', { name: 'Length in minutes' })
+  await field.fill(String(minutes))
+  await field.press('Enter')
+}

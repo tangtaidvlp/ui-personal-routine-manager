@@ -16,18 +16,6 @@
   padding: 0;
   margin-bottom: var(--space-2);
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-bold);
   color: var(--color-text-secondary);
 }
 
-.row input,
-.duration input {
-  min-width: 0;
-}
-
-.select {
-  min-height: 44px;
-  padding: 0 var(--space-3);
-  font: inherit;
-  font-weight: var(--font-weight-medium);
-}

@@ -1,0 +1,72 @@
+/* One row at any width: the 36px targets shrink together on narrow phones (never under 24px). */
+.row {
+  display: flex;
+  justify-content: space-between;
+  margin: -4px;
+}
+
+.swatch {
+  --accent: var(--task-accent-light, var(--color-border-strong));
+  --tick: var(--color-text-on-accent);
+  position: relative;
+  display: grid;
+  flex: 0 1 36px;
+  place-items: center;
+  min-width: 24px;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  cursor: pointer;
+}
+
+.swatch[data-tick-light='ink'] {
+  --tick: var(--color-tick-ink);
+}
+
+:root[data-theme='dark'] .swatch {
+  --accent: var(--task-accent-dark, var(--color-border-strong));
+  --tick: var(--color-text-on-accent);
+}
+
+:root[data-theme='dark'] .swatch[data-tick-dark='ink'] {
+  --tick: var(--color-tick-ink);
+}
+
+.dot {
+  display: grid;
+  place-items: center;
+  width: calc(100% - 8px);
+  aspect-ratio: 1;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--tick);
+}
+
+.swatch[aria-checked='true'] .dot,
+.swatch[data-custom='picked'] .dot {
+  box-shadow: 0 0 0 2px var(--color-bg-surface), 0 0 0 4px var(--accent);
+}
+
+.swatch[data-custom='empty'] .dot {
+  background: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
+}
+
+.swatch:focus-visible,
+.swatch:has(input:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  box-shadow: none;
+}
+
+.colorInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}

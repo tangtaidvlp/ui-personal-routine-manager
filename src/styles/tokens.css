@@ -42,6 +42,17 @@
   --color-pink-50: #FCEAEE;
   --color-pink-500: #D94A6A;
 
+  /* Category button, picked: deeper than the accent so white reads (rules §2; grey, peach, pink added the same way). */
+  --color-category-picked-green: #0C7D53;
+  --color-category-picked-orange: #B3561B;
+  --color-category-picked-blue: #1A6FD4;
+  --color-category-picked-purple: #7C5CD6;
+  --color-category-picked-slate: #5F6D83;
+  --color-category-picked-grey: #66707F;
+  --color-category-picked-peach: #9A6242;
+  --color-category-picked-pink: #B83A58;
+  --color-category-picked-none: #566074;
+
   --color-alpha-ink-08: rgba(17, 24, 39, 0.08);
   --color-alpha-ink-12: rgba(17, 24, 39, 0.12);
   --color-alpha-black-32: rgba(0, 0, 0, 0.32);

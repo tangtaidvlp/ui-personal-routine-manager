@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { needsInkTick, taskLayout, taskTimeText } from './taskCard.ts'
+import { taskLayout, taskTimeText } from './taskCard.ts'
 
 describe('taskLayout', () => {
   it.each([
@@ -33,15 +33,5 @@ describe('taskTimeText', () => {
 
   it('wraps an overnight end past midnight', () => {
     expect(taskTimeText({ ...task, start: 1320, duration: 480 })).toBe('22:00 to 06:00')
-  })
-})
-
-describe('needsInkTick', () => {
-  it.each(['#AAB3BF', '#EEB692', '#E07B39'])('is ink on %s', (accent) => {
-    expect(needsInkTick(accent)).toBe(true)
-  })
-
-  it.each(['#10A36B', '#1A6FD4', '#6F7E94', '#D94A6A', '#7C5CD6', '#000000'])('is white on %s', (accent) => {
-    expect(needsInkTick(accent)).toBe(false)
   })
 })

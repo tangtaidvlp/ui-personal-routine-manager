@@ -8,8 +8,8 @@ const taskIn = (scope: Locator, name: string) => scope.locator('.ob-board-task')
 async function addTask(page: Page, scope: Locator, name: string, time: string) {
   await openAddTask(scope)
   const dialog = page.getByRole('dialog')
-  await dialog.getByPlaceholder('e.g. Morning walk').fill(name)
-  await dialog.locator('input[type="time"]').fill(time)
+  await dialog.getByRole('textbox', { name: 'Task name' }).fill(name)
+  await dialog.getByRole('textbox', { name: 'Start time' }).fill(time)
   await dialog.locator('button[type="submit"]').click()
   await expect(dialog).toBeHidden()
   await expect(taskIn(scope, name)).toBeVisible()
@@ -29,7 +29,7 @@ test('undo and redo my own edits', async ({ page }) => {
   // Move it in the dialog, then undo with the keyboard.
   await walk.click()
   const dialog = page.getByRole('dialog')
-  await dialog.locator('input[type="time"]').fill('10:00')
+  await dialog.getByRole('textbox', { name: 'Start time' }).fill('10:00')
   await dialog.locator('button[type="submit"]').click()
   await expect(dialog).toBeHidden()
   await expect(walkTime).toContainText('10:00')
@@ -45,7 +45,7 @@ test('undo and redo my own edits', async ({ page }) => {
 
   // Delete it from the dialog, then undo.
   await walk.click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Delete Task' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click()
   await expect(walk).toHaveCount(0)
   await undo.click()
