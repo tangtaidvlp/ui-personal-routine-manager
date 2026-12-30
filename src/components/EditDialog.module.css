@@ -1,0 +1,16 @@
+.delete {
+  margin-right: auto;
+  margin-left: -14px;
+}
+
+@media (max-width: 760px) {
+  .cancel {
+    display: none;
+  }
+
+  .delete {
+    order: 1;
+    width: 100%;
+    margin: 0 0 calc(-1 * var(--space-2));
+  }
+}

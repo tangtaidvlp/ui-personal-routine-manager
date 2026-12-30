@@ -6,6 +6,7 @@ import { recordAppEvent } from '../../app-events/api/appEvents.ts'
 import { createGoal, updateGoal } from '../api/goals.ts'
 import type { GoalReview } from '../types/goal.ts'
 import type { GoalProposal } from '../../buddy-chat/types/buddyReply.ts'
+import styles from './GoalProposalCard.module.css'
 
 type Outcome =
   | { kind: 'open' }
@@ -63,34 +64,34 @@ function GoalProposalCard({ proposal, onSaved }: GoalProposalCardProps) {
   const actionable = outcome.kind === 'open' || (outcome.kind === 'error' && outcome.retry)
 
   return (
-    <section className="pt-proposal" aria-label={isUpdate ? 'Change goal' : 'New goal'}>
-      <p className="pt-proposal-title">{isUpdate ? 'Change goal' : 'New goal'}</p>
+    <section className={`ui-card ${styles.card}`} aria-label={isUpdate ? 'Change goal' : 'New goal'}>
+      <p className={styles.title}>{isUpdate ? 'Change goal' : 'New goal'}</p>
       {isUpdate && proposal.current ? (
-        <dl className="pt-proposal-compare">
+        <dl className={styles.compare}>
           <div>
             <dt>Now</dt>
             <dd>
-              <span className="pt-proposal-goal">{proposal.current.goal}</span>
-              {proposal.current.howToHelp ? <span className="pt-proposal-help">{proposal.current.howToHelp}</span> : null}
+              <span className={styles.goal}>{proposal.current.goal}</span>
+              {proposal.current.howToHelp ? <span className={styles.help}>{proposal.current.howToHelp}</span> : null}
             </dd>
           </div>
           <div>
             <dt>Proposed</dt>
             <dd>
-              <span className="pt-proposal-goal">{proposal.goal}</span>
-              {proposal.howToHelp ? <span className="pt-proposal-help">{proposal.howToHelp}</span> : null}
+              <span className={styles.goal}>{proposal.goal}</span>
+              {proposal.howToHelp ? <span className={styles.help}>{proposal.howToHelp}</span> : null}
             </dd>
           </div>
         </dl>
       ) : (
         <div>
-          <p className="pt-proposal-goal">{proposal.goal}</p>
-          {proposal.howToHelp ? <p className="pt-proposal-help">{proposal.howToHelp}</p> : null}
+          <p className={styles.goal}>{proposal.goal}</p>
+          {proposal.howToHelp ? <p className={styles.help}>{proposal.howToHelp}</p> : null}
         </div>
       )}
 
       {actionable ? (
-        <div className="pt-proposal-actions">
+        <div className={styles.actions}>
           <button type="button" className="ui-btn ui-btn-ghost" onClick={() => setOutcome({ kind: 'dismissed' })} disabled={isSaving}>
             Dismiss
           </button>
@@ -100,16 +101,16 @@ function GoalProposalCard({ proposal, onSaved }: GoalProposalCardProps) {
         </div>
       ) : null}
 
-      <p className="pt-proposal-status" role="status">
+      <p className={styles.status} role="status">
         {outcome.kind === 'saved' ? (
           <>
             Saved to your goals. <Link to="/personal-setting">View goals</Link>
           </>
         ) : null}
         {outcome.kind === 'dismissed' ? 'Not saved.' : null}
-        {outcome.kind === 'error' ? <span className="pt-error">{outcome.message}</span> : null}
+        {outcome.kind === 'error' ? <span className={styles.error}>{outcome.message}</span> : null}
         {outcome.kind === 'refused' ? (
-          <span className="pt-review-reason">
+          <span>
             {outcome.review.reason}
             {outcome.review.suggestion ? <> Try: {outcome.review.suggestion.goal}</> : null}
           </span>

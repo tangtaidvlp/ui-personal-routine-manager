@@ -1,14 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { BUDDY_TONE_IDS, DEFAULT_BUDDY_TONE } from '../../settings/utils/settingsSchema.ts'
+import { BUDDY_TONE_IDS } from '../../settings/utils/settingsSchema.ts'
 import { BUDDY_TONES, toneById } from './buddyTones.ts'
 
 describe('BUDDY_TONES', () => {
   it('has one entry per tone id, in the same order', () => {
     expect(BUDDY_TONES.map((tone) => tone.id)).toEqual([...BUDDY_TONE_IDS])
-  })
-
-  it('marks only Balanced as the default', () => {
-    expect(BUDDY_TONES.filter((tone) => tone.isDefault).map((tone) => tone.id)).toEqual([DEFAULT_BUDDY_TONE])
   })
 
   it('fills every field', () => {

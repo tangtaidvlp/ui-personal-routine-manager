@@ -17,6 +17,7 @@ export {
   PanelLeftIcon,
   PanelRightIcon,
   PlusIcon,
+  PencilIcon,
   PushDownIcon,
   RedoIcon,
   RepeatIcon,

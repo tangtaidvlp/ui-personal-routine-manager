@@ -1,25 +1,34 @@
-import { useEffect, useId, useRef, useState, useTransition, type FormEvent } from 'react'
+import { useId, useRef, useState, useTransition } from 'react'
+import EditDialog from '../../../components/EditDialog.tsx'
 import { ApiError } from '../../../lib/api.ts'
 import type { GoalInput, GoalReview } from '../types/goal.ts'
 import { GOAL_MAX, HELP_MAX, validateGoal } from '../utils/goalRules.ts'
+import styles from './GoalForm.module.css'
+
+/** The remaining characters show from this share of the limit. */
+const NEAR_LIMIT = 0.9
+
+function CharactersLeft({ length, max }: { length: number; max: number }) {
+  return length >= max * NEAR_LIMIT ? <span className={styles.left}>{max - length} left</span> : null
+}
 
 type GoalFormProps = {
   /** The goal being edited; empty for a new goal. */
   initial?: GoalInput
   /** Saves the goal. Resolves with Buddy's review when Buddy refused it (US5); throws (ApiError) on other refusals. */
   onSave: (input: GoalInput) => Promise<GoalReview | null>
-  onCancel: () => void
+  onClose: () => void
+  /** Only for a goal that exists; rejects when it couldn't be deleted. */
+  onDelete?: () => Promise<void>
 }
 
 /**
- * Add/edit form for one goal (specs/F013 contracts/ui.md "Add/Edit form"). A refused save keeps
+ * Add/edit dialog for one goal (specs/F013 contracts/ui.md "Add/Edit form"). A refused save keeps
  * what the user typed and shows the server's message. Buddy checks the goal on save (US5): a
  * refusal shows Buddy's reason and a suggestion the user can put into the form.
  */
-function GoalForm({ initial, onSave, onCancel }: GoalFormProps) {
-  const goalId = useId()
+function GoalForm({ initial, onSave, onClose, onDelete }: GoalFormProps) {
   const helpId = useId()
-  const errorId = useId()
   const goalRef = useRef<HTMLInputElement>(null)
   const [goal, setGoal] = useState(initial?.goal ?? '')
   const [help, setHelp] = useState(initial?.howToHelp ?? '')
@@ -27,13 +36,7 @@ function GoalForm({ initial, onSave, onCancel }: GoalFormProps) {
   const [review, setReview] = useState<GoalReview | null>(null)
   const [isSaving, startSaving] = useTransition()
 
-  // Focus moves into the form when it opens (contracts/ui.md, keyboard use).
-  useEffect(() => {
-    goalRef.current?.focus()
-  }, [])
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+  const handleSave = () => {
     const result = validateGoal(goal, help)
     if (!result.ok) {
       setError(result.message)
@@ -61,69 +64,65 @@ function GoalForm({ initial, onSave, onCancel }: GoalFormProps) {
   }
 
   return (
-    <form className="pt-form" onSubmit={handleSubmit} noValidate aria-describedby={error ? errorId : undefined}>
-      <div className="pt-field">
-        <label htmlFor={goalId}>Goal</label>
+    <EditDialog
+      title={initial ? 'Edit goal' : 'Add a goal'}
+      onClose={onClose}
+      onSave={handleSave}
+      isSaving={isSaving}
+      savingLabel="Checking…"
+      error={error}
+      deletion={onDelete ? { message: 'Delete this goal?', failureMessage: "Couldn't delete the goal. Please try again.", onDelete } : undefined}
+    >
+      <div className="ui-field">
         <input
           ref={goalRef}
-          id={goalId}
           type="text"
+          className={styles.goal}
+          aria-label="Goal"
+          data-autofocus
           value={goal}
           maxLength={GOAL_MAX}
           required
           onChange={(event) => setGoal(event.target.value)}
-          placeholder="e.g. Run a 10k by March"
+          placeholder="For example: run a 10k by March"
         />
-        <span className="pt-count" aria-live="off">{goal.length}/{GOAL_MAX}</span>
+        <CharactersLeft length={goal.length} max={GOAL_MAX} />
       </div>
-      <div className="pt-field">
+      <div className="ui-field">
         <label htmlFor={helpId}>How should Buddy help? (optional)</label>
         <textarea
           id={helpId}
           value={help}
           maxLength={HELP_MAX}
-          rows={3}
+          rows={2}
           onChange={(event) => setHelp(event.target.value)}
-          placeholder="e.g. Keep me training 3 times a week"
+          placeholder="For example: keep me training 3 times a week"
         />
-        <span className="pt-count" aria-live="off">{help.length}/{HELP_MAX}</span>
+        <CharactersLeft length={help.length} max={HELP_MAX} />
       </div>
-      {error ? (
-        <p id={errorId} className="pt-error" role="alert">
-          {error}
-        </p>
-      ) : null}
       {isSaving ? (
-        <p className="pt-note" role="status">
+        <p className="visually-hidden" role="status">
           Buddy is checking your goal…
         </p>
       ) : null}
       {review ? (
-        <div className="pt-review" role="alert">
-          <p className="pt-review-title">Buddy can&apos;t save this goal yet</p>
-          <p className="pt-review-reason">{review.reason}</p>
+        <div className={styles.review} role="alert">
+          <p className={styles.strong}>Buddy can&apos;t save this goal yet</p>
+          <p>{review.reason}</p>
           {review.suggestion ? (
             <>
-              <p className="pt-review-suggestion">
-                Try: <span className="pt-review-goal">{review.suggestion.goal}</span>
+              <p>
+                Try: <span className={styles.strong}>{review.suggestion.goal}</span>
               </p>
-              {review.suggestion.howToHelp ? <p className="pt-review-help">{review.suggestion.howToHelp}</p> : null}
-              <button type="button" className="ui-btn ui-btn-ghost" onClick={applySuggestion}>
+              {review.suggestion.howToHelp ? <p className={styles.help}>{review.suggestion.howToHelp}</p> : null}
+              <button type="button" className="ui-btn" onClick={applySuggestion}>
                 Use suggestion
               </button>
             </>
           ) : null}
         </div>
       ) : null}
-      <div className="pt-form-actions">
-        <button type="button" className="ui-btn ui-btn-ghost" onClick={onCancel} disabled={isSaving}>
-          Cancel
-        </button>
-        <button type="submit" className="ui-btn ui-btn-primary" disabled={isSaving}>
-          {isSaving ? 'Checking…' : 'Save'}
-        </button>
-      </div>
-    </form>
+    </EditDialog>
   )
 }
 

@@ -1,31 +1,31 @@
-import { useEffect, useId, useRef, useState, useTransition, type FormEvent } from 'react'
+import { useId, useState, useTransition, type KeyboardEvent } from 'react'
+import EditDialog from '../../../components/EditDialog.tsx'
 import { ApiError } from '../../../lib/api.ts'
 import { LESSON_TEXT_MAX, validateLessonText } from '../utils/lessonRules.ts'
 import styles from './LessonForm.module.css'
 
+/** The remaining characters show from this length. */
+const COUNT_FROM = 900
+
 type LessonFormProps = {
-  /** The lesson text being edited; empty for a new lesson. */
+  /** The lesson text being edited; absent for a new lesson. */
   initialText?: string
   /** Saves the trimmed text; throws (ApiError) when the server refuses. */
   onSave: (text: string) => Promise<void>
-  onCancel: () => void
+  onClose: () => void
+  /** Only for a lesson that exists; rejects when it couldn't be deleted. */
+  onDelete?: () => Promise<void>
 }
 
-/** Add/edit form for one lesson. A refused save keeps what the user typed and shows the message. */
-function LessonForm({ initialText = '', onSave, onCancel }: LessonFormProps) {
-  const textId = useId()
-  const errorId = useId()
-  const textRef = useRef<HTMLTextAreaElement>(null)
-  const [text, setText] = useState(initialText)
+/** Add/edit dialog for one lesson. A refused save keeps what the user typed and shows the message. */
+function LessonForm({ initialText, onSave, onClose, onDelete }: LessonFormProps) {
+  const countId = useId()
+  const [text, setText] = useState(initialText ?? '')
   const [error, setError] = useState<string | null>(null)
   const [isSaving, startSaving] = useTransition()
+  const hasCount = text.length >= COUNT_FROM
 
-  useEffect(() => {
-    textRef.current?.focus()
-  }, [])
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+  const handleSave = () => {
     const result = validateLessonText(text)
     if (!result.ok) {
       setError(result.message)
@@ -41,39 +41,40 @@ function LessonForm({ initialText = '', onSave, onCancel }: LessonFormProps) {
     })
   }
 
+  const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key !== 'Enter' || !(event.metaKey || event.ctrlKey) || isSaving) return
+    event.preventDefault()
+    event.currentTarget.form?.requestSubmit()
+  }
+
   return (
-    <form className={styles.form} onSubmit={handleSubmit} noValidate>
-      <label htmlFor={textId} className={styles.label}>
-        Lesson
-      </label>
-      <textarea
-        ref={textRef}
-        id={textId}
-        className={styles.textarea}
-        value={text}
-        rows={4}
-        aria-describedby={error ? errorId : undefined}
-        aria-invalid={error ? true : undefined}
-        onChange={(event) => setText(event.target.value)}
-        placeholder="e.g. I focus best when I plan the night before"
-      />
-      <span className={styles.count}>
-        {text.length}/{LESSON_TEXT_MAX}
-      </span>
-      {error ? (
-        <p id={errorId} className={styles.error} role="alert">
-          {error}
-        </p>
-      ) : null}
-      <div className={styles.actions}>
-        <button type="button" className="ui-btn ui-btn-ghost" onClick={onCancel} disabled={isSaving}>
-          Cancel
-        </button>
-        <button type="submit" className="ui-btn ui-btn-primary" disabled={isSaving}>
-          {isSaving ? 'Saving…' : 'Save'}
-        </button>
+    <EditDialog
+      title={initialText === undefined ? 'Write a lesson' : 'Edit lesson'}
+      onClose={onClose}
+      onSave={handleSave}
+      isSaving={isSaving}
+      error={error}
+      deletion={onDelete ? { message: 'Delete this lesson?', failureMessage: "Couldn't delete the lesson. Please try again.", onDelete } : undefined}
+    >
+      <div className={styles.field}>
+        <textarea
+          className={styles.textarea}
+          aria-label="Lesson"
+          aria-describedby={hasCount ? countId : undefined}
+          data-autofocus
+          value={text}
+          rows={4}
+          onChange={(event) => setText(event.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder="For example: I focus best when I plan the night before"
+        />
+        {hasCount ? (
+          <span id={countId} className={styles.count}>
+            {LESSON_TEXT_MAX - text.length} left
+          </span>
+        ) : null}
       </div>
-    </form>
+    </EditDialog>
   )
 }
 

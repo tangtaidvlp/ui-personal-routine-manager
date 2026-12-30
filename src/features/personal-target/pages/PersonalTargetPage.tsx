@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, useTransition } from 'react'
-import ConfirmDialog from '../../../components/ConfirmDialog.tsx'
+import { useEffect, useRef, useState } from 'react'
+import { PlusIcon } from '../../../components/icons/index.ts'
 import PageHeader from '../../../components/layout/PageHeader.tsx'
+import PageSection from '../../../components/PageSection.tsx'
 import { useShellContext } from '../../../components/layout/shellContext.ts'
-import { ApiError } from '../../../lib/api.ts'
 import { useBuddyPage } from '../../buddy-chat/utils/buddyPageStore.ts'
 import { hasGoals, useBuddyChanges } from '../../buddy-chat/utils/buddyChanges.ts'
 import { fetchUserSettings, saveUserSettings } from '../../settings/api/userSettings.ts'
@@ -14,14 +14,13 @@ import CategorySection from '../../task-category/components/CategorySection.tsx'
 import BuddyTonePicker from '../components/BuddyTonePicker.tsx'
 import GoalForm from '../components/GoalForm.tsx'
 import type { Goal, GoalInput, GoalReview } from '../types/goal.ts'
-import { LIMIT_REACHED, MAX_GOALS } from '../utils/goalRules.ts'
+import { MAX_GOALS } from '../utils/goalRules.ts'
+import styles from './PersonalTargetPage.module.css'
 
 type LoadStatus = 'loading' | 'ready' | 'error'
-/** Which form is open: a new goal, an existing goal's id, or none. */
-type Editing = { kind: 'new' } | { kind: 'edit'; id: string } | null
 
-const ADD_BUTTON_ID = 'pt-add-goal'
-const editButtonId = (goalId: string) => `pt-edit-${goalId}`
+const ADD_BUTTON_ID = 'goal-add'
+const goalButtonId = (goalId: string) => `goal-${goalId}`
 
 /**
  * Personal Setting (was Personal Target): the user's goals, task categories and Buddy's tone, which Buddy uses in every chat
@@ -29,21 +28,19 @@ const editButtonId = (goalId: string) => `pt-edit-${goalId}`
  * in the shell panel are confirmed there and reload this list (F013 US4).
  */
 function PersonalTargetPage() {
-  const { user } = useShellContext()
+  const { user, isMobile } = useShellContext()
   const userId = user?.id
   const [goals, setGoals] = useState<Goal[]>([])
   const [limit, setLimit] = useState(MAX_GOALS)
   const [status, setStatus] = useState<LoadStatus>('loading')
   const [reloadCount, setReloadCount] = useState(0)
-  const [editing, setEditing] = useState<Editing>(null)
+  /** Which goal's form is open. */
+  const [editing, setEditing] = useState<Goal | 'new' | null>(null)
   useBuddyPage({ kind: 'PERSONAL_TARGET' })
-  const [pendingDelete, setPendingDelete] = useState<Goal | null>(null)
-  const [deleteError, setDeleteError] = useState<string | null>(null)
-  const [isDeleting, startDeleting] = useTransition()
   const [tone, setTone] = useState<BuddyToneId>(DEFAULT_BUDDY_TONE)
   const [toneStatus, setToneStatus] = useState<LoadStatus>('loading')
   const [toneReloadCount, setToneReloadCount] = useState(0)
-  // After a form closes, focus goes back to the button that opened it.
+  // The dialog returns focus to its opener; these cover an opener that is gone.
   const focusAfterRenderRef = useRef<string | null>(null)
 
   useEffect(() => {
@@ -118,11 +115,6 @@ function PersonalTargetPage() {
     }
   })
 
-  const closeForm = (focusId: string) => {
-    focusAfterRenderRef.current = focusId
-    setEditing(null)
-  }
-
   // Buddy checks the goal on save (US5): a refusal goes back to the form, which stays open.
   const handleCreate = async (input: GoalInput): Promise<GoalReview | null> => {
     if (!userId) return null
@@ -131,7 +123,9 @@ function PersonalTargetPage() {
     const created = result.goal
     setGoals((current) => [...current, created])
     recordAppEvent(userId, 'GOAL_EDITED')
-    closeForm(ADD_BUTTON_ID)
+    // At the limit the Add button that opened the dialog is gone.
+    focusAfterRenderRef.current = goalButtonId(created.id)
+    setEditing(null)
     return null
   }
 
@@ -142,169 +136,114 @@ function PersonalTargetPage() {
     const updated = result.goal
     recordAppEvent(userId, 'GOAL_EDITED')
     setGoals((current) => current.map((goal) => (goal.id === goalId ? updated : goal)))
-    closeForm(editButtonId(goalId))
+    setEditing(null)
     return null
   }
 
-  const handleConfirmDelete = () => {
-    const goal = pendingDelete
-    if (!goal || !userId) return
-    startDeleting(async () => {
-      try {
-        await deleteGoal(userId, goal.id)
-        setGoals((current) => current.filter((item) => item.id !== goal.id))
-        setDeleteError(null)
-        focusAfterRenderRef.current = ADD_BUTTON_ID
-      } catch (err) {
-        setDeleteError(err instanceof ApiError ? err.message : "Couldn't delete the goal. Please try again.")
-      }
-      setPendingDelete(null)
-    })
+  const handleDelete = async (goalId: string) => {
+    if (!userId) return
+    await deleteGoal(userId, goalId)
+    setGoals((current) => current.filter((item) => item.id !== goalId))
+    focusAfterRenderRef.current = ADD_BUTTON_ID
+    setEditing(null)
   }
 
   const atLimit = goals.length >= limit
-  const formOpen = editing !== null
 
   return (
-    <div className="pt-layout">
-      <div className="pt-main">
-        <PageHeader>
-          <h1>Personal setting</h1>
-        </PageHeader>
-        <div className="pt-page">
-          <section className="ui-card pt-card" aria-labelledby="pt-goals-title">
-            <div className="pt-card-head">
-              <h2 id="pt-goals-title" className="pt-card-title">Your goals</h2>
-              {status === 'ready' ? (
-                <span className="pt-total">
-                  {goals.length}/{limit}
-                </span>
-              ) : null}
+    <>
+      <PageHeader>
+        <h1>Personal setting</h1>
+      </PageHeader>
+      <div className={styles.page}>
+        <PageSection
+          title="Your goals"
+          note={`Buddy keeps these in mind. Up to ${limit}.`}
+          action={
+            status === 'ready' && !atLimit ? (
+              <button type="button" id={ADD_BUTTON_ID} className={`ui-btn ${styles.add}`} onClick={() => setEditing('new')} aria-label="Add a goal">
+                <PlusIcon size={16} />
+                Add
+              </button>
+            ) : null
+          }
+        >
+          {status === 'loading' ? (
+            <p className={styles.note} role="status">
+              Loading goals…
+            </p>
+          ) : null}
+
+          {status === 'error' ? (
+            <div className={styles.loadError} role="alert">
+              <span>Couldn&apos;t load your goals.</span>
+              <button type="button" className="ui-btn" onClick={() => setReloadCount((n) => n + 1)}>
+                Retry
+              </button>
             </div>
-            <p className="pt-intro">Buddy uses your goals to tailor its suggestions. Add up to {limit}.</p>
+          ) : null}
 
-            {status === 'loading' ? (
-              <p className="pt-note" role="status">
-                Loading goals…
-              </p>
-            ) : null}
+          {status === 'ready' ? (
+            <>
+              {goals.length === 0 ? <p className={styles.note}>You haven&apos;t set any goals yet.</p> : null}
+              {goals.length > 0 ? (
+                <ul className={styles.goals}>
+                  {goals.map((goal) => (
+                    <li key={goal.id}>
+                      <button
+                        type="button"
+                        id={goalButtonId(goal.id)}
+                        className={styles.goal}
+                        onClick={() => setEditing(goal)}
+                        aria-label={`Change goal: ${goal.goal}`}
+                        aria-describedby={goal.howToHelp ? `${goalButtonId(goal.id)}-help` : undefined}
+                      >
+                        <span>{goal.goal}</span>
+                        {goal.howToHelp ? (
+                          <span id={`${goalButtonId(goal.id)}-help`} className={styles.help}>
+                            {goal.howToHelp}
+                          </span>
+                        ) : null}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {atLimit ? <p className={styles.note}>That&apos;s all {limit} goals. Delete one to add another.</p> : null}
+            </>
+          ) : null}
+        </PageSection>
 
-            {status === 'error' ? (
-              <div className="pt-load-error" role="alert">
-                <span>Couldn&apos;t load your goals.</span>
-                <button type="button" className="ui-btn ui-btn-ghost" onClick={() => setReloadCount((n) => n + 1)}>
-                  Retry
-                </button>
-              </div>
-            ) : null}
+        <CategorySection userId={userId} isMobile={isMobile} />
 
-            {status === 'ready' ? (
-              <>
-                {goals.length === 0 && editing?.kind !== 'new' ? (
-                  <p className="pt-note">You haven&apos;t set any goals yet.</p>
-                ) : null}
-
-                {goals.length > 0 ? (
-                  <ul className="pt-goal-list">
-                    {goals.map((goal) => (
-                      <li key={goal.id} className="pt-goal">
-                        {editing?.kind === 'edit' && editing.id === goal.id ? (
-                          <GoalForm
-                            initial={{ goal: goal.goal, howToHelp: goal.howToHelp }}
-                            onSave={(input) => handleUpdate(goal.id, input)}
-                            onCancel={() => closeForm(editButtonId(goal.id))}
-                          />
-                        ) : (
-                          <>
-                            <div className="pt-goal-text">
-                              <p className="pt-goal-title">{goal.goal}</p>
-                              {goal.howToHelp ? <p className="pt-goal-help">{goal.howToHelp}</p> : null}
-                            </div>
-                            <div className="pt-goal-actions">
-                              <button
-                                type="button"
-                                id={editButtonId(goal.id)}
-                                className="ui-btn ui-btn-ghost"
-                                onClick={() => setEditing({ kind: 'edit', id: goal.id })}
-                                disabled={formOpen}
-                                aria-label={`Edit goal: ${goal.goal}`}
-                              >
-                                Edit
-                              </button>
-                              <button
-                                type="button"
-                                className="ui-btn ui-btn-danger-text"
-                                onClick={() => setPendingDelete(goal)}
-                                disabled={formOpen}
-                                aria-label={`Delete goal: ${goal.goal}`}
-                              >
-                                Delete
-                              </button>
-                            </div>
-                          </>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-
-                {editing?.kind === 'new' ? (
-                  <GoalForm onSave={handleCreate} onCancel={() => closeForm(ADD_BUTTON_ID)} />
-                ) : (
-                  <div className="pt-add-row">
-                    <button
-                      type="button"
-                      id={ADD_BUTTON_ID}
-                      className="ui-btn ui-btn-primary"
-                      onClick={() => setEditing({ kind: 'new' })}
-                      disabled={atLimit || formOpen}
-                    >
-                      Add goal
-                    </button>
-                    {atLimit ? <p className="pt-note">{LIMIT_REACHED}</p> : null}
-                  </div>
-                )}
-
-                {deleteError ? (
-                  <p className="pt-error" role="alert">
-                    {deleteError}
-                  </p>
-                ) : null}
-              </>
-            ) : null}
-          </section>
-
-          <CategorySection userId={userId} />
-
-          <section className="ui-card pt-card" aria-labelledby="pt-tone-title">
-            <h2 id="pt-tone-title" className="pt-card-title">Buddy tone</h2>
-            <p className="pt-intro">Choose how Buddy talks to you. You can change it any time.</p>
-            {toneStatus === 'loading' ? (
-              <p className="pt-note" role="status">
-                Loading tone…
-              </p>
-            ) : null}
-            {toneStatus === 'error' ? (
-              <div className="pt-load-error" role="alert">
-                <span>Couldn&apos;t load Buddy&apos;s tone.</span>
-                <button type="button" className="ui-btn ui-btn-ghost" onClick={() => setToneReloadCount((n) => n + 1)}>
-                  Retry
-                </button>
-              </div>
-            ) : null}
-            {toneStatus === 'ready' ? <BuddyTonePicker value={tone} onChange={handleToneChange} /> : null}
-          </section>
-        </div>
+        <PageSection title="How Buddy talks" note="Pick the one you like. You can change it any time.">
+          {toneStatus === 'loading' ? (
+            <p className={styles.note} role="status">
+              Loading tone…
+            </p>
+          ) : null}
+          {toneStatus === 'error' ? (
+            <div className={styles.loadError} role="alert">
+              <span>Couldn&apos;t load Buddy&apos;s tone.</span>
+              <button type="button" className="ui-btn" onClick={() => setToneReloadCount((n) => n + 1)}>
+                Retry
+              </button>
+            </div>
+          ) : null}
+          {toneStatus === 'ready' ? <BuddyTonePicker value={tone} onChange={handleToneChange} /> : null}
+        </PageSection>
       </div>
 
-      <ConfirmDialog
-        isOpen={pendingDelete !== null}
-        message="Delete this goal?"
-        isLoading={isDeleting}
-        onConfirm={handleConfirmDelete}
-        onCancel={() => setPendingDelete(null)}
-      />
-    </div>
+      {editing === 'new' ? <GoalForm onSave={handleCreate} onClose={() => setEditing(null)} /> : null}
+      {editing && editing !== 'new' ? (
+        <GoalForm
+          initial={{ goal: editing.goal, howToHelp: editing.howToHelp }}
+          onSave={(input) => handleUpdate(editing.id, input)}
+          onClose={() => setEditing(null)}
+          onDelete={() => handleDelete(editing.id)}
+        />
+      ) : null}
+    </>
   )
 }
 
