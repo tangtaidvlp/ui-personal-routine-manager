@@ -19,7 +19,7 @@ test('lessons: add, edit, keep after reload and delete', async ({ page }) => {
   await expect(dialog).toBeHidden()
   await expect(lessons.getByText('Plan the night before')).toBeVisible()
 
-  await lessons.getByRole('button', { name: 'Change lesson: Plan the night before' }).click()
+  await lessons.getByRole('button', { name: /Change lesson: .*Plan the night before/ }).click()
   await field.fill('Plan the night before,\nthen sleep early')
   await dialog.getByRole('button', { name: 'Save' }).click()
   await expect(lessons.getByText('then sleep early')).toBeVisible()
@@ -27,7 +27,7 @@ test('lessons: add, edit, keep after reload and delete', async ({ page }) => {
   await page.reload()
   await expect(lessons.getByText('then sleep early')).toBeVisible()
 
-  await lessons.getByRole('button', { name: /^Change lesson: Plan the night before/ }).click()
+  await lessons.getByRole('button', { name: /Change lesson: .*Plan the night before/ }).click()
   await dialog.getByRole('button', { name: 'Delete' }).click()
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click()
   await expect(invitation).toBeVisible()
