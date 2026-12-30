@@ -1,0 +1,71 @@
+.columns {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.column {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-size: var(--font-size-sm);
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.plot {
+  height: 104px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.bar {
+  display: flex;
+  flex-direction: column-reverse;
+  width: 100%;
+  max-width: 56px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--color-accent-soft);
+}
+
+.bar span {
+  flex-shrink: 0;
+}
+
+.column[data-empty='true'] .bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-line);
+}
+
+.text {
+  margin-top: var(--space-2);
+  white-space: nowrap;
+}
+
+.column[data-empty='true'] .text,
+.label {
+  color: var(--color-text-secondary);
+}
+
+/* Phones: a total wider than its column ("22h 30m") breaks into two lines instead of running into the next day. */
+@media (max-width: 760px) {
+  .column {
+    font-size: var(--font-size-xs);
+  }
+
+  .text {
+    white-space: normal;
+  }
+}
+
+@media (max-width: 360px) {
+  .columns {
+    gap: var(--space-1);
+  }
+
+  .column {
+    font-size: var(--font-size-2xs);
+  }
+}
