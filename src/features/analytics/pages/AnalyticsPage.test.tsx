@@ -1,13 +1,22 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { ReactNode } from 'react'
 import { fetchAnalytics } from '../api/analytics.ts'
 import type { Analytics } from '../types/analytics.ts'
 import AnalyticsPage from './AnalyticsPage.tsx'
 
 vi.mock('../api/analytics.ts')
-vi.mock('../../../components/layout/PageHeader.tsx', () => ({ default: ({ children }: { children: unknown }) => <header>{children as never}</header> }))
+vi.mock('../../../components/layout/PageHeader.tsx', () => ({
+  default: ({ children, actions }: { children: ReactNode; actions: ReactNode }) => (
+    <header>
+      {children}
+      {actions}
+    </header>
+  ),
+}))
 vi.mock('../../../components/layout/shellContext.ts', () => ({ useShellContext: () => ({ user: { id: 'u1' } }) }))
 vi.mock('../../buddy-noticed/components/BuddyNoticedSection.tsx', () => ({ default: () => <p>noticed section</p> }))
 
@@ -36,51 +45,78 @@ beforeEach(() => {
   vi.mocked(fetchAnalytics).mockResolvedValue(data)
 })
 
+const renderPage = () => render(<AnalyticsPage />, { wrapper: MemoryRouter })
+const sectionNames = () => screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)
+
 afterEach(() => {
   cleanup()
   vi.resetAllMocks()
 })
 
 describe('AnalyticsPage', () => {
-  it('shows the figures', async () => {
-    render(<AnalyticsPage />)
-    expect(await screen.findByText('80%')).toBeInTheDocument()
-    expect(screen.getByText('▲ +6% vs previous 7 days')).toBeInTheDocument()
-    expect(screen.getByText('20 · 5')).toBeInTheDocument()
-    expect(screen.getByText('dropped 4 of 6 days')).toBeInTheDocument()
-    expect(screen.getByText('6 of 6 days')).toBeInTheDocument()
-    expect(screen.queryByText(/used the app on/)).not.toBeInTheDocument()
+  it('shows the sections in order, with the figures of the answer', async () => {
+    renderPage()
+    expect(await screen.findByRole('region', { name: 'Well done' })).toHaveTextContent('Done 6 of 6 days.')
+    expect(sectionNames()).toEqual(['A look at your time with me, buddy', 'Well done 👏', 'Worth noting', 'Your week'])
+    expect(screen.getByRole('region', { name: 'A look at your time with me, buddy' })).toHaveTextContent('Opened Milos6 of 7 days')
+    expect(screen.getByText('Skipped 4 of 6 days.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Plan today' })).toHaveAttribute('href', '/today')
+    expect(screen.getByRole('img', { name: 'Fri: 4 of 5 done' })).toBeInTheDocument()
   })
 
-  it('loads the 30 day range when toggled', async () => {
+  it('says each bar of the time chart and lists the totals', async () => {
+    vi.mocked(fetchAnalytics).mockResolvedValue({
+      ...data,
+      days: [{ date: '2026-12-04', status: 'PLANNED', done: 1, dropped: 0, categories: [{ categoryId: null, minutes: 90 }] }],
+      categoryTotals: [{ categoryId: null, name: 'Uncategorised', color: null, minutes: 90 }],
+    })
+    renderPage()
+    const time = await screen.findByRole('region', { name: 'Where your time went' })
+    expect(within(time).getByRole('img', { name: 'Fri: No category 1h 30m' })).toBeInTheDocument()
+    expect(within(time).getByRole('listitem')).toHaveTextContent('No category1h 30m')
+  })
+
+  it('unfolds more than three rows', async () => {
     const user = userEvent.setup()
-    render(<AnalyticsPage />)
-    await screen.findByText('80%')
+    vi.mocked(fetchAnalytics).mockResolvedValue({ ...data, alwaysDone: ['A', 'B', 'C'].map((name) => ({ name, planned: 6 })) })
+    renderPage()
+    const praise = await screen.findByRole('region', { name: 'Well done' })
+    expect(within(praise).getAllByRole('listitem')).toHaveLength(3)
+    await user.click(within(praise).getByRole('button', { name: 'Show 1 more' }))
+    expect(within(praise).getAllByRole('listitem')).toHaveLength(4)
+    expect(within(praise).getByRole('button', { name: 'Show less' })).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('loads the 30 day range when picked', async () => {
+    const user = userEvent.setup()
+    renderPage()
+    await screen.findByRole('region', { name: 'Your week' })
     await user.click(screen.getByRole('button', { name: '30 days' }))
     expect(fetchAnalytics).toHaveBeenLastCalledWith('u1', 30)
     expect(screen.getByRole('button', { name: '30 days' })).toHaveAttribute('aria-pressed', 'true')
+    expect(await screen.findByRole('region', { name: 'Your usual week' })).toBeInTheDocument()
   })
 
   it('shows the empty state without figures', async () => {
     vi.mocked(fetchAnalytics).mockResolvedValue({ ...data, finishedDays: 0, days: [], completionRate: null })
-    render(<AnalyticsPage />)
+    renderPage()
     expect(await screen.findByText('No finished days yet. Check back tomorrow.')).toBeInTheDocument()
-    expect(screen.queryByText('How tasks going')).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument()
   })
 
-  it('shows the low-use note when the app was used on under half the days', async () => {
-    vi.mocked(fetchAnalytics).mockResolvedValue({ ...data, appUseDays: 3 })
-    render(<AnalyticsPage />)
-    expect(await screen.findByText(/You used the app on 3 of 7 days/)).toBeInTheDocument()
+  it('says so when the answer fails', async () => {
+    vi.mocked(fetchAnalytics).mockRejectedValue(new Error('500'))
+    renderPage()
+    expect(await screen.findByRole('alert')).toHaveTextContent('load your analytics')
   })
 
   it('shows Buddy noticed only when the setting is on', async () => {
-    const { unmount } = render(<AnalyticsPage />)
+    const { unmount } = renderPage()
     expect(await screen.findByText('noticed section')).toBeInTheDocument()
     unmount()
     settings.value = { status: 'ready', showBuddyNoticed: false }
-    render(<AnalyticsPage />)
-    await screen.findByText('80%')
+    renderPage()
+    await screen.findByRole('region', { name: 'Your week' })
     expect(screen.queryByText('noticed section')).not.toBeInTheDocument()
   })
 })

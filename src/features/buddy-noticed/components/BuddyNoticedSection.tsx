@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import ConfirmDialog from '../../../components/ConfirmDialog.tsx'
+import PageSection from '../../../components/PageSection.tsx'
 import { clearAllNoticedItems, clearNoticedItem, fetchNoticedItems } from '../api/noticedItems.ts'
 import type { NoticedItem } from '../types/noticedItem.ts'
 import { formatNoticedOn } from '../utils/noticedItems.ts'
+import styles from './BuddyNoticedSection.module.css'
 
 type LoadStatus = 'loading' | 'ready' | 'error'
 
@@ -59,24 +61,24 @@ function BuddyNoticedSection({ userId }: { userId: string }) {
   }
 
   return (
-    <section className="ui-card pt-card" aria-labelledby="pt-noticed-title">
-      <div className="pt-card-head">
-        <h2 id="pt-noticed-title" className="pt-card-title">What Buddy noticed</h2>
-        {status === 'ready' && items.length > 0 ? (
+    <PageSection
+      title="What Buddy noticed"
+      action={
+        status === 'ready' && items.length > 0 ? (
           <button type="button" className="ui-btn ui-btn-ghost" onClick={() => setConfirmingAll(true)}>
             Clear all
           </button>
-        ) : null}
-      </div>
-
+        ) : null
+      }
+    >
       {status === 'loading' ? (
-        <p className="pt-note" role="status">
+        <p className={styles.note} role="status">
           Loading…
         </p>
       ) : null}
 
       {status === 'error' ? (
-        <div className="pt-load-error" role="alert">
+        <div className={styles.loadError} role="alert">
           <span>Couldn&apos;t load what Buddy noticed.</span>
           <button type="button" className="ui-btn ui-btn-ghost" onClick={() => setReloadCount((n) => n + 1)}>
             Retry
@@ -85,34 +87,27 @@ function BuddyNoticedSection({ userId }: { userId: string }) {
       ) : null}
 
       {status === 'ready' && items.length === 0 ? (
-        <p className="pt-note">Nothing noticed yet. Buddy looks at your last week once a day.</p>
+        <p className={styles.note}>Nothing noticed yet. Buddy looks at your last week once a day.</p>
       ) : null}
 
       {status === 'ready' && items.length > 0 ? (
-        <ul className="pt-goal-list">
+        <ul className={styles.list}>
           {items.map((item) => (
-            <li key={item.id} className="pt-goal">
-              <div className="pt-goal-text">
-                <p className="pt-goal-help pt-noticed-text">{item.text}</p>
-                <p className="pt-count pt-noticed-date">{formatNoticedOn(item.noticedOn)}</p>
+            <li key={item.id} className={styles.row}>
+              <div className={styles.text}>
+                <div>{item.text}</div>
+                <div className={styles.date}>{formatNoticedOn(item.noticedOn)}</div>
               </div>
-              <div className="pt-goal-actions">
-                <button
-                  type="button"
-                  className="ui-btn ui-btn-ghost"
-                  onClick={() => void handleClear(item)}
-                  aria-label={`Clear: ${item.text}`}
-                >
-                  Clear
-                </button>
-              </div>
+              <button type="button" className={`ui-btn ${styles.clear}`} onClick={() => void handleClear(item)} aria-label={`Clear: ${item.text}`}>
+                Clear
+              </button>
             </li>
           ))}
         </ul>
       ) : null}
 
       {error ? (
-        <p className="pt-error" role="alert">
+        <p className={styles.error} role="alert">
           {error}
         </p>
       ) : null}
@@ -126,7 +121,7 @@ function BuddyNoticedSection({ userId }: { userId: string }) {
         onConfirm={() => void handleClearAll()}
         onCancel={() => setConfirmingAll(false)}
       />
-    </section>
+    </PageSection>
   )
 }
 

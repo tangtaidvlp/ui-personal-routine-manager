@@ -39,6 +39,11 @@ const AA_PAIRS: [string, string][] = [
   ['--color-text-primary', '--color-buddy-bg'],
   ['--color-text-on-accent', '--color-now'],
   ['--color-accent-text', '--color-bg-surface'],
+  // Analytics rows.
+  ['--color-text-primary', '--color-praise-bg'],
+  ['--color-praise-text', '--color-praise-bg'],
+  ['--color-text-primary', '--color-accent-soft'],
+  ['--color-text-secondary', '--color-accent-soft'],
   // Task-card backgrounds come from the backend palette (specs/F005); their contrast is checked by
   // TaskPaletteContrastTest in ms-personal-routine-manager.
 ]
