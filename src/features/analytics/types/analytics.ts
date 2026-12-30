@@ -3,7 +3,7 @@
 export type AnalyticsRange = 7 | 30
 
 export type CategoryMinutes = { categoryId: string | null; minutes: number }
-export type CategoryTotal = CategoryMinutes & { name: string; color: string | null }
+type CategoryTotal = CategoryMinutes & { name: string; color: string | null }
 
 export type AnalyticsDay = {
   date: string
@@ -13,8 +13,8 @@ export type AnalyticsDay = {
   categories?: CategoryMinutes[] // F026; absent on an older backend
 }
 
-export type DroppedItem = { name: string; dropped: number; planned: number }
-export type DoneItem = { name: string; planned: number }
+type DroppedItem = { name: string; dropped: number; planned: number }
+type DoneItem = { name: string; planned: number }
 export type WeekdayRate = { day: string; completionRate: number }
 
 export type Analytics = {

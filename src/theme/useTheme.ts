@@ -14,7 +14,7 @@ import { readThemePreference, resolveTheme, writeThemePreference, type Theme, ty
 
 const DARK_QUERY = '(prefers-color-scheme: dark)'
 
-export type ThemeSnapshot = { theme: Theme; preference: ThemePreference }
+type ThemeSnapshot = { theme: Theme; preference: ThemePreference }
 
 type RemoteSync = (preference: ThemePreference) => void
 

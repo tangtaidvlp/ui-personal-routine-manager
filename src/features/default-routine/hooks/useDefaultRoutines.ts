@@ -11,9 +11,9 @@ import { routineTypeForTab, type ScheduleTab } from '../utils/routineTypeForTab.
 
 export const SCHEDULE_TABS: readonly ScheduleTab[] = ['weekday', 'weekend']
 
-export const LOAD_ERROR = "Couldn't load your routine."
+const LOAD_ERROR = "Couldn't load your routine."
 // The board only ever shows what the server returned, so a failed save never looks saved.
-export const SAVE_ERROR = "Couldn't save that change."
+const SAVE_ERROR = "Couldn't save that change."
 
 export type TaskModalState = { mode: 'create' | 'edit'; draft: RoutineTask } | null
 

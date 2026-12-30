@@ -6,7 +6,7 @@ export type TrustBar = { label: string; value: number; total: number; count: str
 export type StoryRow = { title: string; detail: string; canPlanToday?: boolean }
 /** One bar: `size` sets its height against the others, `parts` fill it from the bottom. */
 export type Column = { key: string; label: string; size: number; text: string; summary: string; parts: { id: string | null; amount: number }[] }
-export type TimeCategory = { id: string | null; name: string; color: string | null; time: string }
+type TimeCategory = { id: string | null; name: string; color: string | null; time: string }
 
 export type AnalyticsStory = {
   trust: { note: string; bars: TrustBar[] }

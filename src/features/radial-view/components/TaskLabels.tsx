@@ -11,7 +11,7 @@ import styles from './TaskLabels.module.css'
 
 export type LabelBox = { side: LabelSide; left: number; top: number; width: number; height: number }
 
-export type LabelledTask<T> = {
+type LabelledTask<T> = {
   id: string
   task: T
   start: number

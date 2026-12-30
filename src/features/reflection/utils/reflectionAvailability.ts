@@ -6,7 +6,3 @@ export const FUTURE_REFLECTION_HINT = 'You can reflect once the day has happened
 export function isFutureDate(date: string, today: string): boolean {
   return date > today
 }
-
-export function canReflect(date: string, today: string): boolean {
-  return !isFutureDate(date, today)
-}

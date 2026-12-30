@@ -23,7 +23,7 @@ export type BoardTask = {
   todoId?: string | null
 }
 
-export type BoardRoutine<T extends BoardTask = BoardTask> = {
+type BoardRoutine<T extends BoardTask = BoardTask> = {
   id?: string
   tasks?: T[]
 }

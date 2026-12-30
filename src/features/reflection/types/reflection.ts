@@ -17,7 +17,7 @@ export type ReflectionTask = {
 
 export type ComparisonStatus = 'AS_PLANNED' | 'CHANGED' | 'SKIPPED' | 'UNPLANNED'
 
-export type ComparisonTaskRef = {
+type ComparisonTaskRef = {
   id: string | null
   name: string
   startTime: string
@@ -30,14 +30,14 @@ export type ComparisonItem = {
   actual: ComparisonTaskRef | null
 }
 
-export type ReflectionComparison = {
+type ReflectionComparison = {
   plannedMinutes: number
   actualMinutes: number
   counts: { asPlanned: number; changed: number; skipped: number; unplanned: number }
   items: ComparisonItem[]
 }
 
-export type ReflectionFeedback = {
+type ReflectionFeedback = {
   text: string
   generatedAt: string
   /** The reflection changed after the note was written. */

@@ -1,5 +1,5 @@
-export type LaneBlock = { key: string; start: number; end: number }
-export type Lane = { lane: number; lanes: number }
+type LaneBlock = { key: string; start: number; end: number }
+type Lane = { lane: number; lanes: number }
 
 /**
  * Side-by-side lanes for overlapping blocks (T002 R6). A cluster is a run of transitively

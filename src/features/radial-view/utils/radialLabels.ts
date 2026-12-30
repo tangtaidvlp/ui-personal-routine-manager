@@ -1,7 +1,7 @@
 /** Pure label placement around the radial 24h clock (specs/F016 research R3). Angles: 0 = the top, clockwise. */
 
 export type LabelSide = 'left' | 'right'
-export type LabelPlacement = { id: string; side: LabelSide; y: number }
+type LabelPlacement = { id: string; side: LabelSide; y: number }
 
 type LabelOptions = {
   cy: number
@@ -15,7 +15,7 @@ type LabelOptions = {
 }
 
 /** A label only switches to the other side when its angle is this close to the top or bottom (short leader). */
-export const MAX_MOVE_DEGREES = 30
+const MAX_MOVE_DEGREES = 30
 
 /**
  * Right half (0–180°) labels go right, the rest left, each at the height of its angle on the ring.

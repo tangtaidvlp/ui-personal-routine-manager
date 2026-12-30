@@ -1,5 +1,5 @@
 /** Profile view (specs/F006 contracts/settings-api.md "GET /profile"). */
-export type UserPlan = { code: string; name: string }
+type UserPlan = { code: string; name: string }
 
 export type UserProfile = {
   id: string

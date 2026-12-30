@@ -3,7 +3,7 @@ import { MonitorIcon, MoonIcon, SunIcon, type IconProps } from './icons/index.ts
 import { useTheme } from '../theme/useTheme.ts'
 import type { ThemePreference } from '../features/settings/types/settings.ts'
 
-export type ThemeControlProps = {
+type ThemeControlProps = {
   /**
    * `sidebar`: icons only, full width (sidebar footer). `compact`: icons only (sign-in corner, onboarding header).
    * `full`: labelled, Profile → Preferences.

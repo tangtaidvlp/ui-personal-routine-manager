@@ -55,7 +55,7 @@ export function normalizeShowBuddyNoticed(value: unknown): boolean {
 }
 
 /** Anything but a boolean means the default, on (F023). */
-export function normalizeMorningCheckIn(value: unknown): boolean {
+function normalizeMorningCheckIn(value: unknown): boolean {
   return typeof value === 'boolean' ? value : true
 }
 

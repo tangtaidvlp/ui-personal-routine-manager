@@ -3,7 +3,7 @@ import type { TaskCategory } from '../../task-category/types/taskCategory.ts'
 
 const DAY_MINUTES = 1440
 
-export type CategoryShare = {
+type CategoryShare = {
   /** null = No category. */
   categoryId: string | null
   name: string
@@ -14,7 +14,7 @@ export type CategoryShare = {
   percent: number
 }
 
-export type DayCategoryOverview = {
+type DayCategoryOverview = {
   shares: CategoryShare[]
   plannedMinutes: number
   freeMinutes: number

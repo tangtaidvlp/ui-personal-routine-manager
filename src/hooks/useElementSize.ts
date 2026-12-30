@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type RefCallback } from 'react'
 
-export type ElementSize = { width: number; height: number }
+type ElementSize = { width: number; height: number }
 
 /** The rounded content size of an element, kept current with a ResizeObserver. Falls back to one measurement without it (jsdom). */
 export function useElementSize<T extends HTMLElement>(): [RefCallback<T>, ElementSize] {

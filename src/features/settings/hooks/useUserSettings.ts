@@ -21,9 +21,9 @@ import { notifySettingsSaveFailed } from '../utils/saveNotice.ts'
  * - Zoom saves are debounced; a pending save is sent at once on sign-out or when the page is hidden.
  */
 
-export type SettingsStatus = 'idle' | 'loading' | 'ready' | 'error'
+type SettingsStatus = 'idle' | 'loading' | 'ready' | 'error'
 
-export type UserSettingsSnapshot = {
+type UserSettingsSnapshot = {
   status: SettingsStatus
   userId: string | null
   boardZoom: number
