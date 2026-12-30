@@ -68,7 +68,7 @@ describe('AnalyticsPage', () => {
     vi.mocked(fetchAnalytics).mockResolvedValue({
       ...data,
       days: [{ date: '2026-12-04', status: 'PLANNED', done: 1, dropped: 0, categories: [{ categoryId: null, minutes: 90 }] }],
-      categoryTotals: [{ categoryId: null, name: 'Uncategorised', color: null, minutes: 90 }],
+      categoryTotals: [{ categoryId: null, name: 'No category', color: null, minutes: 90 }],
     })
     renderPage()
     const time = await screen.findByRole('region', { name: 'Where your time went' })

@@ -27,7 +27,7 @@ export type TaskFormValue = {
   color?: string | null
   /** F017: may overlap other tasks. */
   overlay?: boolean
-  /** F026: null = uncategorised. */
+  /** F026: null = no category. */
   categoryId?: string | null
   /** F030: the linked to-do; shown as a link, not saved. */
   todoId?: string | null

@@ -28,7 +28,7 @@ const answer = (days: AnalyticsDay[], overrides: Partial<Analytics> = {}): Analy
   hardestWeekday: null,
   categoryTotals: [
     { categoryId: 'work', name: 'Work & Study', color: 'blue', minutes: 1500 },
-    { categoryId: null, name: 'Uncategorised', color: null, minutes: 90 },
+    { categoryId: null, name: 'No category', color: null, minutes: 90 },
   ],
   ...overrides,
 })
