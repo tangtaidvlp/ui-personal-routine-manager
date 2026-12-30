@@ -49,7 +49,17 @@
   color: var(--color-text-secondary);
 }
 
-/* Narrow phones: "8h 15m" breaks into two lines instead of running into the next day. */
+/* Phones: a total wider than its column ("22h 30m") breaks into two lines instead of running into the next day. */
+@media (max-width: 760px) {
+  .column {
+    font-size: var(--font-size-xs);
+  }
+
+  .text {
+    white-space: normal;
+  }
+}
+
 @media (max-width: 360px) {
   .columns {
     gap: var(--space-1);
@@ -57,9 +67,5 @@
 
   .column {
     font-size: var(--font-size-2xs);
-  }
-
-  .text {
-    white-space: normal;
   }
 }
