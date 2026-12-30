@@ -7,7 +7,7 @@ paths:
 
 # Styling
 
-Plain CSS, no framework. System font, no web font. Token contract: `specs/F031-theme-foundation/contracts/tokens.md`; visual rules: `../milos-design-rules.md`.
+Plain CSS, no framework. System font, no web font. Token contract: `specs/.done.F031-theme-foundation/contracts/tokens.md`; visual rules: `../milos-design-rules.md`.
 
 ## Three layers
 1. **Tokens** `src/styles/tokens.css`: primitives + semantic tokens, both themes. Use semantic tokens (`var(--color-accent)`, `var(--color-text-secondary)`), never a raw hex/rgb.

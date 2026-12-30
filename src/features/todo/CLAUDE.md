@@ -1,6 +1,6 @@
 # todo (F030)
 
-Rationale: `specs/F030-todo-list/`, look: `specs/F037-todo/`. Page `/todos` (nav "To-do"); `?open=<id>` opens that to-do's dialog.
+Rationale: `specs/F030-todo-list/`, look: `specs/.done.F037-todo/`. Page `/todos` (nav "To-do"); `?open=<id>` opens that to-do's dialog.
 - `utils/todoViews.ts`: views (FR-007), search, category filter, sort (default `priority`: high first, then date, then newest), due and day texts. `utils/priority.ts`: names and the flag's cycle. `utils/todoRules.ts` mirrors the backend messages. `api/todos.ts`: every endpoint of `contracts/todos-api.md`.
 - `hooks/useTodos.ts`: open to-dos and writes, usable outside the page; a 404 on a write reloads and throws `TODO_GONE`. `hooks/useDoneTodos.ts`: paged Done list.
 - Page: "Filter" (header) opens `TodoToolbar`; `DoneTodos` folds under the list and loads on first unfold; on phones the add field is at the bottom. Blocks are coloured by priority only.

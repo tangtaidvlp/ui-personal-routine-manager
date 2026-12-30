@@ -30,7 +30,7 @@ const FILTER_ID = 'todo-filter'
 
 const errorMessage = (err: unknown, fallback: string) => (err instanceof ApiError ? err.message : fallback)
 
-/** To-do list (specs/F030-todo-list, specs/F037-todo). `?open=<id>` opens that to-do's dialog. */
+/** To-do list (specs/F030-todo-list, specs/.done.F037-todo). `?open=<id>` opens that to-do's dialog. */
 function TodoPage() {
   const { user, isMobile } = useShellContext()
   const userId = user?.id

@@ -1,5 +1,5 @@
 /*
- * Milos design tokens (specs/F031-theme-foundation/contracts/tokens.md).
+ * Milos design tokens (specs/.done.F031-theme-foundation/contracts/tokens.md).
  *
  * The ONLY file allowed to contain raw colour values. Everything else uses the
  * semantic tier (tier 2) through var(--…). Enforced by src/styles/noRawColors.test.ts;
