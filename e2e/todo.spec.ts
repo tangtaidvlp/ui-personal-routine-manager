@@ -16,18 +16,17 @@ test('to-do: add, drag to the timeline, tick, untick, undo, schedule by dialog',
   await list.getByLabel('New to-do title').press('Enter')
   await expect(list.getByRole('checkbox', { name: 'Done: Write report' })).toBeVisible()
 
-  // Drag from the panel to 14:00 (the board is 2400px tall at zoom 1.0: 100px per hour).
+  // Drag from the panel to 14:00 (72px per hour on a wide screen at zoom 1.0).
   await sidebar.getByRole('link', { name: 'Today' }).click()
   await page.getByRole('button', { name: 'To-do list', exact: true }).click()
   await board.locator('.ob-board-scroll').evaluate((element) => {
-    element.scrollTop = 1300
+    element.scrollTop = 900
   })
   await panel
     .getByRole('listitem')
     .filter({ hasText: 'Write report' })
-    .dragTo(board.locator('.ob-board-task-layer').first(), { targetPosition: { x: 200, y: 1400 } })
+    .dragTo(board.locator('.ob-board-task-layer').first(), { targetPosition: { x: 200, y: 14 * 72 } })
   await expect(block.locator('.ob-board-task-time')).toContainText('14:00')
-  await expect(block.getByRole('img', { name: 'From your to-do list' })).toBeVisible()
   await expect(panel.getByText(/Scheduled .*14:00/)).toBeVisible()
 
   // Tick the block: the to-do is done.

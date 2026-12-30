@@ -52,7 +52,7 @@ test('today board: one box of tools, add a task from "More" by keyboard', async 
   await expect(firstSwatch).toHaveAttribute('aria-checked', 'true')
   await dialog.locator('button[type="submit"]').click()
   await expect(dialog).toBeHidden()
-  await expect(board.locator('.ob-board-task').filter({ hasText: 'Deep work' }).filter({ hasText: '1h 30m' })).toBeVisible()
+  await expect(board.locator('.ob-board-task').filter({ hasText: 'Deep work' }).filter({ hasText: '09:00 to 10:30' })).toBeVisible()
 
   // Escape closes the menu and gives focus back.
   await more.click()
@@ -137,6 +137,67 @@ test('today board on a phone: tools under the timeline, add a task from the card
   await expect(page.getByRole('button', { name: 'Back to today' })).toHaveCount(0)
 })
 
+// F034 (specs/F034-timeline-tasks): the cards on a touch phone.
+test.describe('touch phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+
+  test('today board on a phone: pinch zooms the hours without moving a task; the circle is big enough', async ({ page }) => {
+    await registerAndOnboard(page)
+    const board = page.locator('.dr-canvas-card')
+    await openAddTask(board)
+    const dialog = page.getByRole('dialog')
+    await dialog.getByPlaceholder('e.g. Morning walk').fill('Pinch me')
+    await dialog.locator('input[type="time"]').fill('09:00')
+    await dialog.getByLabel('hour', { exact: true }).fill('1')
+    await dialog.getByLabel('mins', { exact: true }).fill('0')
+    await dialog.locator('button[type="submit"]').click()
+    await expect(dialog).toBeHidden()
+
+    const task = board.locator('.ob-board-task').filter({ hasText: 'Pinch me' })
+    await task.evaluate((element) => element.scrollIntoView({ block: 'center' }))
+
+    // FR-005: at least 44px to tap.
+    const circle = (await task.getByRole('button', { name: 'Mark as done' }).boundingBox())!
+    expect(circle.width).toBeGreaterThanOrEqual(44)
+    expect(circle.height).toBeGreaterThanOrEqual(44)
+
+    // Two fingers, the first one on the task, move apart to twice the distance.
+    const before = (await task.boundingBox())!
+    const middle = { x: before.x + 80, y: before.y + before.height / 2 }
+    const cdp = await page.context().newCDPSession(page)
+    const fingers = (type: 'touchStart' | 'touchMove', gap: number) =>
+      cdp.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: [
+          { x: middle.x, y: middle.y - gap / 2, id: 1 },
+          { x: middle.x, y: middle.y + gap / 2, id: 2 },
+        ],
+      })
+    await fingers('touchStart', 40)
+    // Longer than the hold that would start a drag.
+    await page.waitForTimeout(300)
+    for (const gap of [50, 60, 70, 80]) await fingers('touchMove', gap)
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+
+    // 64px an hour → 128px, and the time between the fingers stays where it was.
+    await expect.poll(async () => Math.round((await task.boundingBox())!.height)).toBe(130)
+    const after = (await task.boundingBox())!
+    expect(Math.abs(after.y + after.height / 2 - middle.y)).toBeLessThan(4)
+    await expect(task.locator('.ob-board-task-time')).toHaveText('09:00 to 10:00')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+
+    // Remembered with the account.
+    await page.waitForTimeout(800)
+    await page.reload()
+    await expect.poll(async () => Math.round((await task.boundingBox())!.height)).toBe(130)
+
+    // The keyboard still opens a task.
+    await task.getByRole('button', { name: /Pinch me/ }).focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('dialog').getByPlaceholder('e.g. Morning walk')).toHaveValue('Pinch me')
+  })
+})
+
 // F011 (specs/.done.F011-sleep-task): one task crossing midnight is drawn as two linked parts and stays one task.
 test('today board: with overnight tasks off, a task must end by 24:00', async ({ page }) => {
   test.skip(OVERNIGHT_TASKS_ENABLED, 'Overnight tasks are on (src/config/featureFlags.ts)')
@@ -171,13 +232,12 @@ test('today board: an overnight task is one task in two parts', async ({ page })
   await dialog.locator('button[type="submit"]').click()
   await expect(dialog).toBeHidden()
 
-  const sleepParts = board.getByText('22:00 – 06:00 · 8h')
+  const sleepParts = board.getByText('22:00 to 06:00')
   await expect(sleepParts).toHaveCount(2)
-  await expect(board.getByRole('button', { name: 'Delete Sleep' })).toHaveCount(1)
+  await expect(board.getByRole('button', { name: /Mark as/ })).toHaveCount(1)
 
   await page.reload()
   await expect(sleepParts).toHaveCount(2)
-  await expect(board.getByRole('button', { name: 'Delete Sleep' })).toHaveCount(1)
 
   // Clicking the after-midnight part edits the same task, and doesn't also open "Add task".
   await sleepParts.nth(1).click()
@@ -270,18 +330,18 @@ test('today board: mouse drag, push mode notice, failed save reverts', async ({ 
   const timeLabel = task.locator('.ob-board-task-time')
   await expect(timeLabel).toContainText('09:00')
 
-  // The board is 2400px tall at zoom 1.0: 100px per hour.
+  // At zoom 1.0 on a wide screen an hour is 72px.
   const centre = async () => {
     await task.scrollIntoViewIfNeeded()
     const box = (await task.boundingBox())!
-    return { x: box.x + box.width / 2, y: box.y + 20 }
+    return { x: box.x + box.width / 2, y: box.y + 10 }
   }
   // With a mouse there is no hold: pressing and moving drags at once (the hold is touch only).
   const mouseDrag = async (hours: number) => {
     const { x, y } = await centre()
     await page.mouse.move(x, y)
     await page.mouse.down()
-    await page.mouse.move(x, y + hours * 100, { steps: 10 })
+    await page.mouse.move(x, y + hours * 72, { steps: 10 })
     await page.mouse.up()
   }
 
@@ -343,7 +403,7 @@ test('today board: Overlay switch is saved, Overlay-off tasks swap on drag', asy
   const y = box.y + 20
   await page.mouse.move(x, y)
   await page.mouse.down()
-  await page.mouse.move(x, y + 100, { steps: 10 })
+  await page.mouse.move(x, y + 72, { steps: 10 })
   await page.mouse.up()
   await expect(taskA.locator('.ob-board-task-time')).toContainText('10:00')
   await expect(taskB.locator('.ob-board-task-time')).toContainText('09:00')
@@ -368,7 +428,7 @@ test('today board: Push mode squeezes the gaps before 24:00, then says there is 
   }
   await toolsRow(page).getByRole('button', { name: 'Push mode' }).click()
 
-  // Drag Late A down 2 hours (100px per hour): Late B stops at 23:30-24:00, Late A closes the gap up to it.
+  // Drag Late A down 2 hours (72px per hour): Late B stops at 23:30-24:00, Late A closes the gap up to it.
   const taskA = board.locator('.ob-board-task').filter({ hasText: 'Late A' })
   await taskA.scrollIntoViewIfNeeded()
   const box = (await taskA.boundingBox())!
@@ -376,12 +436,12 @@ test('today board: Push mode squeezes the gaps before 24:00, then says there is 
   const grabX = box.x + 60
   await page.mouse.move(grabX, box.y + 10)
   await page.mouse.down()
-  await page.mouse.move(grabX, box.y + 10 + 200, { steps: 10 })
+  await page.mouse.move(grabX, box.y + 10 + 144, { steps: 10 })
   await expect(page.getByText('No space left to push. The day ends at 24:00.')).toBeVisible()
   await page.mouse.up()
 
-  await expect(taskA.locator('.ob-board-task-time')).toContainText('23:00 – 23:30')
-  await expect(board.locator('.ob-board-task').filter({ hasText: 'Late B' }).locator('.ob-board-task-time')).toContainText('23:30 – 00:00')
+  await expect(taskA.locator('.ob-board-task-time')).toContainText('23:00 to 23:30')
+  await expect(board.locator('.ob-board-task').filter({ hasText: 'Late B' }).locator('.ob-board-task-time')).toContainText('23:30 to 00:00')
 })
 
 // F020 (specs/F020-activity-history): the app tells the server the device time zone, and Today uses the device-local date.
