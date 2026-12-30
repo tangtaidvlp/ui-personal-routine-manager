@@ -738,7 +738,8 @@
   overflow-y: auto;
   /* No browser pinch zoom here: two fingers zoom the hours (F034). Elsewhere the page still zooms. */
   touch-action: pan-x pan-y;
-  margin-right: var(--space-gutter);
+  /* Padding, not margin: the Push mode frame reaches into it. */
+  padding-right: var(--space-gutter);
   background: var(--color-bg-surface);
   scrollbar-width: none;
 }

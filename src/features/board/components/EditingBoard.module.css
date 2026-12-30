@@ -11,11 +11,16 @@
   position: relative;
   /* Room for the first and last hour labels, which are centred on their lines. */
   margin: var(--space-5) 0 var(--space-4);
-  transition: box-shadow 0.2s ease;
 }
 
-.track.pushMode {
-  box-shadow: inset 0 0 0 2px var(--color-accent), inset 0 0 0 4px color-mix(in srgb, var(--color-accent) 10%, transparent);
+/* The frame sits outside the tasks, in the gutters. */
+.track.pushMode::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(-1 * var(--space-2)) 0 var(--space-2);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-task);
+  pointer-events: none;
 }
 
 .hourLine {
@@ -155,12 +160,17 @@
   pointer-events: none;
 }
 
-.dragMark span {
-  width: var(--label-width);
-  flex-shrink: 0;
+/* Both cover an hour label under them, and stay clear of the Push mode frame. */
+.dragMark span,
+.dragDuration {
+  width: calc(var(--label-width) - var(--space-3));
   text-align: right;
-  /* Covers an hour label under it. */
   background: var(--color-bg-surface);
+}
+
+.dragMark span {
+  margin-left: var(--space-3);
+  flex-shrink: 0;
 }
 
 .dragMark::after {
@@ -173,10 +183,8 @@
 
 .dragDuration {
   position: absolute;
-  left: 0;
-  width: var(--label-width);
+  left: var(--space-3);
   transform: translateY(-50%);
-  text-align: right;
   font-size: var(--font-size-sm);
   color: var(--color-now-line);
   font-variant-numeric: tabular-nums;
