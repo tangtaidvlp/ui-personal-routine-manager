@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { LESSON_REQUIRED, LESSON_TEXT_MAX, LESSON_TOO_LONG, lessonLimitMessage, validateLessonText } from './lessonRules.ts'
+import { LESSON_REQUIRED, LESSON_TEXT_MAX, LESSON_TOO_LONG, validateLessonText } from './lessonRules.ts'
 
 describe('validateLessonText', () => {
   it('requires text', () => {
@@ -22,11 +22,5 @@ describe('validateLessonText', () => {
 
   it('keeps line breaks inside the text', () => {
     expect(validateLessonText('one\ntwo')).toEqual({ ok: true, text: 'one\ntwo' })
-  })
-})
-
-describe('lessonLimitMessage', () => {
-  it('names the limit', () => {
-    expect(lessonLimitMessage(100)).toBe('You can have up to 100 lessons.')
   })
 })

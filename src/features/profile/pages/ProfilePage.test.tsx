@@ -68,8 +68,7 @@ describe('ProfilePage (F006 US2)', () => {
     fetchProfile.mockResolvedValue({ id: 'u1', username: 'Tom', email: 'tom@example.com', plan: { code: 'FREE', name: 'Free plan' } })
     const user = userEvent.setup()
     const context = renderProfile()
-    const account = screen.getByRole('region', { name: 'Account' })
-    await user.click(within(account).getByRole('button', { name: 'Sign out' }))
+    await user.click(screen.getByRole('button', { name: 'Sign out' }))
     expect(context.onLogout).toHaveBeenCalled()
   })
 

@@ -4,15 +4,6 @@
   font-size: var(--font-size-sm);
 }
 
-.loadError {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-  color: var(--color-danger);
-  font-size: var(--font-size-sm);
-}
-
 .list {
   display: flex;
   flex-wrap: wrap;

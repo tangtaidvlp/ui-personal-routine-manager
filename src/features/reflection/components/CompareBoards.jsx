@@ -4,6 +4,7 @@ import RadialBoard from '../../radial-view/components/RadialBoard.tsx'
 import BoardToolbar from '../../board/components/BoardToolbar.tsx'
 import { useBoardClock } from '../../board/hooks/useBoardClock.ts'
 import { useSyncedScroll } from '../hooks/useSyncedScroll.ts'
+import styles from './CompareBoards.module.css'
 
 /**
  * F007 FR-012 (wide screens): the Plan and Reality boards side by side under one toolbar.
@@ -52,8 +53,8 @@ function CompareBoards({
   const registerScroll = useSyncedScroll()
 
   return (
-    <div className="rf-compare">
-      <div className="rf-compare-toolbar">
+    <div className={styles.compare}>
+      <div className={styles.toolbar}>
         <BoardToolbar
           pushMode={pushMode}
           onTogglePushMode={() => setPushMode((current) => !current)}
@@ -64,11 +65,11 @@ function CompareBoards({
         />
       </div>
 
-      <div className="rf-compare-grid">
-        <section className="rf-compare-col" aria-label="Plan" data-board="plan">
-          <header className="rf-compare-head">
-            <h2 className="rf-compare-title">Plan</h2>
-            <div className="rf-compare-actions">
+      <div className={styles.grid}>
+        <section className={styles.col} aria-label="Plan" data-board="plan">
+          <header className={styles.head}>
+            <h2 className={styles.title}>Plan</h2>
+            <div className={styles.actions}>
               <button type="button" className="ui-btn ui-btn-ghost" onClick={onAddPlan}>
                 Add to plan
               </button>
@@ -85,10 +86,10 @@ function CompareBoards({
           />
         </section>
 
-        <section className="rf-compare-col rf-compare-col-reality" aria-label="Reality" data-board="reality">
-          <header className="rf-compare-head">
-            <h2 className="rf-compare-title">Reality</h2>
-            <div className="rf-compare-actions">
+        <section className={`${styles.col} ${styles.realityCol}`} aria-label="Reality" data-board="reality">
+          <header className={styles.head}>
+            <h2 className={styles.title}>Reality</h2>
+            <div className={styles.actions}>
               <button type="button" className="ui-btn ui-btn-primary" onClick={onAddReality}>
                 Add to reality
               </button>

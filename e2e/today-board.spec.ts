@@ -5,7 +5,7 @@ import { OVERNIGHT_TASKS_ENABLED } from '../src/config/featureFlags.ts'
 /**
  * F010 UX optimise (specs/.done.F010-ux-optimise/quickstart.md): the Today board is always live (no time
  * slider or Pause), page headers have no Sign out, the task dialog takes start, length and a colour.
- * F033 (specs/F033-today-header-tools): one box of tools, rare actions in "More".
+ * F033 (specs/.done.F033-today-header-tools): one box of tools, rare actions in "More".
  */
 
 const toolsRow = (page: Page) => page.getByRole('group', { name: 'Timeline controls' })
@@ -136,7 +136,7 @@ test('today board on a phone: tools under the timeline, add a task from the card
   await expect(page.getByRole('button', { name: 'Back to today' })).toHaveCount(0)
 })
 
-// F034 (specs/F034-timeline-tasks): the cards on a touch phone.
+// F034 (specs/.done.F034-timeline-tasks): the cards on a touch phone.
 test.describe('touch phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 
@@ -469,7 +469,7 @@ test.describe('device time zone', () => {
   })
 })
 
-// F035 (specs/F035-task-form): the task form refuses a clash, takes any length and keeps stored notes.
+// F035 (specs/.done.F035-task-form): the task form refuses a clash, takes any length and keeps stored notes.
 test('task form: overlap refused until allowed, custom length, notes kept', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 })
   await registerAndOnboard(page)

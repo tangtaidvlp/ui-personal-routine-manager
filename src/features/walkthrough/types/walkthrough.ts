@@ -43,7 +43,7 @@ export type SlideContent = {
 export type SetupView = 'board' | 'chat'
 
 /** Value of the `data-tour` attribute on the element a tour step highlights. */
-export type TourTarget = 'schedule-switch' | 'routine-board' | 'add-task' | 'routine-buddy' | 'finish'
+type TourTarget = 'schedule-switch' | 'routine-board' | 'add-task' | 'routine-buddy' | 'finish'
 
 export type CardSide = 'top' | 'bottom' | 'left' | 'right'
 

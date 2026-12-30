@@ -7,7 +7,7 @@ import styles from './ClockArcs.module.css'
 
 const CLICK_DISTANCE_PX = 4
 
-export type TaskArc<T> = { id: string; task: T; start: number; path: string; strokeWidth: number }
+type TaskArc<T> = { id: string; task: T; start: number; path: string; strokeWidth: number }
 
 type DragState = {
   id: string

@@ -1,7 +1,7 @@
 import type { TimedTask } from './dragPreview.ts'
 
 /** At most this many tasks may run at the same minute (T002 R4); the API enforces the same rule. */
-export const MAX_PARALLEL_TASKS = 3
+const MAX_PARALLEL_TASKS = 3
 export const OVERLAP_CAP_MESSAGE = 'A time slot can hold at most 3 tasks.'
 
 const MINUTES_PER_DAY = 1440

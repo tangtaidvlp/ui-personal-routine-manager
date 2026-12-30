@@ -1,5 +1,5 @@
 import { formatDuration } from '../../../utils/formatDuration.ts'
-import { formatClockTime } from '../utils/radialGeometry.ts'
+import { formatTime } from '../../board/utils/dragSession.ts'
 import styles from './ClockMiddle.module.css'
 
 const DETAILS_FROM_RADIUS = 64 // disc radius needed for the "until" line under the pill
@@ -23,16 +23,16 @@ function ClockMiddle({ cx, cy, discRadius, currentTime, taskCount, current, minu
   const live = currentTime !== undefined
   const pill = !live ? `${taskCount} ${taskCount === 1 ? 'task' : 'tasks'}` : (current?.task.name ?? 'Free time')
   const note = current
-    ? `Until ${formatClockTime(current.start + current.duration)} · ${formatDuration(minutesLeft)} left`
+    ? `Until ${formatTime(current.start + current.duration)} · ${formatDuration(minutesLeft)} left`
     : next
-      ? `Next: ${next.task.name} at ${formatClockTime(next.start)}`
+      ? `Next: ${next.task.name} at ${formatTime(next.start)}`
       : null
 
   return (
     <div className={styles.middle} style={{ left: cx, top: cy, width: 2 * discRadius, height: 2 * discRadius }} data-radial-middle>
       {live ? (
         <span className={styles.time} style={{ fontSize: Math.max(18, Math.min(discRadius * 0.44, 56)) }}>
-          {formatClockTime(currentTime)}
+          {formatTime(currentTime)}
         </span>
       ) : null}
       <span className={styles.pill} data-current={current ? '' : undefined}>

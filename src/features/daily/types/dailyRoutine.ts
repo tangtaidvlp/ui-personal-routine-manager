@@ -12,7 +12,7 @@ export type DailyTask = {
   color?: string | null
   /** F017: may overlap other tasks; the server keeps the stored value when omitted. */
   overlay?: boolean
-  /** F026: null/absent = uncategorised. */
+  /** F026: null/absent = no category. */
   categoryId?: string | null
   /** F030: the linked to-do; the server ignores it on add and update. */
   todoId?: string | null

@@ -44,7 +44,7 @@ function DateNav({ date, isToday, onShift, onPick, onToday, children }: DateNavP
     <div className={styles.row}>
       <div className={styles.heading}>
         <h1>
-          <button type="button" className={styles.trigger} onClick={openDatePicker} aria-label="Pick a date" title={headingDate(day, 'long', 'long', 'numeric')}>
+          <button type="button" className={styles.trigger} onClick={openDatePicker} title="Pick a date">
             <span className={styles.long}>{headingDate(day, 'long', 'long')}</span>
             <span className={styles.short}>{headingDate(day, 'long', 'short')}</span>
             <span className={styles.tiny}>{headingDate(day, 'short', 'short')}</span>

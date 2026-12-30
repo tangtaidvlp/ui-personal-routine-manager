@@ -1,8 +1,8 @@
 import type { CardSide } from '../types/walkthrough.ts'
 
 export type Rect = { top: number; left: number; width: number; height: number }
-export type Size = { width: number; height: number }
-export type PlacedSide = CardSide | 'center'
+type Size = { width: number; height: number }
+type PlacedSide = CardSide | 'center'
 
 export type CardPlacement = {
   top: number

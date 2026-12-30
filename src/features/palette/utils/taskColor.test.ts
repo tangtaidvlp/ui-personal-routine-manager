@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { PaletteEntry } from '../types/palette.ts'
-import { isCustomColor, isPaletteId, needsInkTick, resolveTaskColor } from './taskColor.ts'
+import { isCustomColor, needsInkTick, resolveTaskColor } from './taskColor.ts'
 
 const palette: PaletteEntry[] = [
   { id: 'green', label: 'Green', light: { accent: '#10A36B', bg: '#E3F5EE' }, dark: { accent: '#34C98E', bg: '#1B3836' } },
@@ -33,10 +33,8 @@ describe('resolveTaskColor', () => {
   })
 })
 
-describe('colour kinds', () => {
-  it('tells palette ids from exact colours', () => {
-    expect(isPaletteId('green', palette)).toBe(true)
-    expect(isPaletteId('#10A36B', palette)).toBe(false)
+describe('isCustomColor', () => {
+  it('is true only for an exact #RRGGBB colour', () => {
     expect(isCustomColor('#10a36b')).toBe(true)
     expect(isCustomColor('green')).toBe(false)
   })

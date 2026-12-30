@@ -1,6 +1,6 @@
 /** WCAG 2.x contrast helpers used to check the design tokens (specs/.done.F002-ui-refactoring, R3); the timeline also picks its tick colour with them (F034). */
 
-export type Rgb = [number, number, number]
+type Rgb = [number, number, number]
 
 export function parseHex(hex: string): Rgb {
   const value = hex.trim().replace(/^#/, '')
@@ -11,7 +11,7 @@ export function parseHex(hex: string): Rgb {
   return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16)) as Rgb
 }
 
-export function relativeLuminance([r, g, b]: Rgb): number {
+function relativeLuminance([r, g, b]: Rgb): number {
   const channel = (c: number) => {
     const s = c / 255
     return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4

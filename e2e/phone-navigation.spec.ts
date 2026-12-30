@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { registerAndOnboard, signOut } from './helpers.ts'
 
-/** F032 (specs/F032-app-shell): every page through the tab bar and More, with no sideways scroll (SC-001, SC-002). */
+/** F032 (specs/.done.F032-app-shell): every page through the tab bar and More, with no sideways scroll (SC-001, SC-002). */
 
 const tabBar = (page: Page) => page.getByRole('navigation', { name: 'Main' })
 const tab = (page: Page, name: string) => tabBar(page).getByRole('link', { name, exact: true })

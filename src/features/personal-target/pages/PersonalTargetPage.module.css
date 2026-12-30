@@ -17,15 +17,6 @@
   line-height: 18px;
 }
 
-.loadError {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-  color: var(--color-danger);
-  font-size: var(--font-size-sm);
-}
-
 button.add {
   min-height: 40px;
   margin: calc(-1 * var(--space-2)) 0;

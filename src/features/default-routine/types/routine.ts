@@ -10,7 +10,7 @@ export type RoutineTask = {
   color?: string | null
   /** F017: may overlap other tasks; the server keeps the stored value when omitted. */
   overlay?: boolean
-  /** F026: null/absent = uncategorised. */
+  /** F026: null/absent = no category. */
   categoryId?: string | null
 }
 

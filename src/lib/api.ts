@@ -9,7 +9,7 @@
 
 // Base URL for the API. Defaults to the versioned path served behind the
 // dev proxy / same origin; override with VITE_API_BASE_URL in production.
-export const API_BASE_URL: string =
+const API_BASE_URL: string =
   import.meta.env.VITE_API_BASE_URL ?? '/api/v1'
 
 /** Error thrown for any non-2xx response, carrying the HTTP status and body. */
@@ -34,7 +34,7 @@ export function setAccessToken(token: string | null): void {
 }
 
 /** Returns a fresh access token, or null when the session can't be renewed. */
-export type UnauthorizedHandler = () => Promise<string | null>
+type UnauthorizedHandler = () => Promise<string | null>
 
 let unauthorizedHandler: UnauthorizedHandler | null = null
 // One in-flight renewal shared by all concurrent 401s.
@@ -54,7 +54,7 @@ function renewAccessToken(handler: UnauthorizedHandler): Promise<string | null> 
   return renewal
 }
 
-export interface ApiRequestOptions extends Omit<RequestInit, 'body'> {
+interface ApiRequestOptions extends Omit<RequestInit, 'body'> {
   /** Plain object serialized as a JSON body (sets Content-Type for you). */
   json?: unknown
   /** Bearer token for this call; overrides the stored access token. */

@@ -1,6 +1,6 @@
 # radial-view (Circle view, F016 / F019 / T004)
 
-Rationale: `specs/.done.F016-radial-24h-view/`, F019 and T004 under `specs/.done.*`; current look: `specs/F039-circle/`.
+Rationale: `specs/.done.F016-radial-24h-view/`, F019 and T004 under `specs/.done.*`; current look: `specs/.done.F039-circle/`.
 
 ## Chart (`RadialDayChart`, hand-written SVG 24h clock)
 - 06:00 is at the top (12 right, 18 bottom, 00 left): `TOP_OF_CLOCK_MINUTES` in `radialGeometry.ts`; all other angles are screen angles from the top.

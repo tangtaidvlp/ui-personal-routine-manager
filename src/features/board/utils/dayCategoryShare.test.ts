@@ -15,7 +15,7 @@ const categories = [category('w', 'Work'), category('h', 'Health')]
 describe('dayCategoryShare', () => {
   it('splits the day by category, uncategorised last', () => {
     const result = dayCategoryShare([task(120), task(60, 'h'), task(480, 'w')], categories)
-    expect(result.shares.map((s) => s.name)).toEqual(['Work', 'Health', 'Uncategorised'])
+    expect(result.shares.map((s) => s.name)).toEqual(['Work', 'Health', 'No category'])
     expect(result.shares.map((s) => Number(s.percent.toFixed(1)))).toEqual([33.3, 4.2, 8.3])
     expect(result.shares[0].color).toBe('blue')
     expect(result.shares[2].color).toBeNull()
@@ -36,13 +36,13 @@ describe('dayCategoryShare', () => {
     expect(dayCategoryShare([], categories)).toEqual({ shares: [], plannedMinutes: 0, freeMinutes: 1440, scaleMinutes: 1440 })
   })
 
-  it('counts a deleted category as Uncategorised', () => {
+  it('counts a deleted category as No category', () => {
     const result = dayCategoryShare([task(60, 'gone'), task(30)], categories)
     expect(result.shares).toHaveLength(1)
-    expect(result.shares[0]).toMatchObject({ categoryId: null, name: 'Uncategorised', minutes: 90 })
+    expect(result.shares[0]).toMatchObject({ categoryId: null, name: 'No category', minutes: 90 })
   })
 
-  it('counts everything as Uncategorised when categories are not loaded', () => {
+  it('counts everything as No category when categories are not loaded', () => {
     const result = dayCategoryShare([task(60, 'w')])
     expect(result.shares).toHaveLength(1)
     expect(result.shares[0].categoryId).toBeNull()

@@ -17,13 +17,13 @@ export type BoardTask = {
   completed?: boolean | null
   /** F017: may overlap other tasks. Read from the server; sent only by the task dialog. */
   overlay?: boolean
-  /** F026: null/absent = uncategorised. */
+  /** F026: null/absent = no category. */
   categoryId?: string | null
   /** F030: the to-do this block was scheduled from. Read from the server. */
   todoId?: string | null
 }
 
-export type BoardRoutine<T extends BoardTask = BoardTask> = {
+type BoardRoutine<T extends BoardTask = BoardTask> = {
   id?: string
   tasks?: T[]
 }

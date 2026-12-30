@@ -1,4 +1,4 @@
-/* The format shortens with the page's width (container `day` on `.dr-page`). */
+/* The format shortens with the page's width (container `day` on the Today page). */
 .row {
   display: flex;
   flex-wrap: wrap;

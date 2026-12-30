@@ -47,7 +47,7 @@ function optionalText(raw: unknown): string | null | undefined {
   return typeof raw === 'string' ? raw : undefined
 }
 
-export function parseGoalProposal(raw: unknown): GoalProposal | null {
+function parseGoalProposal(raw: unknown): GoalProposal | null {
   if (!raw || typeof raw !== 'object') return null
   const value = raw as Record<string, unknown>
   const action = value.action

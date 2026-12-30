@@ -1,6 +1,6 @@
 # layout (app shell, sidebar, tab bar)
 
-Rationale: `specs/F032-app-shell/`; visual rules `../milos-design-rules.md` §6, §7.
+Rationale: `specs/.done.F032-app-shell/`; visual rules `../milos-design-rules.md` §6, §7.
 
 - The shell routes are children of one layout route: `RequireOnboarded` wrapping `AppShell`. `AppShell` renders the sidebar (wide) or `TabBar` (≤ 760px), the page `<Outlet>`, the Buddy panel and the "Replay tour" slides.
 - Wide: rounded panels on the page colour, 12px apart; only page content scrolls. Phone: edge to edge, tab bar at the bottom.

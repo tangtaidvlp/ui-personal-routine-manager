@@ -2,7 +2,7 @@ import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react'
 import { useKeyboardInset } from '../hooks/useKeyboardInset.ts'
 import styles from './ModalDialog.module.css'
 
-export type ModalDialogProps = {
+type ModalDialogProps = {
   isOpen: boolean
   onClose: () => void
   children: ReactNode

@@ -56,7 +56,7 @@ function CategoryForm({ initial, palette, onSave, onClose, onDelete }: CategoryF
       deletion={
         initial && onDelete
           ? {
-              message: `Delete "${initial.name}"? Tasks in it become uncategorised.`,
+              message: `Delete "${initial.name}"? Tasks in it will have no category.`,
               failureMessage: "Couldn't delete the category. Please try again.",
               onDelete,
             }
@@ -134,7 +134,7 @@ function CategorySection({ userId, isMobile = false }: CategorySectionProps) {
       ) : null}
 
       {status === 'error' ? (
-        <div className={styles.loadError} role="alert">
+        <div className="ui-load-error" role="alert">
           <span>Couldn&apos;t load your categories.</span>
           <button type="button" className="ui-btn" onClick={reload}>
             Retry

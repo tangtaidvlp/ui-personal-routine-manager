@@ -53,7 +53,7 @@ test('narrow: the toggle swaps the board, copies the plan once and shows a statu
   await expect(toggle).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('.dr-page')).toHaveAttribute('data-reflection', 'on')
   await expect(page.locator('.dr-page')).toHaveAttribute('data-layout', 'single')
-  await expect(page.locator('.rf-badge')).toHaveText('Reality')
+  await expect(page.locator('.page-header').getByText('Reality', { exact: true })).toBeVisible()
   await expect(strip(page).getByText('1 as planned')).toBeVisible()
 
   await addTask(page, singleAdd(page), 'Coffee with Sam', '16:00', 45)

@@ -121,7 +121,7 @@ test('analytics: What Buddy noticed shows its empty state', async ({ page }) => 
   await expect(noticed.getByText('Nothing noticed yet. Buddy looks at your last week once a day.')).toBeVisible()
 })
 
-/** F026: add a category, use it on a task, delete it; the task becomes uncategorised. */
+/** F026: add a category, use it on a task, delete it; the task has no category. */
 test('personal setting: a category is used on a task and its deletion clears it', async ({ page }) => {
   await registerAndOnboard(page)
 

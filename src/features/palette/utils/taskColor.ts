@@ -7,13 +7,9 @@ export function isCustomColor(color: string | null | undefined): color is string
   return typeof color === 'string' && CUSTOM_COLOR.test(color)
 }
 
-export function findPaletteEntry(color: string | null | undefined, palette: PaletteEntry[] | null): PaletteEntry | undefined {
+function findPaletteEntry(color: string | null | undefined, palette: PaletteEntry[] | null): PaletteEntry | undefined {
   if (!color || !palette) return undefined
   return palette.find((entry) => entry.id === color)
-}
-
-export function isPaletteId(color: string | null | undefined, palette: PaletteEntry[] | null): boolean {
-  return findPaletteEntry(color, palette) !== undefined
 }
 
 /**

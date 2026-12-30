@@ -78,7 +78,7 @@ function BuddyNoticedSection({ userId }: { userId: string }) {
       ) : null}
 
       {status === 'error' ? (
-        <div className={styles.loadError} role="alert">
+        <div className="ui-load-error" role="alert">
           <span>Couldn&apos;t load what Buddy noticed.</span>
           <button type="button" className="ui-btn ui-btn-ghost" onClick={() => setReloadCount((n) => n + 1)}>
             Retry

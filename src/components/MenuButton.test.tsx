@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import MenuButton from './MenuButton.tsx'
@@ -52,5 +52,17 @@ describe('MenuButton', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Replay tour' }))
     expect(onPick).toHaveBeenCalledOnce()
     expect(item()).not.toBeInTheDocument()
+  })
+
+  it('closes on Escape after a click that did not focus the button (Safari)', () => {
+    render(
+      <MenuButton label="More" content="…">
+        <button type="button">Reset day</button>
+      </MenuButton>,
+    )
+    // fireEvent, like Safari, clicks without moving the focus.
+    fireEvent.click(screen.getByRole('button', { name: 'More' }))
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+    expect(screen.queryByRole('button', { name: 'Reset day' })).not.toBeInTheDocument()
   })
 })

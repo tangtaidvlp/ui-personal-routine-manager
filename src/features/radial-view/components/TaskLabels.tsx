@@ -4,14 +4,14 @@ import { usePalette } from '../../palette/hooks/usePalette.ts'
 import { resolveTaskColor } from '../../palette/utils/taskColor.ts'
 import type { TaskCategory } from '../../task-category/types/taskCategory.ts'
 import { categoryName } from '../../task-category/utils/categoryName.ts'
-import { formatClockTime } from '../utils/radialGeometry.ts'
+import { formatTime } from '../../board/utils/dragSession.ts'
 import type { LabelSide } from '../utils/radialLabels.ts'
 import type { RadialTask } from './RadialDayChart.tsx'
 import styles from './TaskLabels.module.css'
 
 export type LabelBox = { side: LabelSide; left: number; top: number; width: number; height: number }
 
-export type LabelledTask<T> = {
+type LabelledTask<T> = {
   id: string
   task: T
   start: number
@@ -58,20 +58,21 @@ function TaskLabels<T extends RadialTask>({ items, placement, categories, curren
       {items.map(({ id, task, start, duration, box }) => {
         const done = showCompletion && Boolean(task.completed)
         const isNow = currentId === id
-        const status = isNow ? 'now' : done ? 'done' : null
-        const from = formatClockTime(start)
-        const end = formatClockTime(start + duration)
+        const from = formatTime(start)
+        const end = formatTime(start + duration)
         const length = formatDuration(duration)
         const category = categoryName(categories, task.categoryId)
-        const speech = [task.name, `${from} to ${end}`, length, category, status].filter(Boolean).join(', ')
+        // The name follows what is shown, so "Done" sits beside the task's name (WCAG 2.5.3).
+        const speech = [task.name, done && !isNow && 'done', `${from} to ${end}`, length, category, isNow && 'now'].filter(Boolean).join(', ')
         const content = (
           <>
             <span className={styles.nameLine}>
               <span className={styles.name}>{task.name}</span>
               {/* The current task shows by its colour fill, so only Done gets a pill (screen readers still hear "now"). */}
-              {status === 'done' ? <span className={styles.done}>Done</span> : null}
-            </span>
-            <span className={styles.time}>{[`${from} – ${end}`, length, category].filter(Boolean).join(' · ')}</span>
+              {' '}
+              {done && !isNow ? <span className={styles.done}>Done</span> : null}
+            </span>{' '}
+            <span className={styles.time}>{[`${from} to ${end}`, length, category].filter(Boolean).join(' · ')}</span>
           </>
         )
         return (

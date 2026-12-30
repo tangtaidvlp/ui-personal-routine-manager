@@ -23,7 +23,7 @@ function createChatMessage(role: ChatItem['role'], text: string, isError = false
   }
 }
 
-export type BuddyChatProps = {
+type BuddyChatProps = {
   userId: string
   greeting: string
   /** Renders a goal proposal under Buddy's reply (the page supplies the card, so this feature never imports one). */

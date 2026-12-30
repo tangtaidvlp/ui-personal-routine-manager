@@ -7,7 +7,7 @@ type UseWalkthroughOptions = {
   autoOpen?: WalkthroughContext
 }
 
-export type Walkthrough = {
+type Walkthrough = {
   state: WalkthroughState
   open: (context: WalkthroughContext) => void
   dispatch: (event: WalkthroughEvent) => void

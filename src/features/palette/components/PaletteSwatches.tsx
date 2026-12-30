@@ -4,7 +4,7 @@ import type { PaletteEntry } from '../types/palette.ts'
 import { isCustomColor, needsInkTick, resolveTaskColor } from '../utils/taskColor.ts'
 import styles from './PaletteSwatches.module.css'
 
-export type PaletteSwatchesProps = {
+type PaletteSwatchesProps = {
   /** Palette id, `#RRGGBB`, or null for "let the server choose". */
   value: string | null
   onChange: (value: string) => void

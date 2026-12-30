@@ -1,0 +1,162 @@
+/* Today: header, then the board straight on the panel. `dr-page` and `dr-canvas-card` stay as test hooks. */
+.page {
+  /* The date and the header spacing follow this page's width: the sidebar and Buddy take a varying share. */
+  container: day / inline-size;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  color: var(--color-text-primary);
+}
+
+/* The board is placed straight on the page grid. */
+.main {
+  display: contents;
+}
+
+.card {
+  grid-row: 2;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.card > .error,
+.card > .intro {
+  margin-inline: var(--space-gutter);
+}
+
+/* Today header: date row, then Timeline | Circle (wide). The usage bar follows with no extra space. */
+.page > :global(.page-header) {
+  padding: var(--space-4) var(--space-gutter);
+}
+
+.page :global(.page-header-start) {
+  flex: 1 1 auto;
+}
+
+.page :global(.page-header-title) {
+  flex: 1;
+}
+
+@container day (max-width: 540px) {
+  /* The buttons keep their name from `title`. */
+  :global(.bvs-label) {
+    display: none;
+  }
+}
+
+@container day (max-width: 320px) {
+  .page > *,
+  .main > * {
+    --space-gutter: var(--space-4);
+  }
+}
+
+@container board-toolbar (max-width: 230px) {
+  .todoLabel {
+    display: none;
+  }
+}
+
+/* Phones, another day: floating above the tools row. */
+.backToday {
+  position: absolute;
+  bottom: 72px;
+  left: 50%;
+  z-index: 3;
+  height: 44px;
+  padding: 0 18px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-hover);
+  color: var(--color-text-on-accent);
+  font: inherit;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+
+/* Reflection (F007): the "Reality" badge, the intro above the board and the outlined Reality board. */
+.badge {
+  margin-left: var(--space-2);
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.modeHint {
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.page[data-reflection='on'][data-layout='single'] .card > :global(.ob-timeline-board) {
+  outline: 2px dashed var(--color-accent);
+  outline-offset: -2px;
+  border-radius: var(--radius-task);
+}
+
+.intro {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+.intro:empty {
+  display: none;
+}
+
+.start {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.error {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-danger);
+}
+
+@media (max-width: 760px) {
+  .page {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .card {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .page > :global(.page-header) {
+    padding: 18px 6px 10px var(--space-4);
+  }
+
+  .intro {
+    max-height: 35vh;
+  }
+}

@@ -21,6 +21,7 @@ function DayCategoryBar({ tasks, categories }: Props) {
     <div className={styles.overview}>
       <div
         className={styles.bar}
+        data-usage-bar
         role="img"
         aria-label={barLabel}
         style={{ '--parts': shares.length + (freeMinutes > 0 ? 1 : 0) } as CSSProperties}

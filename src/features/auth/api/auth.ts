@@ -1,21 +1,21 @@
 import { apiRequest } from '../../../lib/api.ts'
 import type { AuthUser } from '../../../context/AuthContext.ts'
 
-export type LoginResponse = {
+type LoginResponse = {
   accessToken: string
   expiresIn?: number
   user?: { id?: string; email?: string; name?: string; onboardCompleted?: boolean }
 }
 
-export type RefreshResponse = { accessToken: string; expiresIn?: number }
+type RefreshResponse = { accessToken: string; expiresIn?: number }
 
 export type RegisterResponse = { userId: string; email: string; userName: string; message?: string }
 
 // GET /api/users/{id}/onboarding/complete returns the User entity, whose flag is `onboardCompleted`.
 // Older code read `onboardingCompleted` (always undefined), which sent onboarded users back to /onboarding.
-export type OnboardingStatus = { onboardCompleted?: boolean; onboardingCompleted?: boolean }
+type OnboardingStatus = { onboardCompleted?: boolean; onboardingCompleted?: boolean }
 
-export type JwtClaims = { sub?: string; userId?: string; id?: string; email?: string; name?: string }
+type JwtClaims = { sub?: string; userId?: string; id?: string; email?: string; name?: string }
 
 export function login(email: string, password: string): Promise<LoginResponse> {
   return apiRequest<LoginResponse>('/api/v1/auth/login', { method: 'POST', json: { email, password } })

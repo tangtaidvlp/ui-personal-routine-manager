@@ -3,7 +3,7 @@ import type { ChatItem } from './chatHistory.ts'
 /** A break this long puts a time label between two messages. */
 const BREAK_MS = 15 * 60 * 1000
 
-export type ThreadRow<T extends ChatItem> =
+type ThreadRow<T extends ChatItem> =
   | { kind: 'time'; key: string; label: string }
   /** `isFirst` / `isLast`: the ends of a run of bubbles from one side. */
   | { kind: 'message'; item: T; isFirst: boolean; isLast: boolean }

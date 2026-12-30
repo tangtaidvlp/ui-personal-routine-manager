@@ -1,0 +1,27 @@
+/* Buddy's note under the summary (FR-017a, F022). */
+.note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.text,
+.hint,
+.error {
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.text {
+  color: var(--color-text-primary);
+  line-height: 1.5;
+}
+
+.hint {
+  color: var(--color-text-secondary);
+}
+
+.error {
+  color: var(--color-danger);
+}

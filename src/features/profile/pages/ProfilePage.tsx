@@ -7,6 +7,9 @@ import { setMorningCheckIn, setShowBuddyNoticed, useBoardZoom, useUserSettings }
 import { fetchUserProfile } from '../api/profile.ts'
 import { FREE_PLAN, type UserProfile } from '../types/profile.ts'
 import Switch from '../../../components/Switch.tsx'
+import PageSection from '../../../components/PageSection.tsx'
+import { DefaultAvatar } from '../../../components/icons/index.ts'
+import styles from './ProfilePage.module.css'
 
 type LoadState = { status: 'loading' } | { status: 'ready'; profile: UserProfile } | { status: 'error' }
 
@@ -41,7 +44,6 @@ function ProfilePage() {
   const displayName = profile?.username || profile?.email || user?.name || user?.email || 'You'
   const email = profile?.email || user?.email || ''
   const plan = profile?.plan ?? FREE_PLAN
-  const initial = displayName.trim().charAt(0).toUpperCase() || '?'
   const isLoading = load.status === 'loading' && !user
 
   return (
@@ -49,70 +51,64 @@ function ProfilePage() {
       <PageHeader>
         <h1>Profile</h1>
       </PageHeader>
-      <div className="pf-page">
-        <section className="ui-card pf-card" aria-labelledby="pf-account-title">
-          <h2 id="pf-account-title" className="pf-card-title">Account</h2>
-          <div className="pf-account">
-            <span className="pf-avatar" aria-hidden="true">{initial}</span>
-            <dl className="pf-fields" aria-busy={isLoading || undefined}>
-              <div className="pf-field">
-                <dt>Name</dt>
-                <dd>{displayName}</dd>
+      <div className={styles.page}>
+        <div className={styles.content}>
+          <PageSection title="Account">
+            <div className={styles.account} aria-busy={isLoading || undefined}>
+              <DefaultAvatar size={48} />
+              <div className={styles.identity}>
+                <p className={styles.name}>{displayName}</p>
+                {email !== displayName ? <p className={styles.email}>{email}</p> : null}
               </div>
-              <div className="pf-field">
-                <dt>Email</dt>
-                <dd>{email}</dd>
-              </div>
-            </dl>
-          </div>
-          {load.status === 'error' ? <p className="pf-note">Couldn&apos;t load all profile details.</p> : null}
-          <div className="pf-actions">
-            <button type="button" className="ui-btn ui-btn-ghost" onClick={onLogout}>
-              Sign out
-            </button>
-          </div>
-        </section>
-
-        <section className="ui-card pf-card" aria-labelledby="pf-plan-title">
-          <h2 id="pf-plan-title" className="pf-card-title">Plan</h2>
-          <p className="pf-plan">{plan.name}</p>
-        </section>
-
-        <section className="ui-card pf-card" aria-labelledby="pf-prefs-title">
-          <h2 id="pf-prefs-title" className="pf-card-title">Preferences</h2>
-          <div className="pf-pref-row">
-            <span className="pf-pref-label">Theme</span>
-            <ThemeControl variant="full" />
-          </div>
-          <div className="pf-pref-row">
-            <span className="pf-pref-label" id="pf-zoom-label">Board zoom</span>
-            <div className="ob-board-zoom" role="group" aria-labelledby="pf-zoom-label">
-              <button type="button" className="ui-icon-btn" onClick={zoom.zoomOut} disabled={!zoom.canZoomOut} aria-label="Zoom out" title="Zoom out">
-                <MinusIcon size={16} />
-              </button>
-              <span className="ob-board-zoom-label pf-zoom-value">{Math.round(zoom.zoom * 100)}%</span>
-              <button type="button" className="ui-icon-btn" onClick={zoom.zoomIn} disabled={!zoom.canZoomIn} aria-label="Zoom in" title="Zoom in">
-                <PlusIcon size={16} />
-              </button>
             </div>
-          </div>
-          <div className="pf-pref-row">
-            <label className="pf-pref-label" htmlFor="pf-noticed-switch">Show &quot;What Buddy noticed&quot;</label>
-            <Switch
-              id="pf-noticed-switch"
-              checked={showBuddyNoticed}
-              onChange={(event) => void setShowBuddyNoticed(event.target.checked)}
-            />
-          </div>
-          <div className="pf-pref-row">
-            <label className="pf-pref-label" htmlFor="pf-checkin-switch">Morning check-in</label>
-            <Switch
-              id="pf-checkin-switch"
-              checked={morningCheckIn}
-              onChange={(event) => void setMorningCheckIn(event.target.checked)}
-            />
-          </div>
-        </section>
+            {load.status === 'error' ? <p className={styles.note}>Couldn&apos;t load all profile details.</p> : null}
+          </PageSection>
+
+          <PageSection title="Plan">
+            <p className={styles.plan}>{plan.name}</p>
+          </PageSection>
+
+          <PageSection title="Preferences">
+            <div>
+              <div className={styles.row}>
+                <span>Theme</span>
+                <ThemeControl variant="full" />
+              </div>
+              <div className={styles.row}>
+                <span id="profile-zoom-label">Board zoom</span>
+                <div className={styles.zoom} role="group" aria-labelledby="profile-zoom-label">
+                  <button type="button" className="ui-icon-btn" onClick={zoom.zoomOut} disabled={!zoom.canZoomOut} aria-label="Zoom out" title="Zoom out">
+                    <MinusIcon size={16} />
+                  </button>
+                  <span className={styles.zoomValue}>{Math.round(zoom.zoom * 100)}%</span>
+                  <button type="button" className="ui-icon-btn" onClick={zoom.zoomIn} disabled={!zoom.canZoomIn} aria-label="Zoom in" title="Zoom in">
+                    <PlusIcon size={16} />
+                  </button>
+                </div>
+              </div>
+              <div className={styles.row}>
+                <label htmlFor="profile-noticed-switch">Show &quot;What Buddy noticed&quot;</label>
+                <Switch
+                  id="profile-noticed-switch"
+                  checked={showBuddyNoticed}
+                  onChange={(event) => void setShowBuddyNoticed(event.target.checked)}
+                />
+              </div>
+              <div className={styles.row}>
+                <label htmlFor="profile-checkin-switch">Morning check-in</label>
+                <Switch
+                  id="profile-checkin-switch"
+                  checked={morningCheckIn}
+                  onChange={(event) => void setMorningCheckIn(event.target.checked)}
+                />
+              </div>
+            </div>
+          </PageSection>
+
+          <button type="button" className={`ui-btn ${styles.signOut}`} onClick={onLogout}>
+            Sign out
+          </button>
+        </div>
       </div>
     </>
   )

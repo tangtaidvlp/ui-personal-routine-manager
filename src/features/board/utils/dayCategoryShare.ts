@@ -3,8 +3,8 @@ import type { TaskCategory } from '../../task-category/types/taskCategory.ts'
 
 const DAY_MINUTES = 1440
 
-export type CategoryShare = {
-  /** null = Uncategorised. */
+type CategoryShare = {
+  /** null = No category. */
   categoryId: string | null
   name: string
   /** Palette id; null = neutral. */
@@ -14,14 +14,14 @@ export type CategoryShare = {
   percent: number
 }
 
-export type DayCategoryOverview = {
+type DayCategoryOverview = {
   shares: CategoryShare[]
   plannedMinutes: number
   freeMinutes: number
   scaleMinutes: number
 }
 
-/** Planned minutes per category; an unknown or missing category counts as Uncategorised (F027). */
+/** Planned minutes per category; an unknown or missing category counts as No category (F027). */
 export function dayCategoryShare(tasks: BoardTask[], categories: TaskCategory[] = []): DayCategoryOverview {
   const byId = new Map(categories.map((category) => [category.id, category]))
   const minutesBy = new Map<string | null, number>()
@@ -38,7 +38,7 @@ export function dayCategoryShare(tasks: BoardTask[], categories: TaskCategory[] 
       const category = id ? byId.get(id) : undefined
       return {
         categoryId: id,
-        name: category?.name ?? 'Uncategorised',
+        name: category?.name ?? 'No category',
         color: category?.color ?? null,
         minutes,
         percent: (minutes / scaleMinutes) * 100,

@@ -21,6 +21,6 @@ test('profile shows the account, keeps preferences in sync and signs out', async
   await expect(page.getByRole('group', { name: 'Timeline controls' }).getByText(/^\d+%$/)).toHaveText('125%')
 
   await openProfile(page)
-  await account.getByRole('button', { name: 'Sign out' }).click()
+  await page.getByRole('button', { name: 'Sign out' }).click()
   await expect(page).toHaveURL(/#\/auth/)
 })

@@ -12,8 +12,8 @@ import { useUndoShortcuts } from '../../undo/hooks/useUndoShortcuts.ts'
 import { SCHEDULE_TABS, useDefaultRoutines, type DefaultRoutinesState } from '../hooks/useDefaultRoutines.ts'
 import type { RoutineTask } from '../types/routine.ts'
 import type { ScheduleTab } from '../utils/routineTypeForTab.ts'
-
-const MINUTES_PER_DAY = 1440
+import { nextDefaultDraftTask } from '../../board/utils/draftTask.ts'
+import styles from './DefaultRoutineEditor.module.css'
 
 const TAB_LABEL: Record<ScheduleTab, string> = { weekday: 'Weekday', weekend: 'Weekend' }
 
@@ -22,22 +22,9 @@ const BOARD_TITLE: Record<ScheduleTab, string> = {
   weekend: 'Weekend Routine',
 }
 
-const BOARD_SUBTITLE: Record<ScheduleTab, string> = {
+const BOARD_NOTE: Record<ScheduleTab, string> = {
   weekday: 'Every new weekday starts as a copy of this',
   weekend: 'Every new weekend day starts as a copy of this',
-}
-
-const formatTimeOfDay = (minutes: number) => {
-  const h = Math.floor(minutes / 60).toString().padStart(2, '0')
-  const m = Math.floor(minutes % 60).toString().padStart(2, '0')
-  return `${h}:${m}`
-}
-
-function nextDefaultDraftTask(): RoutineTask {
-  const now = new Date()
-  const nowMinutes = now.getHours() * 60 + now.getMinutes()
-  const rounded = Math.min(Math.ceil(nowMinutes / 30) * 30, MINUTES_PER_DAY - 30)
-  return { name: '', startTime: formatTimeOfDay(rounded), durationMinutes: 30 }
 }
 
 type DefaultRoutineEditorProps = {
@@ -54,8 +41,8 @@ type DefaultRoutineEditorProps = {
   mobileView?: 'board' | 'chat'
   /** F016: 'radial' shows the 24-hour circle instead of the timeline. Onboarding never passes it. */
   view?: BoardView
-  /** Left end of the board's tools row (the Default Routine page on phones: Timeline/Circle). */
-  toolbarStart?: ReactNode
+  /** Left end of the board's tools row; receives the Weekday/Weekend switch. */
+  renderToolbarStart?: (switcher: ReactNode) => ReactNode
   /** Anything else rendered inside the page root (footers, tour, slides). */
   children?: ReactNode
 }
@@ -73,7 +60,7 @@ function DefaultRoutineEditor({
   renderAside,
   mobileView = 'board',
   view = 'vertical',
-  toolbarStart,
+  renderToolbarStart,
   children,
 }: DefaultRoutineEditorProps) {
   const routines = useDefaultRoutines(userId)
@@ -150,9 +137,9 @@ function DefaultRoutineEditor({
 
       {routineError && (
         <div className="ob-banner-wrap">
-          <div className="alert alert-error ob-routine-error" role="alert">
+          <div className={`alert alert-error ${styles.error}`} role="alert">
             <span>{routineError}</span>
-            <button type="button" className="ob-routine-retry" onClick={refreshAll}>
+            <button type="button" className={styles.retry} onClick={refreshAll}>
               Retry
             </button>
           </div>
@@ -163,16 +150,10 @@ function DefaultRoutineEditor({
 
       <main className="ob-main">
         <section className="ob-canvas-card" data-tour="routine-board">
-          <div className="ob-card-header">
-            <div>
-              <h2>{BOARD_TITLE[scheduleMode]}</h2>
-              <p className="ob-card-subtitle">
-                {BOARD_SUBTITLE[scheduleMode]} · {view === 'radial' ? 'click to edit · drag to move' : 'drag to move'}
-              </p>
-            </div>
-          </div>
-
-          {isEmpty ? <p className="ob-board-empty">No tasks yet – tap an empty time, or use the … menu</p> : null}
+          <p className={styles.note}>
+            {BOARD_NOTE[scheduleMode]}
+            {isEmpty ? ' · No tasks yet – tap an empty time, or use the … menu' : null}
+          </p>
 
           <Board
             label={BOARD_TITLE[scheduleMode]}
@@ -184,7 +165,7 @@ function DefaultRoutineEditor({
             onRequestCreateTask={openCreateTaskModal}
             onRequestEditTask={openEditTaskModal}
             onPersistTaskChange={persistTaskChange}
-            toolbarStart={toolbarStart}
+            toolbarStart={renderToolbarStart?.(switcher)}
             history={history}
             onAddTask={canAddTask ? () => openCreateTaskModal(nextDefaultDraftTask()) : undefined}
             toolbarMenuActions={

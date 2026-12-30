@@ -2,7 +2,7 @@ import type { ComponentType } from 'react'
 import { BarChartIcon, CalendarIcon, ChecklistIcon, LightbulbIcon, RepeatIcon, SlidersIcon, type IconProps } from '../icons/index.ts'
 
 /** One page of the app. Sidebar, tab bar and More share this list; order is fixed. */
-export type NavEntry = {
+type NavEntry = {
   id: 'today' | 'todos' | 'default-routine' | 'personal-setting' | 'lessons' | 'analytics'
   label: string
   path: string

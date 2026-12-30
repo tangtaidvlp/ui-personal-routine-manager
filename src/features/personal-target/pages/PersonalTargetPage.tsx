@@ -175,7 +175,7 @@ function PersonalTargetPage() {
           ) : null}
 
           {status === 'error' ? (
-            <div className={styles.loadError} role="alert">
+            <div className="ui-load-error" role="alert">
               <span>Couldn&apos;t load your goals.</span>
               <button type="button" className="ui-btn" onClick={() => setReloadCount((n) => n + 1)}>
                 Retry
@@ -223,7 +223,7 @@ function PersonalTargetPage() {
             </p>
           ) : null}
           {toneStatus === 'error' ? (
-            <div className={styles.loadError} role="alert">
+            <div className="ui-load-error" role="alert">
               <span>Couldn&apos;t load Buddy&apos;s tone.</span>
               <button type="button" className="ui-btn" onClick={() => setToneReloadCount((n) => n + 1)}>
                 Retry

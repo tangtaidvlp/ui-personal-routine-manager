@@ -2,7 +2,7 @@ import { apiRequest } from '../../../lib/api.ts'
 import { currentLocalTime } from '../../../lib/localTime.ts'
 import type { ChatHistoryMessage } from '../types/chatHistory.ts'
 
-export type CheckInResult = { posted: true; message: ChatHistoryMessage } | { posted: false }
+type CheckInResult = { posted: true; message: ChatHistoryMessage } | { posted: false }
 
 const NOT_POSTED: CheckInResult = { posted: false }
 

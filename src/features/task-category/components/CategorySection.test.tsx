@@ -56,14 +56,14 @@ describe('CategorySection', () => {
     await waitFor(() => expect(updateTaskCategory).toHaveBeenCalledWith('u1', 'c1', { name: 'Job', includes: 'Coding', purpose: '', color: 'green' }))
   })
 
-  it('confirms before deleting and warns that tasks become uncategorised', async () => {
+  it('confirms before deleting and warns that tasks lose the category', async () => {
     const user = userEvent.setup()
     vi.mocked(deleteTaskCategory).mockResolvedValue()
     render(<CategorySection userId="u1" />)
     await user.click(await screen.findByRole('button', { name: 'Change category: Work' }))
     await user.click(screen.getByRole('button', { name: 'Delete' }))
     const dialog = screen.getByRole('alertdialog')
-    expect(dialog).toHaveTextContent('Tasks in it become uncategorised')
+    expect(dialog).toHaveTextContent('Tasks in it will have no category')
     await user.click(within(dialog).getByRole('button', { name: 'Delete' }))
     await waitFor(() => expect(deleteTaskCategory).toHaveBeenCalledWith('u1', 'c1'))
   })

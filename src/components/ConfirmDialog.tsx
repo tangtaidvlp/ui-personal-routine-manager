@@ -2,11 +2,10 @@ import { useId } from 'react'
 import FormDialog from './FormDialog.tsx'
 import styles from './ConfirmDialog.module.css'
 
-export type ConfirmDialogProps = {
+type ConfirmDialogProps = {
   isOpen: boolean
   message: string
   confirmLabel?: string
-  cancelLabel?: string
   isLoading?: boolean
   /** Confirm button text while `isLoading`. */
   loadingLabel?: string
@@ -18,7 +17,6 @@ function ConfirmDialog({
   isOpen,
   message,
   confirmLabel = 'Delete',
-  cancelLabel = 'Cancel',
   isLoading = false,
   loadingLabel = 'Deleting...',
   onConfirm,
@@ -37,7 +35,7 @@ function ConfirmDialog({
       footer={
         <>
           <button type="button" className="ui-btn" data-autofocus onClick={onCancel} disabled={isLoading}>
-            {cancelLabel}
+            Cancel
           </button>
           <button type="button" className={`ui-btn ui-btn-primary ${styles.danger}`} onClick={onConfirm} disabled={isLoading}>
             {isLoading ? loadingLabel : confirmLabel}

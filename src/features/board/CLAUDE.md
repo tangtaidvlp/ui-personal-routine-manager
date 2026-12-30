@@ -20,6 +20,7 @@ Timeline board, toolbar and task dialog, shared by Today, Default routine, Onboa
 - An hour is 72px on web, 64px on phones, at 100% zoom; the scroll bar is hidden. Column widths are variables on `.track` (`EditingBoard.module.css`).
 - `components/TaskBlock.tsx` draws one part of a task: name and time only (no delete button, category or to-do mark; those are in `TaskEditModal`). Deleting is only in the dialog.
 - `data-state`: `coming` (palette `bg`, empty circle), `now` (solid `--color-accent`, "… left"), `done` (palette `bg`, grey text, accent circle with a white or ink tick, `needsInkTick`).
+- `utils/draftTask.ts`: the blank task behind "Add a task" (Today, Default routine). Minutes to `HH:mm`: `formatTime` (`utils/dragSession.ts`, wraps) or `formatClock` (`utils/clockText.ts`, keeps `24:00`).
 - `utils/taskCard.ts`: two rows from 58px, small text under 24px; phone one-row cards show the length instead of the range.
 - The card's text is a real button, so Enter/Space opens the task; pointer taps still go through the press logic.
 - The hour label within 15px of "now" is hidden; the now line runs under the tasks.
@@ -54,7 +55,7 @@ Timeline board, toolbar and task dialog, shared by Today, Default routine, Onboa
 - Normal mode, `overlay === false` (default for new tasks): never pushes. A move swaps with each task passed by half, else stops at the near edge of a newly touched task (back to its original slot if that still overlaps). A resize stops at the next task's start.
 - The dragged Overlay-off task is drawn at the pointer; the saved slot is the preview map's.
 - `overlay: true` keeps the T002 rules (side by side). Reality tasks have no field and keep T002 rules.
-- F026: tasks carry `categoryId` (null = uncategorised). `BoardProps.categories` feeds the day overview and the Circle view; the timeline card shows no category (F034). `TaskEditModal` takes `categories` and shows a "Category" radio group of pills (3-column grid, "No category" first, each tinted with its palette colour via `resolveTaskColor`) only when given; Reality passes none.
+- F026: tasks carry `categoryId` (null = no category). `BoardProps.categories` feeds the day overview and the Circle view; the timeline card shows no category (F034). `TaskEditModal` takes `categories` and shows a "Category" radio group of pills (3-column grid, "No category" first, each tinted with its palette colour via `resolveTaskColor`) only when given; Reality passes none.
 - Drag and done-toggle saves don't send `overlay` (the backend keeps it when absent).
 
 ## Overnight tasks (F011)
@@ -65,7 +66,7 @@ Timeline board, toolbar and task dialog, shared by Today, Default routine, Onboa
 ## BoardNotice
 - Bottom-of-screen message (`.ui-notice`), auto-hides after 5 s. Drag messages show there too (B016 removed the centre placement).
 
-## TaskEditModal (F035; rules §12, `specs/F035-task-form/`)
+## TaskEditModal (F035; rules §12, `specs/.done.F035-task-form/`)
 - A `FormDialog`: name, `TimeField` Starts/Ends, `LengthPicker` (15m 30m 45m 1h + Custom; also in the to-do dialog, where `onClear` makes it optional), `CategoryPills`, `PaletteSwatches`, "Can overlap other tasks" `Switch`. Mounted per opening; state starts from `draftTask`.
 - Times are text fields with a number keyboard (`utils/clockText.ts`: `1605` = `16:05`; Ends allows `24:00`). Changing Starts keeps the length; an end at or before the start is dropped on leaving the field (a task that may cross midnight reads it as next day). Saved as `durationMinutes`.
 - No notes field: `draftTask.description` is sent back unchanged.
@@ -75,7 +76,7 @@ Timeline board, toolbar and task dialog, shared by Today, Default routine, Onboa
 ## Day overview (F027)
 - `components/DayCategoryBar.tsx`: 18px bar of planned time per category (every part shows its length, free time last) + legend (2 columns on phones), then a divider. No card or title.
 - Both boards (`EditingBoard`, `RadialBoard`) render it as a sibling above the board, since every parent stacks the board in a column.
-- Math in `utils/dayCategoryShare.ts`: planned time, not done; unknown category = Uncategorised; scale = max(24 h, planned). Colours as Analytics (`usePalette`).
+- Math in `utils/dayCategoryShare.ts`: planned time, not done; unknown category = No category; scale = max(24 h, planned). Colours as Analytics (`usePalette`).
 
 ## To-do blocks (F030)
 - `dropDraft` (Timeline only): while set, the track accepts a native drag of type `TASK_DRAFT_DRAG_TYPE`, showing a ghost; start = `utils/dropStart.ts` (5-minute snap, ends by 24:00). Ignored while a save is pending.

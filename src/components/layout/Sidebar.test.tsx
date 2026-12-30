@@ -21,7 +21,7 @@ function renderSidebar(props: Partial<Parameters<typeof Sidebar>[0]> = {}, path 
       />
     </MemoryRouter>,
   )
-  return { onReplayTour, account: screen.getByRole('button', { name: 'Account' }) }
+  return { onReplayTour, account: screen.getByRole('button', { name: /^Account:/ }) }
 }
 
 describe.each([false, true])('Sidebar (folded: %s)', (isCollapsed) => {
