@@ -7,6 +7,8 @@ export type ChatItem = {
   text: string
   isError: boolean
   seq?: number
+  /** ISO time; the greeting has none. */
+  sentAt?: string
 }
 
 /** Map stored messages to chat bubbles. */
@@ -17,6 +19,7 @@ export function toChatItems(messages: ChatHistoryMessage[]): ChatItem[] {
     role: m.role === 'assistant' ? 'bot' : 'user',
     text: m.content,
     isError: false,
+    sentAt: m.createdAt,
   }))
 }
 
