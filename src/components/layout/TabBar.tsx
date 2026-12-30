@@ -1,6 +1,7 @@
 import type { ComponentType, RefObject } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { BuddyFace, MenuIcon, type IconProps } from '../icons/index.ts'
+import { isBuddyAsleep } from '../../features/buddy-chat/utils/isBuddyAsleep.ts'
 import { isUnderMore, NAV_ENTRIES } from './navEntries.ts'
 import styles from './TabBar.module.css'
 
@@ -8,15 +9,13 @@ type TabBarProps = {
   isBuddyOpen: boolean
   onOpenBuddy: () => void
   buddyRef: RefObject<HTMLButtonElement | null>
-  /** The page behind the open Buddy panel can't be used. */
-  isInert: boolean
 }
 
 const TABS = NAV_ENTRIES.filter((entry) => entry.isTab)
 const ICON_SIZE = 23
 
 /** Phone navigation: Today, To-do, Buddy, Lessons, More. */
-function TabBar({ isBuddyOpen, onOpenBuddy, buddyRef, isInert }: TabBarProps) {
+function TabBar({ isBuddyOpen, onOpenBuddy, buddyRef }: TabBarProps) {
   const { pathname } = useLocation()
   // "page" for the page itself; More also stays marked ("true") on the pages opened from it.
   const moreCurrent = pathname === '/more' ? 'page' : isUnderMore(pathname) ? 'true' : undefined
@@ -30,7 +29,7 @@ function TabBar({ isBuddyOpen, onOpenBuddy, buddyRef, isInert }: TabBarProps) {
   const pageTabs = TABS.map(({ path, label, icon }) => tab(path, label, icon, pathname === path ? 'page' : undefined))
 
   return (
-    <nav aria-label="Main" className={styles.bar} inert={isInert || undefined}>
+    <nav aria-label="Main" className={styles.bar}>
       {pageTabs.slice(0, 2)}
       <button
         ref={buddyRef}
@@ -41,7 +40,7 @@ function TabBar({ isBuddyOpen, onOpenBuddy, buddyRef, isInert }: TabBarProps) {
         aria-controls="buddy-panel"
         onClick={onOpenBuddy}
       >
-        <BuddyFace size={40} />
+        <BuddyFace size={40} isAsleep={isBuddyAsleep()} />
       </button>
       {pageTabs.slice(2)}
       {tab('/more', 'More', MenuIcon, moreCurrent)}

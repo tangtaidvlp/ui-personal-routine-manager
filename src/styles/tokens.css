@@ -167,10 +167,6 @@
   --color-art-sky: #C7DFFF;
   --color-art-hill: #6FA0EE;
 
-  /* Buddy (AI) gradient: blue to violet, white text on both ends */
-  --color-ai-start: var(--color-azure-600);
-  --color-ai-end: var(--color-purple-500);
-
   /* Day & night clock face (F039). Bands, hand and Done pill are the same in both themes; only tracks and tones change. */
   --color-clock-night-band: var(--color-blue-800);
   --color-clock-day-band: #FFBA1F;
@@ -182,11 +178,6 @@
   --color-clock-day-tone: #75603F;
   --color-clock-hand: #FF3B30;
   --color-clock-done-bg: #0C7D53;
-
-  /* Chat */
-  --color-chat-bot-bg: var(--color-slate-50);
-  --color-chat-user-bg: var(--color-accent);
-  --color-chat-user-text: var(--color-text-on-accent);
 
   /* Illustration (auth hero) */
   --color-illustration-sky: var(--color-azure-50);
@@ -249,7 +240,6 @@
   /* Layers */
   --z-sidebar: 40;
   --z-backdrop: 35;
-  --z-buddy: 60;
   --z-modal: 100;
   --z-tour: 200;
 }
@@ -316,18 +306,11 @@
   --color-praise-bg: var(--color-green-dark-soft);
   --color-praise-text: var(--color-green-dark-400);
 
-  /* Buddy (AI) gradient */
-  --color-ai-start: var(--color-azure-dark-600);
-  --color-ai-end: var(--color-purple-500);
-
   /* Day & night clock face (F039) */
   --color-clock-night-track: #272D47;
   --color-clock-day-track: #342A1D;
   --color-clock-night-tone: #9AA5D6;
   --color-clock-day-tone: #C4A574;
-
-  /* Chat */
-  --color-chat-bot-bg: var(--color-navy-850);
 
   /* Illustration (auth hero) */
   --color-illustration-sky: var(--color-azure-dark-soft);

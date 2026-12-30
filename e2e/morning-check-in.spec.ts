@@ -15,7 +15,7 @@ test('a new user is welcomed by Buddy once; a reload does not repeat it', async 
   await registerAndOnboard(page, { keepCheckIn: true })
 
   await expect(page.locator('#buddy-panel')).toBeVisible({ timeout: 5000 })
-  await expect(log(page).locator('.ob-message.bot')).toHaveCount(2) // greeting + check-in
+  await expect(log(page).getByText('Buddy:', { exact: true })).toHaveCount(2) // greeting + check-in
   await expect(messageBox(page)).not.toBeFocused()
 
   await messageBox(page).fill('hello')
@@ -27,13 +27,13 @@ test('a new user is welcomed by Buddy once; a reload does not repeat it', async 
   await expect(page.locator('#buddy-panel')).toBeVisible()
   await expect(log(page).getByText(/Mock Buddy .*hello/)).toBeVisible()
   // greeting + check-in + the reply: still one check-in
-  await expect(log(page).locator('.ob-message.bot')).toHaveCount(3)
+  await expect(log(page).getByText('Buddy:', { exact: true })).toHaveCount(3)
 })
 
-test('on a phone the panel opens full screen with focus on Close Buddy', async ({ page }) => {
+test('on a phone Buddy opens its card with focus on Close Buddy', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 })
   await registerAndOnboard(page, { keepCheckIn: true })
 
-  await expect(page.locator('#buddy-panel')).toBeVisible({ timeout: 5000 })
+  await expect(page.getByRole('dialog', { name: 'Buddy' })).toBeVisible({ timeout: 5000 })
   await expect(page.getByRole('button', { name: 'Close Buddy' })).toBeFocused()
 })

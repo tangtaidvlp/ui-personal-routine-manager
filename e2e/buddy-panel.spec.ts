@@ -74,6 +74,37 @@ test('a Buddy change shows on the board without a reload and undoes in one step'
   await expect(page.locator('.dr-canvas-card .ob-board-task').filter({ hasText: 'Yoga' })).toHaveCount(0)
 })
 
+test('phone: Buddy is a card over the dimmed page, closed by the dark area or the arrow', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await registerAndOnboard(page)
+  const card = page.getByRole('dialog', { name: 'Buddy' })
+
+  await openBuddy(page).click()
+  await expect(messageBox(page)).toBeFocused()
+  // 60% of the screen from the bottom, 16px from the edges; the top of the day stays in view (SC-001).
+  const box = (await card.boundingBox())!
+  expect(Math.round(box.x)).toBe(16)
+  expect(Math.round(box.y)).toBe(Math.round(844 * 0.4))
+  expect(Math.round(844 - box.y - box.height)).toBe(16)
+  // The page behind a modal card can't be reached.
+  const todoTab = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'To-do' })
+  await todoTab.focus()
+  await expect(todoTab).not.toBeFocused()
+
+  await send(page, 'hello')
+  await expect(card.getByText(/Mock Buddy .*hello/)).toBeVisible()
+  await messageBox(page).fill('unsent text')
+
+  await page.mouse.click(195, 60)
+  await expect(card).toBeHidden()
+  await expect(openBuddy(page)).toBeFocused()
+
+  await openBuddy(page).click()
+  await expect(messageBox(page)).toHaveValue('unsent text')
+  await page.getByRole('button', { name: 'Close Buddy' }).click()
+  await expect(card).toBeHidden()
+})
+
 for (const scheme of ['light', 'dark'] as const) {
   for (const width of [1440, 320]) {
     test(`axe: open panel has no WCAG 2.2 AA violations (${width}px, ${scheme})`, async ({ page }) => {

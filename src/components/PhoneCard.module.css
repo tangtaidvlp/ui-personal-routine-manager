@@ -2,11 +2,12 @@
   position: fixed;
   top: auto;
   right: var(--space-4);
-  bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  /* --keyboard-inset: useKeyboardInset. The card sits 16px above the keyboard and stays inside what is visible. */
+  bottom: max(calc(var(--space-4) + env(safe-area-inset-bottom)), calc(var(--keyboard-inset, 0px) + var(--space-4)));
   left: var(--space-4);
   width: auto;
   max-width: none;
-  max-height: calc(100dvh - 2 * var(--space-4) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  max-height: calc(100dvh - var(--keyboard-inset, 0px) - 2 * var(--space-4) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   margin: 0;
   padding: 0;
   border: none;
@@ -22,4 +23,35 @@
 
 .content {
   padding: var(--space-3);
+}
+
+/* 60% of the screen from the bottom; with the keyboard up, two thirds of what is left (320px at least). */
+.card[data-tall][open] {
+  display: flex;
+  flex-direction: column;
+  height: min(calc(60dvh - var(--space-4) - env(safe-area-inset-bottom)), max(calc((100dvh - var(--keyboard-inset, 0px)) * 2 / 3), 320px));
+  overflow: hidden;
+}
+
+.card[data-tall] .content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+}
+
+.grabBar {
+  flex-shrink: 0;
+  padding-top: var(--space-2);
+}
+
+.grabBar::after {
+  content: '';
+  display: block;
+  width: 36px;
+  height: 4px;
+  margin: 0 auto;
+  border-radius: 2px;
+  background: var(--color-border);
 }

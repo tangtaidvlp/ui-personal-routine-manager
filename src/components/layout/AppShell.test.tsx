@@ -71,7 +71,7 @@ describe('Buddy panel default and memory (F024)', () => {
   it('is closed by default on a phone, with the tab bar face', () => {
     setViewport(true)
     renderShell()
-    expect(screen.queryByRole('complementary', { name: 'Buddy' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'Buddy' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Buddy' })).toBeInTheDocument()
     expect(screen.queryByRole('complementary', { name: 'Sidebar' })).not.toBeInTheDocument()
   })

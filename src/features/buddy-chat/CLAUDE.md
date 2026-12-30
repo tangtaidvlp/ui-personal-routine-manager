@@ -5,10 +5,18 @@ Rationale: `specs/F022-unified-buddy-chat/` (API contract `contracts/buddy-chat-
 ## Imports
 - `BuddyChat` never imports `personal-target`. The panel passes `renderProposal={goalProposalRenderer(onSaved)}` from `personal-target/components/renderGoalProposal.tsx`.
 
-## Panel (F022)
-- `BuddyPanel` is rendered by `AppShell` on every shell page: `<aside id="buddy-panel" aria-label="Buddy">`. Right column > 760px; below, full screen with `main` and the tab bar `inert`. The control that opens it belongs to the shell (`launcherRef`). Open state: `components/layout/CLAUDE.md`.
-- `BuddyChat` mounts on the first open and stays mounted: thread, unsent text and scroll survive close and navigation.
-- Escape or "Close Buddy" returns focus to that control.
+## Panel (F022, F036)
+- `BuddyPanel` is rendered by `AppShell` on every shell page, `id="buddy-panel"`, named "Buddy". > 760px: an `<aside>` in the right column ("Hide Buddy"). Below: `components/PhoneCard` (`keepMounted isTall`), a modal card 60% high over the dimmed page ("Close Buddy", the dark area or Escape). The control that opens it belongs to the shell (`launcherRef`). Open state: `components/layout/CLAUDE.md`.
+- `BuddyChat` mounts on the first open and stays mounted: thread, unsent text and scroll survive close, navigation and a change of screen width (it is portalled into one host element that moves between the two frames).
+- Escape or close returns focus to that control.
+- `BuddyHeader` (face, "Active now") is also the onboarding chat's header.
+
+## Thread and composer (F036)
+- `BuddyChat` holds the data; `ChatThread` and `ChatComposer` draw it. No reactions (no hearts).
+- `utils/groupMessages.ts`: a time label before the first timed message, after a 15 minute break and on a new day; runs from one side form a group (one face, at its end). The greeting has no `sentAt`, so no label.
+- The thumb sends the ordinary message "👍", which the thread draws large; with text it is "Send message". Enter on an empty field sends nothing.
+- `utils/isBuddyAsleep.ts`: the face sleeps 23:00 to 06:00 (header, thread, tab bar, page header).
+- Buddy's text is sanitised markdown (`ReactMarkdown`).
 
 ## Sending
 - `BuddyChat` (`userId`, `greeting`, `renderProposal`) sends with `sendBuddyMessage(userId, message, currentBuddyPage())`, then `publishBuddyChanges(reply.changes)`.

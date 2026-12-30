@@ -1,12 +1,15 @@
-import { useEffect, useRef, type RefObject } from 'react'
-import { BuddyIcon, PanelRightIcon, XIcon } from '../../../components/icons/index.ts'
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
+import { createPortal } from 'react-dom'
+import { ChevronDownIcon, PanelRightIcon } from '../../../components/icons/index.ts'
+import PhoneCard from '../../../components/PhoneCard.tsx'
 import { goalProposalRenderer } from '../../personal-target/components/renderGoalProposal.tsx'
 import { todoDeletionRenderer } from '../../todo/components/renderTodoDeletion.tsx'
 import { publishBuddyChanges } from '../utils/buddyChanges.ts'
 import BuddyChat from './BuddyChat.tsx'
+import BuddyHeader from './BuddyHeader.tsx'
 import styles from './BuddyPanel.module.css'
 
-const GREETING = 'Hi! I can see the page you are on. Ask me to add, move or check off tasks, or help with your goals.'
+const GREETING = "Hey! I can see the page you're on. Want me to add, move or tick something off?"
 const renderProposal = goalProposalRenderer(() => publishBuddyChanges([{ scope: 'GOALS' }]))
 const renderTodoDeletion = todoDeletionRenderer()
 
@@ -16,18 +19,29 @@ type BuddyPanelProps = {
   onOpenChange: (open: boolean) => void
   /** The panel was opened by Buddy's morning check-in, not by the user (F023). */
   auto?: boolean
-  /** Phone width: the page behind is inert, so focus must move into the panel. */
+  /** Phone width: a card over the page, so focus must move into it. */
   isMobile?: boolean
   /** The control that opens the panel (rendered by the shell); it gets focus back on close. */
   launcherRef: RefObject<HTMLButtonElement | null>
 }
 
+/** A box outside React's tree: the chat renders into it, so moving it between frames never remounts the chat. */
+function createChatHost(): HTMLDivElement {
+  const host = document.createElement('div')
+  host.style.display = 'contents'
+  return host
+}
+
+const findThread = (host: HTMLElement) => host.querySelector<HTMLElement>('[role="log"]')
+
 /**
- * The one Buddy chat of the app (F022), in the shell on every page. Open on load on wide screens, closed on phones; the chat mounts on the
- * first open and stays mounted, so the thread, unsent text and scroll position survive close and navigation.
+ * The one Buddy chat of the app (F022), in the shell on every page: a side panel on wide screens (open on load),
+ * a floating card on phones (closed on load). The chat mounts on the first open and stays mounted, so the thread,
+ * unsent text and scroll position survive close, navigation and a change of screen width.
  */
 function BuddyPanel({ userId, open, onOpenChange, auto = false, isMobile = false, launcherRef }: BuddyPanelProps) {
-  const panelRef = useRef<HTMLElement>(null)
+  const [chatHost] = useState(createChatHost)
+  const chatSlotRef = useCallback((slot: HTMLDivElement | null) => void slot?.appendChild(chatHost), [chatHost])
   const inputRef = useRef<HTMLInputElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const openingRef = useRef({ auto, isMobile })
@@ -37,17 +51,15 @@ function BuddyPanel({ userId, open, onOpenChange, auto = false, isMobile = false
   const savedScroll = useRef(0)
   if (open) everOpened.current = true
 
-  const thread = () => panelRef.current?.querySelector<HTMLElement>('[role="log"]') ?? null
-
   const close = () => {
     // A hidden thread forgets its scroll position, so keep it for the next open.
-    savedScroll.current = thread()?.scrollTop ?? 0
+    savedScroll.current = findThread(chatHost)?.scrollTop ?? 0
     onOpenChange(false)
   }
 
   useEffect(() => {
     if (open && !wasOpen.current) {
-      const log = thread()
+      const log = findThread(chatHost)
       if (log) log.scrollTop = savedScroll.current
       // An automatic open never steals focus from the page; on a phone the page is inert, so focus goes to Close.
       if (!openingRef.current.auto) inputRef.current?.focus()
@@ -56,46 +68,52 @@ function BuddyPanel({ userId, open, onOpenChange, auto = false, isMobile = false
       launcherRef.current?.focus()
     }
     wasOpen.current = open
-  }, [open, launcherRef])
+  }, [open, launcherRef, chatHost])
+
+  const chatSlot = <div ref={chatSlotRef} style={{ display: 'contents' }} />
 
   return (
-    <aside
-      id="buddy-panel"
-      ref={panelRef}
-      className={styles.panel}
-      aria-label="Buddy"
-      hidden={!open}
+    <div
+      style={{ display: 'contents' }}
       onKeyDown={(event) => {
-        if (event.key === 'Escape') close()
+        // The phone card closes on Escape by itself.
+        if (event.key === 'Escape' && !isMobile) close()
       }}
     >
-      <div className="ob-buddy-head">
-        <div className="ob-buddy-icon">
-          <BuddyIcon size={24} />
-        </div>
-        <p className="ob-buddy-title">Buddy</p>
-        {isMobile ? (
-          <button ref={closeRef} type="button" className={`ui-icon-btn is-plain ${styles.close}`} aria-label="Close Buddy" onClick={close}>
-            <XIcon size={18} />
-          </button>
-        ) : (
-          <button
-            type="button"
-            className={`ui-icon-btn is-plain ${styles.close}`}
-            aria-label="Hide Buddy"
-            title="Hide Buddy"
-            aria-expanded={true}
-            aria-controls="buddy-panel"
-            onClick={close}
-          >
-            <PanelRightIcon size={18} />
-          </button>
-        )}
-      </div>
-      {everOpened.current ? (
-        <BuddyChat userId={userId} greeting={GREETING} renderProposal={renderProposal} renderTodoDeletion={renderTodoDeletion} inputRef={inputRef} />
-      ) : null}
-    </aside>
+      {isMobile ? (
+        <PhoneCard id="buddy-panel" label="Buddy" isOpen={open} onClose={close} keepMounted isTall>
+          <BuddyHeader>
+            <button ref={closeRef} type="button" className={`ui-icon-btn is-plain ${styles.button}`} aria-label="Close Buddy" onClick={close}>
+              <ChevronDownIcon size={22} />
+            </button>
+          </BuddyHeader>
+          {chatSlot}
+        </PhoneCard>
+      ) : (
+        <aside id="buddy-panel" className={styles.panel} aria-label="Buddy" hidden={!open}>
+          <BuddyHeader>
+            <button
+              type="button"
+              className={`ui-icon-btn is-plain ${styles.button}`}
+              aria-label="Hide Buddy"
+              title="Hide Buddy"
+              aria-expanded={true}
+              aria-controls="buddy-panel"
+              onClick={close}
+            >
+              <PanelRightIcon size={20} />
+            </button>
+          </BuddyHeader>
+          {chatSlot}
+        </aside>
+      )}
+      {everOpened.current
+        ? createPortal(
+            <BuddyChat userId={userId} greeting={GREETING} renderProposal={renderProposal} renderTodoDeletion={renderTodoDeletion} inputRef={inputRef} />,
+            chatHost,
+          )
+        : null}
+    </div>
   )
 }
 

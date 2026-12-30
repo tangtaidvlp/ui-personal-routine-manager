@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useRef, useState } from 'react'
 import { MemoryRouter } from 'react-router-dom'
@@ -108,6 +108,45 @@ describe('BuddyPanel', () => {
     expect(screen.getByText('Hello back')).toBeVisible()
     expect(screen.getByRole('textbox', { name: 'Message Buddy' })).toHaveValue('unsent')
     expect(history).toHaveBeenCalledTimes(1)
+  })
+
+  it('opens as a dialog card on a phone and keeps the unsent text when closed', async () => {
+    render(<Harness isMobile />)
+    await openPanel()
+    await userEvent.type(screen.getByRole('textbox', { name: 'Message Buddy' }), 'unsent')
+    fireEvent(screen.getByRole('dialog', { name: 'Buddy' }), new Event('cancel', { cancelable: true }))
+    expect(screen.queryByRole('dialog', { name: 'Buddy' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Open Buddy' })).toHaveFocus()
+    await openPanel()
+    expect(screen.getByRole('textbox', { name: 'Message Buddy' })).toHaveValue('unsent')
+    expect(history).toHaveBeenCalledTimes(1)
+  })
+
+  it('sends a thumbs-up from an empty field, shown large; typing turns the thumb into Send', async () => {
+    render(<Harness />)
+    await openPanel()
+    const input = screen.getByRole('textbox', { name: 'Message Buddy' })
+    await userEvent.type(input, '{Enter}')
+    expect(send).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Send a thumbs up' }))
+    expect(send).toHaveBeenCalledWith('u1', '👍', { kind: 'OTHER' })
+    expect(await screen.findByRole('img', { name: 'You sent a thumbs up' })).toBeInTheDocument()
+    await userEvent.type(input, 'a')
+    expect(screen.getByRole('button', { name: 'Send message' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Send a thumbs up' })).not.toBeInTheDocument()
+  })
+
+  it('adds a smile at the cursor and keeps focus in the field', async () => {
+    render(<Harness />)
+    await openPanel()
+    const input = screen.getByRole<HTMLInputElement>('textbox', { name: 'Message Buddy' })
+    await userEvent.type(input, 'ab')
+    input.setSelectionRange(1, 1)
+    await userEvent.click(screen.getByRole('button', { name: 'Add a smile' }))
+    expect(input).toHaveValue('a🙂b')
+    expect(input).toHaveFocus()
+    await userEvent.keyboard('c')
+    expect(input).toHaveValue('a🙂cb')
   })
 
   it('Escape closes the panel', async () => {
