@@ -20,13 +20,11 @@ import { useSyncedScroll } from '../hooks/useSyncedScroll.ts'
  *     onRequestEditTask: (task: any) => void,
  *     onPersistTaskChange: (tasks: any[]) => unknown,
  *     onToggleComplete?: (task: any) => Promise<unknown>,
- *     onRequestDeleteTask: (task: any) => unknown,
  *   },
  *   realityHandlers: {
  *     onRequestCreateTask: (draft: any) => void,
  *     onRequestEditTask: (task: any) => void,
  *     onPersistTaskChange: (tasks: any[]) => unknown,
- *     onRequestDeleteTask: (task: any) => unknown,
  *   },
  *   onAddPlan: () => void,
  *   onResetDay?: () => void,

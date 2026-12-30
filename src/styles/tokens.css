@@ -144,6 +144,8 @@
   --color-task-current-bg: var(--color-purple-50);
 
   --color-now: var(--color-orange-600);
+  /* The tick on a light task accent; dark in both themes. */
+  --color-tick-ink: var(--color-slate-800);
 
   /* Buddy, presence and to-do priority */
   --color-buddy-bg: var(--color-orange-100);

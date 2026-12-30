@@ -1,7 +1,6 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type DragEvent, type MouseEvent, type PointerEvent } from 'react'
 import styles from './EditingBoard.module.css'
-import ConfirmDialog from '../../../components/ConfirmDialog.tsx'
 import { formatDuration } from '../../../utils/formatDuration.ts'
 import {
   minutesForScrollTop,
@@ -25,9 +24,9 @@ import { MOBILE_QUERY } from '../../../components/layout/useSidebar.ts'
 import { useMediaQuery } from '../../../hooks/useMediaQuery.ts'
 import BoardToolbar from './BoardToolbar.tsx'
 import { TASK_DRAFT_DRAG_TYPE, type BoardProps, type BoardTask } from '../types/board.ts'
-import { categoryName } from '../../task-category/utils/categoryName.ts'
 import DayCategoryBar from './DayCategoryBar.tsx'
 import TaskBlock from './TaskBlock.tsx'
+import { taskLayout } from '../utils/taskCard.ts'
 
 const MINUTES_PER_DAY = 1440
 // One hour at 100% zoom.
@@ -79,7 +78,6 @@ function EditingBoard<T extends BoardTask>({
   onRequestEditTask,
   onPersistTaskChange,
   onToggleComplete,
-  onRequestDeleteTask,
   showToolbar = true,
   clock: sharedClock,
   pushMode: sharedPushMode,
@@ -99,8 +97,6 @@ function EditingBoard<T extends BoardTask>({
   // One zoom level shared by every board and saved to the account (specs/F006 FR-010, FR-011).
   const { zoom: zoomLevel } = useBoardZoom()
   const isPhone = useMediaQuery(MOBILE_QUERY)
-  const [deleteConfirmTask, setDeleteConfirmTask] = useState<T | null>(null)
-  const [isDeleting, setIsDeleting] = useState(false)
   const [isToggling, setIsToggling] = useState(new Set<string | undefined>())
   // The press waiting to become a drag (null once armed, cancelled or released), and whether a drag is armed.
   const pressRef = useRef<{ timer: ReturnType<typeof setTimeout> | undefined; detach: () => void } | null>(null)
@@ -484,7 +480,7 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
                   // endTime wraps past midnight (22:00 + 8h → 06:00), so the duration comes from durationMinutes (F011).
                   return { task, index, start: shown.start, duration: shown.duration, storedStart: stored.start, storedDuration: stored.duration, segments: taskSegments(shown.start, shown.duration) }
                 })
-                // The dragged task floats full width on top (`.is-dragging`) and stays out of the lanes, so the
+                // The dragged task floats full width on top and stays out of the lanes, so the
                 // other tasks never shift sideways during a drag. Lanes are worked out again after the drop.
                 const lanes = layoutLanes(
                   items
@@ -493,22 +489,24 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
                       item.segments.map((segment) => ({ key: `${item.task.id}-${segment.part}`, start: segment.start, end: segment.end })),
                     ),
                 )
+                // A card stops 2px short of the task that starts where it ends.
+                const segmentStarts = new Set(items.flatMap((item) => item.segments.map((segment) => segment.start)))
                 return items.flatMap(({ task, index, start: taskStartTime, duration: taskDuration, storedStart: storedStartTime, storedDuration, segments }) => {
                 const isDragging = drag !== null && drag.taskId === task.id
-                const taskEndTime = taskStartTime + taskDuration
-                const category = categoryName(categories, task.categoryId)
-
                 const isTogglingThis = isToggling.has(task.id)
                 const isDone = onToggleComplete
                   ? (isTogglingThis ? Boolean(completedTasks[index]) : Boolean(task.completed))
                   : Boolean(completedTasks[index])
-                const isActive = liveClock && segments.some((segment) => currentTime >= segment.start && currentTime < segment.end)
 
                 return segments.map((segment, segmentIndex) => {
                   const { part } = segment
                   const top = (segment.start * 100) / MINUTES_PER_DAY
                   const height = ((segment.end - segment.start) * 100) / MINUTES_PER_DAY
                   const { lane, lanes: laneCount } = lanes.get(`${task.id}-${part}`) ?? { lane: 0, lanes: 1 }
+                  // Otherwise it covers its hour lines by 1px at both ends.
+                  const overhang = segmentStarts.has(segment.end) ? -2 : 2
+                  const heightPx = (segment.end - segment.start) / minutesPerPixel + overhang
+                  const isNow = liveClock && currentTime >= segment.start && currentTime < segment.end
 
                   return (
                   <TaskBlock
@@ -521,26 +519,30 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
                     } : undefined}
                     task={task}
                     part={part}
-                    timeText={`${formatTime(taskStartTime)} – ${formatTime(taskEndTime)} · ${formatDuration(taskDuration)}${category ? ` · ${category}` : ''}`}
+                    start={taskStartTime}
+                    duration={taskDuration}
+                    minutesLeft={isNow ? (taskStartTime + taskDuration - currentTime + MINUTES_PER_DAY) % MINUTES_PER_DAY : undefined}
+                    layout={taskLayout(heightPx)}
+                    isPhone={isPhone}
                     isDone={isDone}
-                    isNow={isActive}
                     isDragging={isDragging}
                     isBlocked={isDragging && blocked}
                     isToggling={isTogglingThis}
                     style={{
-                      top: `${top}%`,
-                      height: `${height}%`,
+                      top: `calc(${top}% - 1px)`,
+                      height: `calc(${height}% + ${overhang}px)`,
                       left: `${(lane * 100) / laneCount}%`,
-                      width: `${100 / laneCount}%`,
-                      right: 'auto',
+                      width: lane < laneCount - 1 ? `calc(${100 / laneCount}% - 2px)` : `${100 / laneCount}%`,
                       ...resolveTaskColor(task.color, palette),
+                    }}
+                    onOpen={() => {
+                      if (!isPending) onRequestEditTask?.(task)
                     }}
                     onPress={(event, mode) => beginPress(event, mode, task, storedStartTime, storedDuration)}
                     onPointerMove={handleDragPointerMove}
                     onPointerUp={handleDragPointerUp}
                     onPointerCancel={handleDragPointerCancel}
                     onToggleDone={showCompletion && part === 'main' ? (event) => toggleTaskCompletion(task, index, event) : undefined}
-                    onDelete={onRequestDeleteTask && part === 'main' ? () => setDeleteConfirmTask(task) : undefined}
                     hasResizeHandle={segmentIndex === segments.length - 1}
                   />
                   )
@@ -606,24 +608,6 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
 
         <BoardNotice message={notice} tone="error" onDismiss={dismissNotice} />
 
-        <ConfirmDialog
-          isOpen={deleteConfirmTask !== null}
-          message={`Remove "${deleteConfirmTask?.name ?? 'this task'}" from your schedule?`}
-          confirmLabel="Delete"
-          cancelLabel="Cancel"
-          isLoading={isDeleting}
-          onConfirm={async () => {
-            if (!deleteConfirmTask) return
-            setIsDeleting(true)
-            try {
-              await onRequestDeleteTask?.(deleteConfirmTask)
-            } finally {
-              setIsDeleting(false)
-              setDeleteConfirmTask(null)
-            }
-          }}
-          onCancel={() => setDeleteConfirmTask(null)}
-        />
       </section>
     </>
   )

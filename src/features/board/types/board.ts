@@ -58,7 +58,7 @@ export type DropDraft = { durationMinutes: number; onDrop: (startTime: string) =
  */
 export type BoardProps<T extends BoardTask = BoardTask> = {
   routine?: BoardRoutine<T> | null
-  /** F026: the user's categories; boards show a task's category name beside its time. */
+  /** F026: the user's categories, for the day overview (and the circle's category names). */
   categories?: TaskCategory[]
   /** Accessible name. `RadialBoard` uses it; `EditingBoard` ignores it and always says "Timeline board". */
   label?: string
@@ -99,6 +99,4 @@ export type BoardProps<T extends BoardTask = BoardTask> = {
   onToggleComplete?: (task: T) => Promise<unknown>
   /** Timeline only. While set, the timeline accepts a drop of this draft (F030). */
   dropDraft?: DropDraft | null
-  /** Timeline only. */
-  onRequestDeleteTask?: (task: T) => Promise<unknown> | void
 }
