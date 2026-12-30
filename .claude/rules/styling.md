@@ -37,5 +37,5 @@ Plain CSS, no framework. System font, no web font. Token contract: `specs/F031-t
 - `components/ThemeControl.tsx` (Light / Dark / System radiogroup; variants `sidebar` and `compact` icons only, `full` labelled) sits in the sidebar footer (stacked when folded), More, auth header, onboarding top bar and Profile.
 
 ## Task colours
-- `resolveTaskColor()` (`features/palette/utils/taskColor.ts`) turns a task's `color` into inline `--task-accent-light/-dark` and `--task-bg-light/-dark`; `.ob-board-task` / `.ob-swatch` pick the pair for the current theme.
+- `resolveTaskColor()` (`features/palette/utils/taskColor.ts`) turns a task's `color` into inline `--task-accent-light/-dark` and `--task-bg-light/-dark`; the timeline card (`TaskBlock.module.css`) and `.ob-swatch` pick the pair for the current theme.
 - No `--color-task-N-*` tokens exist; an unresolved colour falls back to the neutral card style.

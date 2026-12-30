@@ -1,0 +1,265 @@
+.card {
+  position: absolute;
+  box-sizing: border-box;
+  /* A 5-minute task still shows its name. */
+  min-height: 16px;
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-task);
+  /* Colours from the task's stored colour (specs/F005). Unresolved → neutral. */
+  --task-accent: var(--task-accent-light, var(--color-border-strong));
+  --task-bg: var(--task-bg-light, color-mix(in srgb, var(--task-accent) 14%, var(--color-bg-surface)));
+  --tick: var(--color-text-on-accent);
+  background: var(--task-bg);
+  color: var(--color-text-primary);
+  overflow: hidden;
+  container-type: inline-size;
+  cursor: grab;
+  /* A swipe scrolls the board; a hold starts a drag (T002 R1). */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  /* top/height/left/width: Push mode and lanes animate the blocks (T002). */
+  transition: transform 0.15s ease, opacity 0.15s ease, top 0.2s ease, height 0.2s ease, left 0.2s ease,
+    width 0.2s ease;
+}
+
+.card[data-tick-light='ink'] {
+  --tick: var(--color-tick-ink);
+}
+
+/* Dark theme: palette colours switch to their dark pair; exact colours stay (specs/F005 FR-011). */
+:root[data-theme='dark'] .card {
+  --task-accent: var(--task-accent-dark, var(--color-border-strong));
+  --task-bg: var(--task-bg-dark, color-mix(in srgb, var(--task-accent) 14%, var(--color-bg-surface)));
+}
+
+:root[data-theme='dark'] .card[data-tick-dark='ink'] {
+  --tick: var(--color-tick-ink);
+}
+
+:root[data-theme='dark'] .card[data-tick-dark='white'] {
+  --tick: var(--color-text-on-accent);
+}
+
+.card[data-layout='two'] {
+  align-items: flex-start;
+}
+
+/* Now: always blue, whatever the task's colour (rules §8). */
+.card[data-state='now'] {
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+}
+
+/* Overnight task (F011): the part after midnight continues the task. */
+.card[data-part='wrap'] {
+  border-top: 1px dashed var(--task-accent);
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.card[data-dragging='true'] {
+  cursor: grabbing;
+  opacity: 0.92;
+  transform: scale(1.01);
+  box-shadow: var(--shadow-md);
+  z-index: 4;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+/* The 4th task at the same moment is refused (T002 R4). */
+.card[data-blocked='true'] {
+  outline: 2px solid var(--color-danger);
+  outline-offset: -2px;
+  cursor: not-allowed;
+}
+
+.open {
+  flex: 1 1 0;
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding: 0 0 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-task);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: inherit;
+}
+
+.card[data-layout='two'] .open {
+  align-items: flex-start;
+  padding: 10px var(--space-4);
+}
+
+.open:focus-visible,
+.check:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--color-accent-text);
+}
+
+.card[data-state='now'] .open:focus-visible,
+.card[data-state='now'] .check:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--color-text-on-accent);
+}
+
+.text {
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  align-items: baseline;
+  column-gap: 10px;
+  white-space: nowrap;
+}
+
+.card[data-layout='two'] .text {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.name,
+.time {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.name {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: 20px;
+}
+
+/* In a narrow lane the time gives way before the name. */
+.time {
+  flex-shrink: 1000;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: 18px;
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.card[data-state='done'] .name {
+  color: var(--color-text-secondary);
+}
+
+.card[data-state='now'] .time {
+  color: var(--color-text-on-accent);
+}
+
+.card[data-layout='small'] .name {
+  font-size: var(--font-size-xs);
+  line-height: 14px;
+}
+
+.card[data-layout='small'] .time {
+  font-size: var(--font-size-2xs);
+  line-height: 14px;
+}
+
+/* Above the resize handle, so the whole area marks the task (FR-005). */
+.check {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 48px;
+  height: min(100%, 52px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-task);
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.check:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.circle {
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.2px solid var(--color-border-strong);
+  background: var(--color-bg-surface);
+  display: grid;
+  place-items: center;
+}
+
+.card[data-layout='small'] .circle {
+  width: 14px;
+  height: 14px;
+}
+
+.card[data-layout='small'] .circle svg {
+  width: 10px;
+  height: 10px;
+}
+
+.card[data-state='now'] .circle {
+  border-color: var(--color-text-on-accent);
+  background: transparent;
+}
+
+.card[data-state='done'] .circle {
+  border: 0;
+  background: var(--task-accent);
+  color: var(--tick);
+}
+
+/* Three lanes on a phone: the name keeps what room there is. */
+@container (max-width: 140px) {
+  .open,
+  .card[data-layout='two'] .open {
+    padding-left: var(--space-2);
+    padding-right: 0;
+  }
+
+  .check {
+    width: 30px;
+  }
+}
+
+.resizeHandle {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  /* Leaves a short task room to be moved. */
+  height: min(16px, 35%);
+  cursor: ns-resize;
+  touch-action: pan-y;
+}
+
+.resizeHandle::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  transform: translateX(-50%);
+  width: 32px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, currentColor 25%, transparent);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.card:hover .resizeHandle::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card[data-dragging='true'] {
+    transition: none;
+  }
+}

@@ -1,8 +1,6 @@
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent, type PointerEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type DragEvent, type MouseEvent, type PointerEvent } from 'react'
 import styles from './EditingBoard.module.css'
-import ConfirmDialog from '../../../components/ConfirmDialog.tsx'
-import { CheckIcon, ChecklistIcon } from '../../../components/icons/index.ts'
 import { formatDuration } from '../../../utils/formatDuration.ts'
 import {
   minutesForScrollTop,
@@ -18,6 +16,7 @@ import { taskSegments } from '../utils/taskSegments.ts'
 import { formatTime, parseTime } from '../utils/dragSession.ts'
 import type { DragChange } from '../utils/dragPreview.ts'
 import { useTaskDrag } from '../hooks/useTaskDrag.ts'
+import { useTimelinePinch } from '../hooks/useTimelinePinch.ts'
 import { layoutLanes } from '../utils/taskLanes.ts'
 import { dropStartMinutes } from '../utils/dropStart.ts'
 import { mayCrossMidnight } from '../utils/overnight.ts'
@@ -26,11 +25,16 @@ import { MOBILE_QUERY } from '../../../components/layout/useSidebar.ts'
 import { useMediaQuery } from '../../../hooks/useMediaQuery.ts'
 import BoardToolbar from './BoardToolbar.tsx'
 import { TASK_DRAFT_DRAG_TYPE, type BoardProps, type BoardTask } from '../types/board.ts'
-import { categoryName } from '../../task-category/utils/categoryName.ts'
 import DayCategoryBar from './DayCategoryBar.tsx'
+import TaskBlock from './TaskBlock.tsx'
+import { taskLayout } from '../utils/taskCard.ts'
 
 const MINUTES_PER_DAY = 1440
-const BASE_BOARD_HEIGHT_PX = 2400
+// One hour at 100% zoom.
+const HOUR_HEIGHT_PX = 72
+const PHONE_HOUR_HEIGHT_PX = 64
+// An hour label this close to the "now" label would collide with it.
+const NOW_LABEL_CLEARANCE_PX = 15
 const SNAP_MINUTES = 5
 const MIN_DURATION_MINUTES = 5
 const CLICK_DISTANCE_THRESHOLD_PX = 5
@@ -75,7 +79,6 @@ function EditingBoard<T extends BoardTask>({
   onRequestEditTask,
   onPersistTaskChange,
   onToggleComplete,
-  onRequestDeleteTask,
   showToolbar = true,
   clock: sharedClock,
   pushMode: sharedPushMode,
@@ -93,10 +96,8 @@ function EditingBoard<T extends BoardTask>({
   const clock = sharedClock ?? ownClock
   const { currentTime } = clock
   // One zoom level shared by every board and saved to the account (specs/F006 FR-010, FR-011).
-  const { zoom: zoomLevel } = useBoardZoom()
+  const { zoom: zoomLevel, setZoom } = useBoardZoom()
   const isPhone = useMediaQuery(MOBILE_QUERY)
-  const [deleteConfirmTask, setDeleteConfirmTask] = useState<T | null>(null)
-  const [isDeleting, setIsDeleting] = useState(false)
   const [isToggling, setIsToggling] = useState(new Set<string | undefined>())
   // The press waiting to become a drag (null once armed, cancelled or released), and whether a drag is armed.
   const pressRef = useRef<{ timer: ReturnType<typeof setTimeout> | undefined; detach: () => void } | null>(null)
@@ -116,8 +117,8 @@ function EditingBoard<T extends BoardTask>({
   // click to their common parent (the track). Ignore that one click so it doesn't open "Add task".
   const ignoreTrackClickRef = useRef(false)
 
-  const boardHeightPx = useMemo(() => BASE_BOARD_HEIGHT_PX * zoomLevel, [zoomLevel])
-  const minutesPerPixel = useMemo(() => MINUTES_PER_DAY / boardHeightPx, [boardHeightPx])
+  const boardHeightPx = 24 * (isPhone ? PHONE_HOUR_HEIGHT_PX : HOUR_HEIGHT_PX) * zoomLevel
+  const minutesPerPixel = MINUTES_PER_DAY / boardHeightPx
 
   const tasks: T[] = routine?.tasks || [];
   const {
@@ -139,6 +140,17 @@ function EditingBoard<T extends BoardTask>({
 
 const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(() => {
     return {}
+  })
+
+  const pinchAnchorRef = useTimelinePinch(containerRef, {
+    zoom: zoomLevel,
+    setZoom,
+    onPinchStart: () => {
+      clearPress()
+      pointerRef.current = null
+      armedRef.current = false
+      cancel()
+    },
   })
 
   // Without the live clock: open at 06:00, and again when another routine is shown
@@ -168,16 +180,20 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
     containerRef.current.scrollTop = scrollTopForMinutes(getCurrentMinutes(), boardHeightRef.current, LIVE_SCROLL_OFFSET_PX)
   }, [liveClock])
 
-  // Zooming keeps the time of day at the top of the view in place (setup board and live clock).
+  // Zooming keeps one time of day in place: the middle of a pinch, else the top of the view.
   useLayoutEffect(() => {
     const previousHeight = boardHeightRef.current
     boardHeightRef.current = boardHeightPx
     if (previousHeight === boardHeightPx || !containerRef.current) {
       return
     }
-    const topMinutes = minutesForScrollTop(containerRef.current.scrollTop, previousHeight)
-    containerRef.current.scrollTop = scrollTopForMinutes(topMinutes, boardHeightPx)
-  }, [boardHeightPx])
+    const anchorY = pinchAnchorRef.current ?? 0
+    pinchAnchorRef.current = null
+    // From the anchor to the top of the track, which starts below the scroller's top.
+    const offset = anchorY - (trackRef.current?.offsetTop ?? 0)
+    const anchorMinutes = minutesForScrollTop(containerRef.current.scrollTop + offset, previousHeight)
+    containerRef.current.scrollTop = scrollTopForMinutes(anchorMinutes, boardHeightPx, offset)
+  }, [boardHeightPx, pinchAnchorRef])
 
 
 
@@ -465,11 +481,13 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
                 className={styles.hourLine}
                 style={{ top: `${(index * 60 * 100) / MINUTES_PER_DAY}%` }}
               >
-                <span>{`${index.toString().padStart(2, '0')}:00`}</span>
+                <span data-hidden={liveClock && Math.abs(index * 60 - currentTime) / minutesPerPixel < NOW_LABEL_CLEARANCE_PX ? 'true' : undefined}>
+                  {`${index.toString().padStart(2, '0')}:00`}
+                </span>
               </div>
             ))}
 
-            <div className="ob-board-task-layer">
+            <div className={`ob-board-task-layer ${styles.taskLayer}`}>
               {(() => {
                 const items = tasks.map((task, index) => {
                   const stored = { start: parseTime(task.startTime), duration: task.durationMinutes }
@@ -477,7 +495,7 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
                   // endTime wraps past midnight (22:00 + 8h → 06:00), so the duration comes from durationMinutes (F011).
                   return { task, index, start: shown.start, duration: shown.duration, storedStart: stored.start, storedDuration: stored.duration, segments: taskSegments(shown.start, shown.duration) }
                 })
-                // The dragged task floats full width on top (`.is-dragging`) and stays out of the lanes, so the
+                // The dragged task floats full width on top and stays out of the lanes, so the
                 // other tasks never shift sideways during a drag. Lanes are worked out again after the drop.
                 const lanes = layoutLanes(
                   items
@@ -486,25 +504,27 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
                       item.segments.map((segment) => ({ key: `${item.task.id}-${segment.part}`, start: segment.start, end: segment.end })),
                     ),
                 )
+                // A card stops 2px short of the task that starts where it ends.
+                const segmentStarts = new Set(items.flatMap((item) => item.segments.map((segment) => segment.start)))
                 return items.flatMap(({ task, index, start: taskStartTime, duration: taskDuration, storedStart: storedStartTime, storedDuration, segments }) => {
                 const isDragging = drag !== null && drag.taskId === task.id
-                const taskEndTime = taskStartTime + taskDuration
-                const category = categoryName(categories, task.categoryId)
-
                 const isTogglingThis = isToggling.has(task.id)
                 const isDone = onToggleComplete
                   ? (isTogglingThis ? Boolean(completedTasks[index]) : Boolean(task.completed))
                   : Boolean(completedTasks[index])
-                const isActive = liveClock && segments.some((segment) => currentTime >= segment.start && currentTime < segment.end)
 
                 return segments.map((segment, segmentIndex) => {
                   const { part } = segment
                   const top = (segment.start * 100) / MINUTES_PER_DAY
                   const height = ((segment.end - segment.start) * 100) / MINUTES_PER_DAY
                   const { lane, lanes: laneCount } = lanes.get(`${task.id}-${part}`) ?? { lane: 0, lanes: 1 }
+                  // Otherwise it covers its hour lines by 1px at both ends.
+                  const overhang = segmentStarts.has(segment.end) ? -2 : 2
+                  const heightPx = (segment.end - segment.start) / minutesPerPixel + overhang
+                  const isNow = liveClock && currentTime >= segment.start && currentTime < segment.end
 
                   return (
-                  <div
+                  <TaskBlock
                     key={`${task.id}-${part}`}
                     ref={part === 'main' ? (element) => {
                       mainPartsRef.current.set(task.id, element)
@@ -512,97 +532,34 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
                         mainPartsRef.current.delete(task.id)
                       }
                     } : undefined}
-                    data-part={part}
-                    data-blocked={isDragging && blocked ? 'true' : undefined}
-                    onPointerDown={(event) => beginPress(event, 'move', task, storedStartTime, storedDuration)}
+                    task={task}
+                    part={part}
+                    start={taskStartTime}
+                    duration={taskDuration}
+                    minutesLeft={isNow ? (taskStartTime + taskDuration - currentTime + MINUTES_PER_DAY) % MINUTES_PER_DAY : undefined}
+                    layout={taskLayout(heightPx)}
+                    isPhone={isPhone}
+                    isDone={isDone}
+                    isDragging={isDragging}
+                    isBlocked={isDragging && blocked}
+                    isToggling={isTogglingThis}
+                    style={{
+                      top: `calc(${top}% - 1px)`,
+                      height: `calc(${height}% + ${overhang}px)`,
+                      left: `${(lane * 100) / laneCount}%`,
+                      width: lane < laneCount - 1 ? `calc(${100 / laneCount}% - 2px)` : `${100 / laneCount}%`,
+                      ...resolveTaskColor(task.color, palette),
+                    }}
+                    onOpen={() => {
+                      if (!isPending) onRequestEditTask?.(task)
+                    }}
+                    onPress={(event, mode) => beginPress(event, mode, task, storedStartTime, storedDuration)}
                     onPointerMove={handleDragPointerMove}
                     onPointerUp={handleDragPointerUp}
                     onPointerCancel={handleDragPointerCancel}
-                    onClick={(event) => event.stopPropagation()}
-                    className={[
-                      'ob-board-task',
-                      isDone ? 'is-done' : '',
-                      isActive ? 'is-active is-current' : '',
-                      isDragging ? 'is-dragging' : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
-                    style={{
-                      top: `${top}%`,
-                      height: `${height}%`,
-                      left: `${(lane * 100) / laneCount}%`,
-                      width: `${100 / laneCount}%`,
-                      right: 'auto',
-                      ...resolveTaskColor(task.color, palette),
-                    }}
-                  >
-                    <div className={styles.taskContent}>
-                      <span className="ob-board-task-name">
-                        {task.todoId ? <ChecklistIcon size={12} title="From your to-do list" className={styles.todoMark} /> : null}
-                        {task.name}
-                      </span>
-                      <span className="ob-board-task-time">
-                        {formatTime(taskStartTime)} – {formatTime(taskEndTime)} · {formatDuration(taskDuration)}
-                        {category ? ` · ${category}` : ''}
-                      </span>
-                    </div>
-
-                    {showCompletion && part === 'main' && (
-                    <button
-                      type="button"
-                      onClick={(event) => toggleTaskCompletion(task, index, event)}
-                      onPointerDown={(event) => event.stopPropagation()}
-                      className={[
-                        styles.taskCheck,
-                        isDone ? styles.checked : '',
-                        isTogglingThis ? styles.toggling : '',
-                      ]
-                        .filter(Boolean)
-                        .join(' ')}
-                      aria-label={isDone ? 'Mark as incomplete' : 'Mark as done'}
-                      disabled={isTogglingThis}
-                    >
-                      {isTogglingThis ? '…' : isDone ? <CheckIcon size={14} strokeWidth={3} /> : null}
-                    </button>
-                    )}
-
-                    {onRequestDeleteTask && part === 'main' && (
-                      <button
-                        type="button"
-                        className="ob-board-task-delete"
-                        onClick={(event) => {
-                          event.stopPropagation()
-                          setDeleteConfirmTask(task)
-                        }}
-                        onPointerDown={(event) => event.stopPropagation()}
-                        aria-label={`Delete ${task.name}`}
-                        title="Delete task"
-                      >
-                        ✕
-                      </button>
-                    )}
-
-                    {segmentIndex === segments.length - 1 && (
-                    <div
-                      className="ob-board-task-resize-handle"
-                      onPointerDown={(event) => beginPress(event, 'resize', task, storedStartTime, storedDuration)}
-                      onPointerMove={(event) => {
-                        event.stopPropagation()
-                        handleDragPointerMove(event)
-                      }}
-                      onPointerUp={(event) => {
-                        event.stopPropagation()
-                        handleDragPointerUp(event)
-                      }}
-                      onPointerCancel={(event) => {
-                        event.stopPropagation()
-                        handleDragPointerCancel(event)
-                      }}
-                      onClick={(event) => event.stopPropagation()}
-                      aria-hidden="true"
-                    />
-                    )}
-                  </div>
+                    onToggleDone={showCompletion && part === 'main' ? (event) => toggleTaskCompletion(task, index, event) : undefined}
+                    hasResizeHandle={segmentIndex === segments.length - 1}
+                  />
                   )
                 })
                 })
@@ -610,12 +567,12 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
             </div>
 
             {dropDraft && dropStart !== null && (
-              <div className="ob-board-task-layer" style={{ pointerEvents: 'none' }} aria-hidden="true">
+              <div className={`ob-board-task-layer ${styles.taskLayer}`} style={{ pointerEvents: 'none' }} aria-hidden="true">
                 <div
                   className={styles.dropGhost}
                   style={{ top: `${(dropStart * 100) / MINUTES_PER_DAY}%`, height: `${(dropDraft.durationMinutes * 100) / MINUTES_PER_DAY}%` }}
                 >
-                  {formatTime(dropStart)} – {formatTime(dropStart + dropDraft.durationMinutes)}
+                  {formatTime(dropStart)} to {formatTime(dropStart + dropDraft.durationMinutes)}
                 </div>
               </div>
             )}
@@ -630,9 +587,7 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
               const at = (minutes: number) => ({ top: `${(minutes * 100) / MINUTES_PER_DAY}%` })
               const mark = (minutes: number, label: string) => (
                 <div className={styles.dragMark} style={at(minutes)}>
-                  <i className={styles.dragLineLeft} />
                   <span>{label}</span>
-                  <div className={styles.dragLineTrack}><i className={styles.dragLineRight} /></div>
                 </div>
               )
               return (
@@ -645,12 +600,11 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
             })()}
 
             {liveClock && (
-              <div
-                className="ob-board-now-line"
-                style={{ top: `${(currentTime * 100) / MINUTES_PER_DAY}%` }}
-                aria-hidden="true"
-              >
-                <span className="ob-board-now-pill">{formatTime(currentTime)}</span>
+              <div aria-hidden="true">
+                <div className={styles.nowLine} style={{ top: `${(currentTime * 100) / MINUTES_PER_DAY}%` }} />
+                <span className={styles.nowLabel} style={{ top: `${(currentTime * 100) / MINUTES_PER_DAY}%` }}>
+                  {formatTime(currentTime)}
+                </span>
               </div>
             )}
           </div>
@@ -669,24 +623,6 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
 
         <BoardNotice message={notice} tone="error" onDismiss={dismissNotice} />
 
-        <ConfirmDialog
-          isOpen={deleteConfirmTask !== null}
-          message={`Remove "${deleteConfirmTask?.name ?? 'this task'}" from your schedule?`}
-          confirmLabel="Delete"
-          cancelLabel="Cancel"
-          isLoading={isDeleting}
-          onConfirm={async () => {
-            if (!deleteConfirmTask) return
-            setIsDeleting(true)
-            try {
-              await onRequestDeleteTask?.(deleteConfirmTask)
-            } finally {
-              setIsDeleting(false)
-              setDeleteConfirmTask(null)
-            }
-          }}
-          onCancel={() => setDeleteConfirmTask(null)}
-        />
       </section>
     </>
   )

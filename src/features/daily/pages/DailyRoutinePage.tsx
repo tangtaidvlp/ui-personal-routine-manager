@@ -97,7 +97,6 @@ function DailyRoutinePage() {
       onRequestCreateTask: (draft: TaskDraft) => openCreateTaskModal(target, draft),
       onRequestEditTask: (task: BoardTask) => openEditTaskModal(target, task),
       onPersistTaskChange: (tasks: BoardTask[]) => actions.persistTasks(tasks),
-      onRequestDeleteTask: (task: BoardTask) => actions.deleteTask(task),
       ...(target === 'plan' ? { onToggleComplete: plan.toggleComplete } : {}),
     }
   }

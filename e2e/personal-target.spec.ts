@@ -135,8 +135,11 @@ test('personal setting: a category is used on a task and its deletion clears it'
   await dialog.getByRole('radio', { name: 'Deep focus' }).check({ force: true })
   await dialog.locator('button[type="submit"]').click()
   await expect(dialog).toBeHidden()
+  // The card shows no category (F034); the task's dialog does.
   const card = board.locator('.ob-board-task').filter({ hasText: 'Write report' })
-  await expect(card).toContainText('Deep focus')
+  await card.click()
+  await expect(dialog.getByRole('radio', { name: 'Deep focus' })).toBeChecked()
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
 
   await page.locator('.app-sidebar').getByRole('link', { name: 'Personal setting' }).click()
   await categories.getByRole('button', { name: 'Delete category: Deep focus' }).click()
@@ -144,5 +147,6 @@ test('personal setting: a category is used on a task and its deletion clears it'
   await expect(categories.getByRole('button', { name: 'Delete category: Deep focus' })).toHaveCount(0)
 
   await page.locator('.app-sidebar').getByRole('link', { name: 'Today' }).click()
-  await expect(board.locator('.ob-board-task').filter({ hasText: 'Write report' })).not.toContainText('Deep focus')
+  await card.click()
+  await expect(dialog.getByRole('radio', { name: 'No category' })).toBeChecked()
 })

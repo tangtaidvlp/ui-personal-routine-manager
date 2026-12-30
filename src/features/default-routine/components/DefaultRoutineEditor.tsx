@@ -187,7 +187,6 @@ function DefaultRoutineEditor({
             onRequestCreateTask={openCreateTaskModal}
             onRequestEditTask={openEditTaskModal}
             onPersistTaskChange={persistTaskChange}
-            onRequestDeleteTask={handleDeleteTask}
             toolbarStart={toolbarStart}
             history={history}
             onAddTask={canAddTask ? () => openCreateTaskModal(nextDefaultDraftTask()) : undefined}
