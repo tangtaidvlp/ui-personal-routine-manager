@@ -2,6 +2,7 @@ import FormDialog from '../../../components/FormDialog.tsx'
 import type { ComparisonItem } from '../types/reflection.ts'
 import { formatDuration } from '../../../utils/formatDuration.ts'
 import { STATUS_CLASS, STATUS_LABEL } from './statusLabels.ts'
+import styles from './ReflectionTaskPopup.module.css'
 
 type Props = {
   /** The comparison row of the tapped reality task; null = closed. */
@@ -12,7 +13,7 @@ type Props = {
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rf-popup-row">
+    <div className={styles.row}>
       <dt>{label}</dt>
       <dd>{value}</dd>
     </div>
@@ -38,14 +39,14 @@ function ReflectionTaskPopup({ item, onEdit, onClose }: Props) {
         </button>
       }
     >
-      <div className="rf-popup">
-        <span className={`rf-chip ${STATUS_CLASS[status]}`}>{STATUS_LABEL[status]}</span>
-        {renamed ? <p className="rf-popup-sub">Planned as {planned.name}</p> : null}
-        <dl className="rf-popup-grid">
+      <div>
+        <span className={STATUS_CLASS[status]}>{STATUS_LABEL[status]}</span>
+        {renamed ? <p className={styles.sub}>Planned as {planned.name}</p> : null}
+        <dl className={styles.grid}>
           {planned ? <Row label="Plan" value={`${planned.startTime} · ${formatDuration(planned.durationMinutes)}`} /> : null}
           <Row label="Reality" value={`${actual.startTime} · ${formatDuration(actual.durationMinutes)}`} />
         </dl>
-        {status === 'UNPLANNED' ? <p className="rf-popup-sub">Not in your plan — nice that you made room for it.</p> : null}
+        {status === 'UNPLANNED' ? <p className={styles.sub}>Not in your plan — nice that you made room for it.</p> : null}
       </div>
     </FormDialog>
   )

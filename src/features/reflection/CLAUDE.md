@@ -22,4 +22,4 @@ Rationale: `specs/.done.F007-reflection/` (API contract `contracts/reflection-ap
 - `ReflectionNote` (Buddy's note, get/refresh) is in the Reflection intro (`.rf-intro`) of `DailyRoutinePage`, under the strip (F022). Its request sends `?localTime=` (F015).
 
 ## Styling
-- `data-reflection="on"`, a "Reality" badge, a dashed outline on the Reality board; `.rf-*` classes in `App.css`.
+- `data-reflection="on"`, a "Reality" badge, a dashed outline on the Reality board; each component has its own module.

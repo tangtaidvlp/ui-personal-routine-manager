@@ -1,4 +1,5 @@
 import type { ComparisonStatus } from '../types/reflection.ts'
+import styles from './statusChip.module.css'
 
 export const STATUS_LABEL: Record<ComparisonStatus, string> = {
   AS_PLANNED: 'As planned',
@@ -8,8 +9,8 @@ export const STATUS_LABEL: Record<ComparisonStatus, string> = {
 }
 
 export const STATUS_CLASS: Record<ComparisonStatus, string> = {
-  AS_PLANNED: 'rf-chip-as-planned',
-  CHANGED: 'rf-chip-changed',
-  SKIPPED: 'rf-chip-skipped',
-  UNPLANNED: 'rf-chip-unplanned',
+  AS_PLANNED: `${styles.chip} ${styles.asPlanned}`,
+  CHANGED: `${styles.chip} ${styles.changed}`,
+  SKIPPED: `${styles.chip} ${styles.skipped}`,
+  UNPLANNED: `${styles.chip} ${styles.unplanned}`,
 }

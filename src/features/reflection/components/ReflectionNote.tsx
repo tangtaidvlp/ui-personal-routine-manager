@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ApiError } from '../../../lib/api.ts'
 import type { ReflectionView } from '../types/reflection.ts'
+import styles from './ReflectionNote.module.css'
 
 type Props = {
   view: ReflectionView
@@ -33,15 +34,15 @@ function ReflectionNote({ view, onRequestFeedback }: Props) {
   const buttonLabel = loading ? 'Buddy is thinking…' : feedback ? 'Refresh note' : "Get Buddy's note"
 
   return (
-    <section className="rf-note" aria-label="Buddy's note" aria-live="polite">
+    <section className={styles.note} aria-label="Buddy's note" aria-live="polite">
       {feedback ? (
-        <p className="rf-note-text">{feedback.text}</p>
+        <p className={styles.text}>{feedback.text}</p>
       ) : (
-        <p className="rf-note-empty">Ask Buddy for a kind look back at your day.</p>
+        <p className={styles.hint}>Ask Buddy for a kind look back at your day.</p>
       )}
-      {feedback?.stale ? <p className="rf-note-hint">Your day changed since this note — refresh it any time.</p> : null}
-      {error ? <p className="rf-note-error" role="alert">{error}</p> : null}
-      <button type="button" className="ui-btn rf-note-btn" onClick={askBuddy} disabled={loading}>
+      {feedback?.stale ? <p className={styles.hint}>Your day changed since this note — refresh it any time.</p> : null}
+      {error ? <p className={styles.error} role="alert">{error}</p> : null}
+      <button type="button" className="ui-btn" onClick={askBuddy} disabled={loading}>
         {buttonLabel}
       </button>
     </section>

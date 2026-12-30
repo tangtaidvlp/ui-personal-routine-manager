@@ -1,0 +1,30 @@
+/* One pill per comparison group (summary strip and task pop-up). */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+.asPlanned {
+  background: var(--color-praise-bg);
+  color: var(--color-praise-text);
+}
+
+.changed {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+.skipped {
+  background: var(--color-bg-muted);
+  color: var(--color-text-secondary);
+}
+
+.unplanned {
+  background: var(--color-task-current-bg);
+  color: var(--color-task-current);
+}

@@ -1,0 +1,105 @@
+/* Plan vs reality on one line, with the task-by-task list under it (FR-012b). */
+/* One-line plan vs reality summary (FR-012b). */
+.strip {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+}
+
+.stripLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  flex-wrap: wrap;
+}
+
+.totals {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+.arrow {
+  margin: 0 var(--space-1);
+  color: var(--color-text-muted);
+}
+
+.totalLabel {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.totalSub {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.details[open] {
+  flex-basis: 100%;
+}
+
+.counts,
+.items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.details summary {
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-2);
+  row-gap: 2px;
+  align-items: center;
+  font-size: var(--font-size-sm);
+}
+
+.itemName {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-text-primary);
+}
+
+.itemSub {
+  color: var(--color-text-muted);
+}
+
+.itemTimes {
+  grid-column: 2;
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 760px) {
+  .totals {
+    white-space: normal;
+    flex-wrap: wrap;
+  }
+}

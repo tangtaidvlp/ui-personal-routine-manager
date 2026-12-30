@@ -30,6 +30,7 @@ import PlanAheadPrompt from '../components/PlanAheadPrompt.tsx'
 import DateNav from '../components/DateNav.tsx'
 import { daysBetween, nextDefaultDraftTask } from '../utils/dateInput.ts'
 import type { BoardProps, BoardTask, DropDraft, TaskDraft } from '../../board/types/board.ts'
+import styles from './DailyRoutinePage.module.css'
 
 const noop = () => {}
 const TODO_PANEL_ID = 'today-todo-panel'
@@ -149,39 +150,39 @@ function DailyRoutinePage() {
       onClick={() => setTodoPanelState(showTodoPanel ? 'closed' : 'open')}
     >
       <ChecklistIcon size={18} />
-      <span className="dr-todo-label">To-do list</span>
+      <span className={styles.todoLabel}>To-do list</span>
     </button>
   ) : null
 
   return (
     <div
-      className="dr-page"
+      className={`dr-page ${styles.page}`}
       data-reflection={inReflection ? 'on' : 'off'}
       data-layout={layout}
       data-board-view={boardView}
     >
       <PageHeader actions={isMobile ? undefined : viewSwitch}>
         <DateNav date={selectedDate} isToday={isToday} onShift={shift} onPick={setDate} onToday={isMobile ? undefined : goToday}>
-          {inReflection ? <span className="rf-badge">Reality</span> : null}
+          {inReflection ? <span className={styles.badge}>Reality</span> : null}
         </DateNav>
-        {isFuture && reflection.reflectionOn ? <p className="rf-mode-hint">{FUTURE_REFLECTION_HINT}</p> : null}
+        {isFuture && reflection.reflectionOn ? <p className={styles.modeHint}>{FUTURE_REFLECTION_HINT}</p> : null}
       </PageHeader>
 
-      <main className="dr-main">
-        <section className="dr-canvas-card">
+      <main className={styles.main}>
+        <section className={`dr-canvas-card ${styles.card}`}>
           {plan.resetFailure === selectedDate ? (
-            <p className="rf-note-error" role="alert">Couldn't reset the day. Nothing was changed.</p>
+            <p className={styles.error} role="alert">Couldn't reset the day. Nothing was changed.</p>
           ) : null}
           {inReflection ? (
-            <div className="rf-intro">
-              {reflection.error ? <p className="rf-note-error" role="alert">{reflection.error}</p> : null}
+            <div className={styles.intro}>
+              {reflection.error ? <p className={styles.error} role="alert">{reflection.error}</p> : null}
               {reflectionReady && reflectionView ? (
                 <>
                   <ReflectionSummaryStrip view={reflectionView} />
                   <ReflectionNote view={reflectionView} onRequestFeedback={reflection.requestFeedback} />
                 </>
               ) : reflectionView ? (
-                <p className="rf-start">
+                <p className={styles.start}>
                   <span>No reflection for this day yet.</span>
                   <button type="button" className="ui-btn ui-btn-primary" onClick={reflection.start}>
                     Reflect on this day
@@ -234,7 +235,7 @@ function DailyRoutinePage() {
             />
           )}
           {isMobile && !isToday ? (
-            <button type="button" className="dr-back-today" onClick={goToday}>
+            <button type="button" className={styles.backToday} onClick={goToday}>
               Back to today
             </button>
           ) : null}

@@ -1,4 +1,5 @@
 import { FUTURE_REFLECTION_HINT } from '../utils/reflectionAvailability.ts'
+import styles from './ReflectionToggle.module.css'
 
 type Props = {
   on: boolean
@@ -11,14 +12,14 @@ function ReflectionToggle({ on, disabled = false, onToggle }: Props) {
   return (
     <button
       type="button"
-      className={on ? 'ui-btn rf-toggle is-active' : 'ui-btn rf-toggle'}
+      className={on ? `ui-btn ${styles.toggle} is-active` : `ui-btn ${styles.toggle}`}
       aria-pressed={on}
       disabled={disabled}
       onClick={onToggle}
       title={disabled ? FUTURE_REFLECTION_HINT : on ? 'Back to your plan' : 'Record what really happened'}
     >
-      <span className="rf-toggle-dot" aria-hidden="true" />
-      <span className="rf-toggle-label">Reflection</span>
+      <span className={styles.dot} aria-hidden="true" />
+      <span className={styles.label}>Reflection</span>
     </button>
   )
 }
