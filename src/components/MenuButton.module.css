@@ -1,0 +1,59 @@
+.wrapper {
+  position: relative;
+}
+
+.panel {
+  position: absolute;
+  z-index: var(--z-sidebar);
+  display: flex;
+  flex-direction: column;
+  width: 200px;
+  padding: var(--space-2);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.panel[data-placement='down'] {
+  top: calc(100% + var(--space-2));
+}
+
+.panel[data-placement='up'] {
+  bottom: calc(100% + var(--space-2));
+}
+
+.panel[data-align='start'] {
+  left: 0;
+}
+
+.panel[data-align='end'] {
+  right: 0;
+}
+
+/* Every item looks the same, whether it is a button or a link. */
+.panel > :is(a, button) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: 0 10px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--font-size-md);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.panel > :is(a, button):hover {
+  background: var(--color-bg-subtle);
+}
+
+.panel > :is(a, button) svg {
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+}
