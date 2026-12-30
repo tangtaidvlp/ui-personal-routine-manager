@@ -9,7 +9,7 @@ import {
   parseStartMinutes,
   pointAt,
 } from '../utils/radialGeometry.ts'
-import { labelEdgeX, layoutLabels } from '../utils/radialLabels.ts'
+import { fitsRange, labelEdgeX, layoutLabels } from '../utils/radialLabels.ts'
 import ClockArcs, { type ArcDragProps } from './ClockArcs.tsx'
 import ClockFace, { ClockHand } from './ClockFace.tsx'
 import ClockMiddle from './ClockMiddle.tsx'
@@ -52,13 +52,15 @@ const PAD = 16
 const OUTER_BAND = 32 // outside the track: hour ticks and numbers
 const SLOT_HEIGHT = 40
 const LABEL_GAP = 4
-const LABEL_WIDTH = 220
+const LABEL_SPACE = 220 // kept free on each side of the label ring
+const LABEL_MAX_WIDTH = 260 // a label may use a little of the chart's padding before it is cut off
 const CURRENT_LABEL_HEIGHT = 48 // the solid current label is a little taller than its slot
 const LIST_ROW_HEIGHT = 52 // one row and its gap in the list under the clock
 const LIST_ROWS_KEPT = 2 // the clock shrinks to leave this many rows in view
 const LIST_GAP = 12
 const LABEL_RING = 1.2 // labels sit on a ring of 1.2 x the clock radius (at least clear of the hour numbers)
 const MIN_RADIUS = 48
+const MIN_LIST_RADIUS = 80 // a short screen scrolls rather than shrink the clock further
 const MAX_RADIUS = 206
 // Below this clock radius, labels around the ring would squeeze the clock: list the tasks under it instead.
 const MIN_RING_RADIUS = 100
@@ -104,7 +106,7 @@ function RadialDayChart<T extends RadialTask>({
 
     // Labels on a ring: the ring radius that fits, then the clock radius under it.
     const ringFit = Math.min(
-      (width - 2 * LABEL_WIDTH - 2 * PAD) / 2,
+      (width - 2 * LABEL_SPACE - 2 * PAD) / 2,
       boardHeight > 0 ? (boardHeight - 2 * PAD - SLOT_HEIGHT) / 2 : Infinity,
     )
     const ringClock = Math.min(ringFit / LABEL_RING, ringFit - OUTER_BAND, MAX_RADIUS)
@@ -119,11 +121,12 @@ function RadialDayChart<T extends RadialTask>({
           )
     // Listed under the clock when the panel is too narrow, or when there are too many labels for one side.
     const stacked =
-      ringClock < MIN_RING_RADIUS || placed.some((p) => p.y < -0.5 || p.y + SLOT_HEIGHT > ringHeight + 0.5)
+      ringClock < MIN_RING_RADIUS || !fitsRange(placed, { slotHeight: SLOT_HEIGHT, top: 0, bottom: ringHeight })
 
     const listHeight = items.length > 0 ? Math.min(items.length, LIST_ROWS_KEPT) * LIST_ROW_HEIGHT + LIST_GAP : 0
-    const stackedFit = Math.min(width - 2 * PAD, boardHeight > 0 ? boardHeight - 2 * PAD - listHeight : Infinity) / 2
-    const radius = stacked ? clamp(stackedFit - OUTER_BAND, MIN_RADIUS, MAX_RADIUS) : ringClock
+    const heightFit = boardHeight > 0 ? (boardHeight - 2 * PAD - listHeight) / 2 - OUTER_BAND : Infinity
+    const widthFit = (width - 2 * PAD) / 2 - OUTER_BAND
+    const radius = stacked ? clamp(Math.min(widthFit, Math.max(heightFit, MIN_LIST_RADIUS)), MIN_RADIUS, MAX_RADIUS) : ringClock
     const boxWidth = stacked ? 2 * (radius + OUTER_BAND) : width - 2 * PAD
     const boxHeight = stacked ? boxWidth : ringHeight
     const cx = boxWidth / 2
@@ -158,7 +161,7 @@ function RadialDayChart<T extends RadialTask>({
       if (!stacked) {
         const { side, y } = placed[index]
         const x = labelEdgeX({ cx, cy, ringRadius, side, y, slotHeight: SLOT_HEIGHT })
-        box = { side, left: side === 'right' ? x : x - LABEL_WIDTH, top: y, width: LABEL_WIDTH, height: SLOT_HEIGHT }
+        box = { side, left: side === 'right' ? x : x - LABEL_MAX_WIDTH, top: y, width: LABEL_MAX_WIDTH, height: SLOT_HEIGHT }
         const from = pointAt(cx, cy, band.outer, midAngle)
         const elbow = pointAt(cx, cy, radius + OUTER_BAND, midAngle)
         leader = [from, elbow, { x, y: y + SLOT_HEIGHT / 2 }].map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')

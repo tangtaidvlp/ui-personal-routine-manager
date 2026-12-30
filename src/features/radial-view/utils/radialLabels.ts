@@ -90,6 +90,12 @@ export function layoutLabels(items: { id: string; angle: number }[], opts: Label
   return labels.map(({ id, side, y }) => ({ id, side, y }))
 }
 
+/** False when a side had more labels than fit its range, so `layoutLabels` spilled past it. */
+export function fitsRange(placed: readonly { y: number }[], range: { slotHeight: number; top: number; bottom: number }): boolean {
+  const slack = 0.5 // rounding of the cluster averages
+  return placed.every(({ y }) => y >= range.top - slack && y + range.slotHeight <= range.bottom + slack)
+}
+
 /**
  * x of a label box's inner edge so the box sits just outside the ring: the edge follows the ring at the
  * height of the box's nearest point to the centre (the box never enters the ring).

@@ -122,7 +122,7 @@ button.row:focus-visible {
 
 /* The task's own colour with its lightness capped, so that any palette or custom colour reads (4.5:1). */
 .name {
-  color: oklch(from var(--task-accent) min(l, 0.52) c h);
+  color: oklch(from var(--task-accent) min(l, 0.51) c h);
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-semibold);
   line-height: 18px;

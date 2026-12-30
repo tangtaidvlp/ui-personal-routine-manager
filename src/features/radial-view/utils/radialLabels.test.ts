@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { labelEdgeX, layoutLabels } from './radialLabels.ts'
+import { fitsRange, labelEdgeX, layoutLabels } from './radialLabels.ts'
 
 const SLOT = 40
 const GAP = 4
@@ -63,6 +63,15 @@ describe('layoutLabels', () => {
     const above = opts.top - Math.min(...right)
     const below = Math.max(...right) + SLOT - opts.bottom
     expect(above).toBeCloseTo(below)
+  })
+})
+
+describe('fitsRange', () => {
+  const column = (count: number) => Array.from({ length: count }, (_, i) => ({ id: `t${i}`, angle: 90 }))
+
+  it('accepts a column that fits and refuses one with too many labels', () => {
+    expect(fitsRange(layoutLabels(column(8), opts), opts)).toBe(true)
+    expect(fitsRange(layoutLabels(column(30), opts), opts)).toBe(false)
   })
 })
 
