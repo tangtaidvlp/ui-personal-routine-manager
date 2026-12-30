@@ -16,6 +16,7 @@ import { taskSegments } from '../utils/taskSegments.ts'
 import { formatTime, parseTime } from '../utils/dragSession.ts'
 import type { DragChange } from '../utils/dragPreview.ts'
 import { useTaskDrag } from '../hooks/useTaskDrag.ts'
+import { useTimelinePinch } from '../hooks/useTimelinePinch.ts'
 import { layoutLanes } from '../utils/taskLanes.ts'
 import { dropStartMinutes } from '../utils/dropStart.ts'
 import { mayCrossMidnight } from '../utils/overnight.ts'
@@ -95,7 +96,7 @@ function EditingBoard<T extends BoardTask>({
   const clock = sharedClock ?? ownClock
   const { currentTime } = clock
   // One zoom level shared by every board and saved to the account (specs/F006 FR-010, FR-011).
-  const { zoom: zoomLevel } = useBoardZoom()
+  const { zoom: zoomLevel, setZoom } = useBoardZoom()
   const isPhone = useMediaQuery(MOBILE_QUERY)
   const [isToggling, setIsToggling] = useState(new Set<string | undefined>())
   // The press waiting to become a drag (null once armed, cancelled or released), and whether a drag is armed.
@@ -141,6 +142,17 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
     return {}
   })
 
+  const pinchAnchorRef = useTimelinePinch(containerRef, {
+    zoom: zoomLevel,
+    setZoom,
+    onPinchStart: () => {
+      clearPress()
+      pointerRef.current = null
+      armedRef.current = false
+      cancel()
+    },
+  })
+
   // Without the live clock: open at 06:00, and again when another routine is shown
   // (Weekday/Weekend switch). A save keeps the same id, so it doesn't move the board.
   const boardHeightRef = useRef(boardHeightPx)
@@ -168,17 +180,20 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
     containerRef.current.scrollTop = scrollTopForMinutes(getCurrentMinutes(), boardHeightRef.current, LIVE_SCROLL_OFFSET_PX)
   }, [liveClock])
 
-  // Zooming keeps the time of day at the top of the view in place (setup board and live clock).
+  // Zooming keeps one time of day in place: the middle of a pinch, else the top of the view.
   useLayoutEffect(() => {
     const previousHeight = boardHeightRef.current
     boardHeightRef.current = boardHeightPx
     if (previousHeight === boardHeightPx || !containerRef.current) {
       return
     }
-    const trackTop = trackRef.current?.offsetTop ?? 0
-    const topMinutes = minutesForScrollTop(containerRef.current.scrollTop - trackTop, previousHeight)
-    containerRef.current.scrollTop = scrollTopForMinutes(topMinutes, boardHeightPx, -trackTop)
-  }, [boardHeightPx])
+    const anchorY = pinchAnchorRef.current ?? 0
+    pinchAnchorRef.current = null
+    // From the anchor to the top of the track, which starts below the scroller's top.
+    const offset = anchorY - (trackRef.current?.offsetTop ?? 0)
+    const anchorMinutes = minutesForScrollTop(containerRef.current.scrollTop + offset, previousHeight)
+    containerRef.current.scrollTop = scrollTopForMinutes(anchorMinutes, boardHeightPx, offset)
+  }, [boardHeightPx, pinchAnchorRef])
 
 
 

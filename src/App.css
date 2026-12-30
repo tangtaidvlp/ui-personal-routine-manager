@@ -736,6 +736,8 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  /* No browser pinch zoom here: two fingers zoom the hours (F034). Elsewhere the page still zooms. */
+  touch-action: pan-x pan-y;
   margin-right: var(--space-gutter);
   background: var(--color-bg-surface);
   scrollbar-width: none;
