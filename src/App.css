@@ -2817,15 +2817,6 @@
   white-space: pre-line;
 }
 
-.pt-noticed-text {
-  margin: 0;
-  color: var(--color-text-primary);
-}
-
-.pt-noticed-date {
-  margin: var(--space-1) 0 0;
-}
-
 .pt-goal-actions {
   display: flex;
   gap: var(--space-2);
