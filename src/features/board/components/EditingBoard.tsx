@@ -457,7 +457,8 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
       <section className="ob-timeline-board" aria-label="Timeline board" aria-busy={isPending}>
         {!isPhone && toolbar}
 
-        <div ref={setScrollContainer} className="ob-board-scroll">
+        {/* Focusable so the keyboard can scroll an empty day. */}
+        <div ref={setScrollContainer} className="ob-board-scroll" tabIndex={0}>
           <div
             ref={trackRef}
             className={[

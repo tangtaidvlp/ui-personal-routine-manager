@@ -27,14 +27,14 @@ Plain CSS, no framework. System font, no web font. Token contract: `specs/F031-t
 - A component styles only its own elements, never a child's classes; pass a prop or `className`.
 - Variants use `data-*` attributes or props, not new global classes.
 - Promote a pattern to `base.css` as `.ui-*` only once a second feature needs it.
-- Global CSS left: `src/App.css` (`.ob-*` onboarding/board, `.drt-*` default routine, `.dr-*` daily, `.wt-*` walkthrough, `.rf-*` reflection) and `src/components/layout/AppShell.css` (shell, sidebar, page header). Classes that code, e2e tests or page-level `[data-*]` rules select by name stay global.
+- Global CSS left: `src/App.css` (`.ob-*` onboarding/board, `.drt-*` default routine, `.dr-*` daily, `.rf-*` reflection, `.alert`, `.spinner`) and `src/components/layout/AppShell.css` (shell, sidebar, page header). Classes that code, e2e tests or page-level `[data-*]` rules select by name stay global.
 
 ## Theme (F005, F006)
 - `tokens.css`: light values in `:root`; `:root[data-theme="dark"]` overrides tier-2 semantic tokens only. Never style per theme anywhere else, except task-card/swatch palette variables.
 - `<html data-theme>` is set before first paint by the inline script in `index.html` and kept in sync by `src/theme/useTheme.ts` (module store: `setThemePreference` = user choice, saved to the account when signed in; `applyThemeFromAccount` = loaded value, not saved back).
 - Theme is an account setting: `light` / `dark` / `system`. `localStorage["milos.theme"]` is only the device cache for the boot script and signed-out screens (`light`/`dark`, absent = system; keep the encoding so `index.html` needs no change).
 - `localStorage["milos.theme.migrated"]` marks that this device already copied its pre-F006 theme to the first account that signed in (`shouldMigrateDeviceTheme`).
-- `components/ThemeControl.tsx` (Light / Dark / System radiogroup; variants `sidebar` and `compact` icons only, `full` labelled) sits in the sidebar footer (stacked when folded), More, auth header, onboarding top bar and Profile.
+- `components/ThemeControl.tsx` (Light / Dark / System radiogroup; variants `sidebar` and `compact` icons only, `full` labelled) sits in the sidebar footer (stacked when folded), More, the sign-in corner, onboarding header and Profile.
 
 ## Task colours
 - `resolveTaskColor()` (`features/palette/utils/taskColor.ts`) turns a task's `color` into inline `--task-accent-light/-dark` and `--task-bg-light/-dark`; the timeline card (`TaskBlock.module.css`) and `.ob-swatch` pick the pair for the current theme.

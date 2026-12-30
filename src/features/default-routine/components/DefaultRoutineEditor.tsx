@@ -50,8 +50,6 @@ type DefaultRoutineEditorProps = {
   banner?: ReactNode
   /** Right-hand panel (onboarding: the Buddy chat). Omitted on the Default Routine page, where Buddy is the shell panel. */
   renderAside?: (routines: DefaultRoutinesState) => ReactNode
-  /** Floating buttons (onboarding: open chat on mobile). */
-  extraFabs?: ReactNode
   /** Board/chat swap on narrow screens (onboarding only). */
   mobileView?: 'board' | 'chat'
   /** F016: 'radial' shows the 24-hour circle instead of the timeline. Onboarding never passes it. */
@@ -73,7 +71,6 @@ function DefaultRoutineEditor({
   renderHeader,
   banner,
   renderAside,
-  extraFabs,
   mobileView = 'board',
   view = 'vertical',
   toolbarStart,
@@ -201,8 +198,6 @@ function DefaultRoutineEditor({
 
         {renderAside?.(routines)}
       </main>
-
-      {extraFabs ? <div className="ob-fab-group">{extraFabs}</div> : null}
 
       <TaskEditModal
         isOpen={Boolean(taskModalState)}

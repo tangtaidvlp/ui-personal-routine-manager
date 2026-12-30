@@ -3,17 +3,7 @@ import Icon, { type IconProps } from './Icon'
 /* Milos icon set, exported from the "Milos – Personal Routine Manager" Figma file.
    All icons use a 24×24 grid and currentColor. */
 
-/** Spark with a small companion star (intro slide 4: "Let Routine Buddy do the work"). */
-export function SparklesIcon(props: IconProps) {
-  return (
-    <Icon variant="fill" {...props}>
-      <path d="M12 3l1.9 4.8L19 10l-5.1 2.2L12 17l-1.9-4.8L5 10l5.1-2.2L12 3z" />
-      <path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z" />
-    </Icon>
-  )
-}
-
-/** Send message (chat composer, mobile chat button). */
+/** Send message (chat composer). */
 export function SendIcon(props: IconProps) {
   return (
     <Icon variant="fill" {...props}>
