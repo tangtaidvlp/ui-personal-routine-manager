@@ -74,6 +74,11 @@ describe('analyticsStory', () => {
     expect(allText(answer(month, { bestWeekday: same, hardestWeekday: same }), 30)).not.toContain('Mondays')
   })
 
+  it('does not compare weekdays over a single week', () => {
+    const rates = { bestWeekday: { day: 'MONDAY', completionRate: 90 }, hardestWeekday: { day: 'FRIDAY', completionRate: 45 } }
+    expect(allText(answer(week, rates), 7)).not.toMatch(/Mondays|Fridays/)
+  })
+
   it('praises only the start when the app was opened on under 55% of the days', () => {
     const sparse = answer([...week.slice(0, 5).map((_, i) => dayAt(i, 0, 0)), dayAt(5, 2, 0), dayAt(6, 2, 0)], { appUseDays: 2 })
     const story = analyticsStory(sparse, 7)

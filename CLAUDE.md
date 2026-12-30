@@ -5,7 +5,7 @@ Feature detail lives in `src/features/<name>/CLAUDE.md`, `src/components/CLAUDE.
 ## Status
 
 - Frontend v1.0.0 is live (tag `v1.0.0`): a push to `main` deploys `dist/` to GitHub Pages (`.github/workflows/deploy.yml`). AWS S3 + CloudFront exists only as notes (`notes/deploy-secrets-notes.md`), no workflow.
-- Backend deployed on AWS EC2, not yet production v1. <!-- TODO: confirm --> Reflection is switched off for everyone (F024, backend default). Analytics is not built (`/analytics` is a placeholder). Bugs: `AI-project-docs/bugs/`.
+- Backend deployed on AWS EC2, not yet production v1. <!-- TODO: confirm --> Reflection is switched off for everyone (F024, backend default). Bugs: `AI-project-docs/bugs/`.
 
 ## Commands
 

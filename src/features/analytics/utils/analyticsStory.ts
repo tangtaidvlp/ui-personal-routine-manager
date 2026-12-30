@@ -69,7 +69,7 @@ function weekNote({ done, dropped, completionRate: rate, previousCompletionRate:
   return `${done} of ${plural(done + dropped, 'task')} done. That’s ${rate}%${change}.`
 }
 
-function praiseRows(data: Analytics, isEnough: boolean, plannedDays: number): StoryRow[] {
+function praiseRows(data: Analytics, range: AnalyticsRange, isEnough: boolean, plannedDays: number): StoryRow[] {
   if (!isEnough) {
     if (plannedDays === 0) return []
     return [{ title: 'You made a start', detail: `Planned ${plural(plannedDays, 'day')}. A few more and you’ll see what you keep up.` }]
@@ -79,21 +79,21 @@ function praiseRows(data: Analytics, isEnough: boolean, plannedDays: number): St
   if (rate !== null && before !== null && rate > before) {
     rows.push({ title: 'You’re finishing more', detail: `${rate}% of your tasks, up from ${before}%.` })
   }
-  // Equal rates: no weekday is better than another.
-  if (bestWeekday && hardestWeekday && bestWeekday.completionRate > hardestWeekday.completionRate) {
+  // A week has each weekday once, too little to compare; equal rates mean none is better.
+  if (range === 30 && bestWeekday && hardestWeekday && bestWeekday.completionRate > hardestWeekday.completionRate) {
     rows.push({ title: `${weekdayPlural(bestWeekday)} go best`, detail: `${bestWeekday.completionRate}% of tasks done.` })
   }
   return rows
 }
 
-function issueRows({ mostDropped, noPlanDays, bestWeekday, hardestWeekday }: Analytics): StoryRow[] {
+function issueRows({ mostDropped, noPlanDays, bestWeekday, hardestWeekday }: Analytics, range: AnalyticsRange): StoryRow[] {
   const rows: StoryRow[] = mostDropped
     .filter((item) => item.dropped >= DROPPED_DAYS_WORTH_NOTING)
     .map((item) => ({ title: item.name, detail: `Skipped ${item.dropped} of ${plural(item.planned, 'day')}.` }))
   if (noPlanDays > 0) {
     rows.push({ title: `${plural(noPlanDays, 'day')} without a plan`, detail: 'Planning the evening before takes a minute.', canPlanToday: true })
   }
-  if (bestWeekday && hardestWeekday && bestWeekday.completionRate > hardestWeekday.completionRate) {
+  if (range === 30 && bestWeekday && hardestWeekday && bestWeekday.completionRate > hardestWeekday.completionRate) {
     rows.push({
       title: `${weekdayPlural(hardestWeekday)} are your hardest day`,
       detail: `${hardestWeekday.completionRate}% of tasks done. Try planning fewer.`,
@@ -127,9 +127,9 @@ export function analyticsStory(data: Analytics, range: AnalyticsRange): Analytic
     },
     praise: {
       note: !isEnough ? 'Every plan counts.' : range === 7 ? 'What you kept up this week.' : 'What you kept up in these 30 days.',
-      rows: praiseRows(data, isEnough, plannedDays),
+      rows: praiseRows(data, range, isEnough, plannedDays),
     },
-    issues: issueRows(data),
+    issues: issueRows(data, range),
     week: {
       title: range === 7 ? 'Your week' : 'Your usual week',
       note: weekNote(data),
