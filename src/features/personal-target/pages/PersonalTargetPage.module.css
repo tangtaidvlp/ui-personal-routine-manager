@@ -1,0 +1,72 @@
+.page {
+  /* Contains absolute children (the visually-hidden tone legend); else they stretch the document's scroll height. */
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 40px;
+  min-height: 0;
+  padding: var(--space-2) var(--space-gutter) var(--space-gutter);
+  overflow-y: auto;
+}
+
+.note {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 18px;
+}
+
+.loadError {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+
+button.add {
+  min-height: 40px;
+  margin: calc(-1 * var(--space-2)) 0;
+  padding: 0 18px 0 14px;
+  border-radius: var(--radius-md);
+  font-weight: var(--font-weight-regular);
+}
+
+.goals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.goal {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  min-height: 56px;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: var(--radius-task);
+  background: var(--color-accent-soft);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  line-height: 20px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.help {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+  line-height: 18px;
+  white-space: pre-line;
+}
