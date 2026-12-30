@@ -1,29 +1,31 @@
 .overview {
+  container-type: inline-size;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  margin: var(--space-2) 0 var(--space-3);
+  padding: 0 var(--space-gutter) var(--space-4);
+  border-bottom: 1px solid var(--color-line);
 }
 
 .bar {
   display: flex;
   gap: 2px;
-  height: 16px;
+  height: 18px;
   border-radius: var(--radius-pill);
   overflow: hidden;
 }
 
+/* Each part is wide enough for its length; on a crowded day none takes more than an equal share. */
 .seg {
   flex-basis: 0;
-  min-width: 2px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  min-width: min(42px, (100% - (var(--parts) - 1) * 2px) / var(--parts));
   overflow: hidden;
   font-size: var(--font-size-2xs);
-  line-height: 1;
+  line-height: 18px;
   font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
   white-space: nowrap;
 }
 
@@ -31,6 +33,10 @@
   background: var(--color-bg-muted);
   font-weight: var(--font-weight-regular);
   color: var(--color-text-secondary);
+}
+
+.free {
+  min-width: min(58px, (100% - (var(--parts) - 1) * 2px) / var(--parts));
 }
 
 .neutral,
@@ -50,25 +56,53 @@
   background: var(--task-accent-dark, var(--color-text-muted));
 }
 
+/* The narrowest phones: smaller lengths and no "free" word, so a crowded day still fits. */
+@container (max-width: 330px) {
+  .seg {
+    min-width: min(39px, (100% - (var(--parts) - 1) * 2px) / var(--parts));
+    font-size: 10px;
+  }
+
+  .free {
+    min-width: min(28px, (100% - (var(--parts) - 1) * 2px) / var(--parts));
+  }
+
+  .freeWord {
+    display: none;
+  }
+}
+
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1) var(--space-4);
+  gap: var(--space-1) 18px;
   margin: 0;
   padding: 0;
   list-style: none;
   font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
+  line-height: 18px;
+  color: var(--color-text-primary);
 }
 
 .item {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: 7px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .dot {
-  width: 8px;
-  height: 8px;
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
+}
+
+@media (max-width: 760px) {
+  .legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-1) var(--space-2);
+  }
 }
