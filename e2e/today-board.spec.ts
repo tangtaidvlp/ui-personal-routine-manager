@@ -261,6 +261,8 @@ test('today board: Reset day replaces the day with the default routine after con
   await expect(dialog).toBeHidden()
 
   await expect(routineCard.getByText('Template walk').first()).toBeVisible()
+  // A routine is a template: nothing in it can be done (F045).
+  await expect(routineCard.getByRole('button', { name: 'Mark as done' })).toHaveCount(0)
 
   await page.goto('#/today')
   const board = page.locator('.dr-canvas-card')

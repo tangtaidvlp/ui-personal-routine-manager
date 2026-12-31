@@ -112,6 +112,7 @@ function DefaultRoutineEditor({
             routine={routine}
             categories={categories}
             liveClock={false}
+            showCompletion={false}
             firstTaskCard={isEmpty}
             isToolbarDimmed={isToolbarDimmed}
             pushMode={pushMode}
