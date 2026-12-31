@@ -1,7 +1,9 @@
 /* Also holds the text, button and link looks that VerifyEmailForm shares. */
 
+/* Reversed: the blue panel sits on the left, while the form stays first for screen readers. */
 .page {
   display: flex;
+  flex-direction: row-reverse;
   min-height: 100dvh;
 }
 
