@@ -73,8 +73,29 @@ for (const width of [1440, 390]) {
 
     const hiddenHeight = (element: Element) => element.scrollHeight - element.clientHeight
     expect(await thread.evaluate(hiddenHeight)).toBeGreaterThan(600)
+    // The newest message is in view.
+    await expect.poll(() => thread.evaluate((element) => element.scrollHeight - element.clientHeight - element.scrollTop)).toBeLessThan(2)
     expect(await page.locator('html').evaluate(hiddenHeight)).toBe(0)
     expect(await page.locator('#buddy-panel').evaluate(hiddenHeight)).toBe(0)
+  })
+}
+
+for (const width of [1440, 390]) {
+  test(`a short conversation starts at the top and grows down (${width}px, B023)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1200 })
+    await registerAndOnboard(page)
+    await openBuddy(page).click()
+    const thread = page.getByRole('log', { name: 'Buddy conversation' })
+    const greeting = thread.getByText(/^Hey! I can see the page/)
+    const greetingOffset = async () => (await greeting.boundingBox())!.y - (await thread.boundingBox())!.y
+
+    // The card slides in on a phone, so wait for the position to settle.
+    await expect.poll(greetingOffset).toBeLessThan(60)
+    const offsetBefore = await greetingOffset()
+
+    await send(page, 'hello')
+    await expect(thread.getByText(/Mock Buddy .*hello/)).toBeVisible()
+    expect(await greetingOffset()).toBeCloseTo(offsetBefore, 0)
   })
 }
 
