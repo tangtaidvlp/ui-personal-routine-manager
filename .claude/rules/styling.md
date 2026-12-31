@@ -18,7 +18,7 @@ Plain CSS, no framework. System font, no web font. Token contract: `specs/.done.
 - "Pick one" switch: `.ui-segmented` + `.ui-segmented-btn`; the picked part is `.active` or `aria-selected` / `aria-pressed` / `aria-checked="true"`.
 - Buttons: `.ui-btn` (`.is-active` and `.ui-btn-primary` are solid blue), flat. Height is `--control-height` (36px, 40px at ≤ 760px).
 - Fields get their look from a low-specificity default in `base.css`: don't restate border or radius, never add a focus border, outline or ring to a text field or textarea (the blue caret shows focus). Every other control keeps a visible focus ring. At ≤ 760px field text is forced to 16px (iOS zoom).
-- Blue text and icons use `--color-accent-text`; `--color-accent` is for solid fills. Shadows: menus and notices only (older screens still have some until restyled).
+- Blue text and icons use `--color-accent-text`; `--color-accent` is for solid fills. The links under the sign-in forms are the exception: `--color-secondary-text` (orange). Shadows: menus, notices and the sign-in card only (older screens still have some until restyled).
 - Brand artwork: `components/icons/brand.tsx` (`MilosLogo`, `BuddyFace`, `DefaultAvatar`), colours `--color-art-*`; `public/favicon.svg` repeats the logo with literal colours.
 
 ## Rules

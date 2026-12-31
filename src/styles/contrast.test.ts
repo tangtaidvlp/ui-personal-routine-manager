@@ -32,6 +32,7 @@ const AA_PAIRS: [string, string][] = [
   ['--color-danger', '--color-bg-surface'],
   // Sign-in: "new code" message and the sample day rows.
   ['--color-praise-text', '--color-bg-surface'],
+  ['--color-secondary-text', '--color-bg-surface'],
   ['--color-text-primary', '--color-success-soft'],
   ['--color-text-secondary', '--color-success-soft'],
   ['--color-text-secondary', '--color-task-current-bg'],

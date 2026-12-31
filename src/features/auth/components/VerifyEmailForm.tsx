@@ -136,7 +136,7 @@ function VerifyEmailForm({ email, isCodeJustSent, onVerify, onSendCode, onBack }
         </button>
       </p>
       <p className={authStyles.line}>
-        <button type="button" className={authStyles.link} data-variant="quiet" onClick={onBack} disabled={isBusy}>
+        <button type="button" className={authStyles.link} onClick={onBack} disabled={isBusy}>
           Back to sign in
         </button>
       </p>

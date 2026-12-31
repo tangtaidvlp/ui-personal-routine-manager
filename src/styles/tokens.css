@@ -138,6 +138,8 @@
   --color-accent-soft: var(--color-blue-50);
   /* Blue text and icons, and text on --color-accent-soft */
   --color-accent-text: var(--color-blue-800);
+  /* Text in the secondary colour (rules §2): the links under the sign-in forms */
+  --color-secondary-text: var(--color-orange-600);
 
   /* Status */
   --color-danger: var(--color-red-700);
@@ -295,6 +297,7 @@
   --color-accent-hover: var(--color-blue-dark-600);
   --color-accent-soft: var(--color-blue-dark-soft);
   --color-accent-text: var(--color-blue-dark-text);
+  --color-secondary-text: var(--color-orange-dark-400);
 
   /* Status */
   --color-danger: var(--color-red-dark-300);

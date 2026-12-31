@@ -42,7 +42,10 @@
 
 .body {
   width: 100%;
-  max-width: 380px;
+  max-width: 476px;
+  padding: var(--space-8);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
 }
 
 .title {
@@ -100,15 +103,10 @@
   border: 0;
   border-radius: var(--radius-xs);
   background: transparent;
-  color: var(--color-accent-text);
+  color: var(--color-secondary-text);
   font: inherit;
   font-weight: var(--font-weight-semibold);
   cursor: pointer;
-}
-
-.link[data-variant='quiet'] {
-  color: var(--color-text-secondary);
-  font-weight: var(--font-weight-medium);
 }
 
 .link:disabled {
@@ -116,10 +114,17 @@
   cursor: not-allowed;
 }
 
-/* Phones: a blue bar with the brand, the form under it. */
+/* Phones: a blue bar with the brand, the form under it; no card. */
 @media (max-width: 760px) {
   .column {
     padding: 0;
+  }
+
+  .body {
+    max-width: 380px;
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
   }
 
   .topBar {
