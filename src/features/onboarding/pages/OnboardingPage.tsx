@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ApiError } from '../../../lib/api.ts'
 import { completeOnboarding } from '../api/completeOnboarding.ts'
 import DefaultRoutineEditor from '../../default-routine/components/DefaultRoutineEditor.tsx'
@@ -28,16 +28,22 @@ type OnboardingPageProps = {
 function OnboardingPage({ user, onComplete }: OnboardingPageProps) {
   const [isCompleting, setIsCompleting] = useState(false)
   const [completeError, setCompleteError] = useState<string | null>(null)
-  const [step, setStep] = useState<SetupStep>(1)
+  const [step, setStep] = useState<SetupStep | null>(1)
+  const letsGoRef = useRef<HTMLButtonElement>(null)
   const [mobileView, setMobileView] = useState<'board' | 'chat'>('board')
   const isPanel = useMediaQuery(PANEL_QUERY)
   const isPhone = useMediaQuery(MOBILE_QUERY)
 
   // Steps 1 and 2 keep one part bright: the board, then Buddy. A phone shows that part and dims only the bottom row.
-  const isGuiding = step < 3
+  const isGuiding = step === 1 || step === 2
   const hasDimLayer = isGuiding && !isPhone
 
-  const goToStep = (nextStep: SetupStep) => {
+  // The guiding is over: "Got it" is gone, so focus goes on to what is left to press.
+  useEffect(() => {
+    if (step === null) letsGoRef.current?.focus()
+  }, [step])
+
+  const goToStep = (nextStep: SetupStep | null) => {
     setStep(nextStep)
     setMobileView(nextStep === 2 ? 'chat' : 'board')
   }
@@ -101,7 +107,7 @@ function OnboardingPage({ user, onComplete }: OnboardingPageProps) {
             <h2 className={styles.cardTitle}>Daily routine</h2>
             {isPhone ? null : <p className={styles.cardNote}>Buddy brings this back every day</p>}
           </div>
-          <button type="button" className="ui-btn ui-btn-primary" onClick={handleComplete}>
+          <button ref={letsGoRef} type="button" className="ui-btn ui-btn-primary" onClick={handleComplete}>
             {isCompleting ? 'Saving...' : "Let's go"}
           </button>
         </header>

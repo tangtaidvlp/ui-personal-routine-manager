@@ -5,15 +5,17 @@ import { SETUP_STEPS, type SetupStep } from '../content/setupSteps.ts'
 import styles from './SetupSteps.module.css'
 
 type SetupStepsProps = {
-  step: SetupStep
+  /** null: the guiding is over. The panel keeps the steps as plain text, the bar only the brand. */
+  step: SetupStep | null
   /** The wide screens' left panel; else the bar on top. */
   isPanel: boolean
-  onStepChange: (step: SetupStep) => void
+  onStepChange: (step: SetupStep | null) => void
 }
 
 /**
  * The setup screen's instructions (F045). Steps 1 and 2 have a Next button and, on the panel, dim everything
- * but the current step; from step 3 the panel's steps go back. A step change moves focus to the new step.
+ * but the current step. In step 3 the panel's other steps go back and "Got it" ends the guiding.
+ * A step change moves focus to the new step.
  */
 function SetupSteps({ step, isPanel, onStepChange }: SetupStepsProps) {
   const currentRef = useRef<HTMLElement | null>(null)
@@ -28,8 +30,9 @@ function SetupSteps({ step, isPanel, onStepChange }: SetupStepsProps) {
     currentRef.current?.focus()
   }, [step])
 
-  const isGuiding = step < 3
-  const next = () => onStepChange(step === 1 ? 2 : 3)
+  const isGuiding = step === 1 || step === 2
+  const next = () => onStepChange(step === 1 ? 2 : step === 2 ? 3 : null)
+  const nextLabel = isGuiding ? 'Next' : 'Got it'
   const logo = (
     <span className={styles.logo}>
       <MilosLogo size={36} />
@@ -37,40 +40,42 @@ function SetupSteps({ step, isPanel, onStepChange }: SetupStepsProps) {
   )
 
   if (!isPanel) {
-    const current = SETUP_STEPS[step - 1]
+    const current = step && SETUP_STEPS[step - 1]
     return (
       <section className={styles.bar} aria-label="Getting started">
         <div className={styles.brand}>
           {logo}
-          <span className={styles.name}>Milos</span>
+          {current ? <span className={styles.name}>Milos</span> : <h1 className={styles.name}>Milos</h1>}
           <ThemeControl variant="compact" />
         </div>
-        <div ref={setCurrent} className={styles.now} tabIndex={-1}>
-          <span className={styles.number} data-step={step} aria-hidden="true">{step}</span>
-          <div>
-            <h1 className={styles.nowTitle}>{current.title}</h1>
-            <p className={styles.nowText}>{current.text}</p>
-          </div>
-        </div>
-        <div className={styles.progressRow}>
-          <ol className={styles.progress} aria-label={`Step ${step} of ${SETUP_STEPS.length}`}>
-            {SETUP_STEPS.map((item) => (
-              <li
-                key={item.step}
-                data-step={item.step}
-                data-reached={item.step <= step || undefined}
-                aria-current={item.step === step ? 'step' : undefined}
-              >
-                {item.brief}
-              </li>
-            ))}
-          </ol>
-          {isGuiding ? (
-            <button type="button" className={`ui-btn ${styles.barNext}`} onClick={next}>
-              Next
-            </button>
-          ) : null}
-        </div>
+        {current ? (
+          <>
+            <div ref={setCurrent} className={styles.now} tabIndex={-1}>
+              <span className={styles.number} data-step={step} aria-hidden="true">{step}</span>
+              <div>
+                <h1 className={styles.nowTitle}>{current.title}</h1>
+                <p className={styles.nowText}>{current.text}</p>
+              </div>
+            </div>
+            <div className={styles.progressRow}>
+              <ol className={styles.progress} aria-label={`Step ${step} of ${SETUP_STEPS.length}`}>
+                {SETUP_STEPS.map((item) => (
+                  <li
+                    key={item.step}
+                    data-step={item.step}
+                    data-reached={item.step <= step || undefined}
+                    aria-current={item.step === step ? 'step' : undefined}
+                  >
+                    {item.brief}
+                  </li>
+                ))}
+              </ol>
+              <button type="button" className={`ui-btn ${styles.barNext}`} onClick={next}>
+                {nextLabel}
+              </button>
+            </div>
+          </>
+        ) : null}
       </section>
     )
   }
@@ -94,9 +99,9 @@ function SetupSteps({ step, isPanel, onStepChange }: SetupStepsProps) {
               <span className={styles.words}>
                 <span className={styles.title}>{item.title}</span>
                 <span className={styles.text}>{item.text}</span>
-                {isCurrent && isGuiding ? (
+                {isCurrent ? (
                   <button type="button" className={`ui-btn ui-btn-primary ${styles.next}`} onClick={next}>
-                    Next
+                    {nextLabel}
                   </button>
                 ) : null}
               </span>
@@ -111,7 +116,7 @@ function SetupSteps({ step, isPanel, onStepChange }: SetupStepsProps) {
               tabIndex={isCurrent ? -1 : undefined}
               inert={isGuiding && !isCurrent}
             >
-              {isCurrent || isGuiding ? (
+              {isCurrent || step !== 3 ? (
                 <div className={styles.item}>{content}</div>
               ) : (
                 <button type="button" className={`${styles.item} ${styles.back}`} onClick={() => onStepChange(item.step)}>

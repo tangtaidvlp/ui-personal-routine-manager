@@ -39,6 +39,8 @@ test('the sign-in screens and the setup steps fit 320px without sideways scroll'
   await expectNoSidewaysScroll()
   await next.click()
   await expectNoSidewaysScroll()
+  await page.getByRole('button', { name: 'Got it' }).click()
+  await expectNoSidewaysScroll()
 })
 
 for (const scheme of ['light', 'dark'] as const) {
@@ -123,7 +125,16 @@ for (const scheme of ['light', 'dark'] as const) {
         await next.click()
       }
 
-      await page.getByRole('button', { name: "Let's go" }).click()
+      // "Got it" ends the guiding: the panel's steps stay as plain text, the phone's bar drops them.
+      await steps.getByRole('button', { name: 'Got it' }).click()
+      await expect(steps.getByRole('listitem')).toHaveCount(isPhone ? 0 : 3)
+      await expect(steps.getByRole('listitem').getByRole('button')).toHaveCount(0)
+      await expect(steps.locator('[aria-current]')).toHaveCount(0)
+      const letsGo = page.getByRole('button', { name: "Let's go" })
+      await expect(letsGo).toBeFocused()
+      await expectAccessible(page)
+
+      await letsGo.click()
       await expect(page).toHaveURL(/#\/today/)
     })
   }
