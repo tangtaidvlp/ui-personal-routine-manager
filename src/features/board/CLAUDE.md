@@ -23,7 +23,7 @@ Timeline board, toolbar and task dialog, shared by Today, Default routine, Onboa
 - `utils/draftTask.ts`: the blank task behind "Add a task" (Today, Default routine). Minutes to `HH:mm`: `formatTime` (`utils/dragSession.ts`, wraps) or `formatClock` (`utils/clockText.ts`, keeps `24:00`).
 - `utils/taskCard.ts`: two rows from 58px, small text under 24px; phone one-row cards show the length instead of the range.
 - The card's text is a real button, so Enter/Space opens the task; pointer taps still go through the press logic.
-- The hour label within 15px of "now" is hidden; the now line runs under the tasks.
+- The hour label within 15px of "now" is hidden; the now line runs over the tasks and takes no clicks (F046).
 
 ## Pinch (F034)
 - Two fingers on the timeline change `useBoardZoom` in its usual steps, keeping the time between them in place (`hooks/useTimelinePinch.ts`, `utils/pinchZoom.ts`). It cancels a press or drag.
