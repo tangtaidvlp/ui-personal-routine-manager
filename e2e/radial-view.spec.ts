@@ -186,3 +186,27 @@ test('Circle: Overlay-off tasks swap, and a 4th task at one moment is refused', 
   await expect(page.getByRole('alert').filter({ hasText: 'A time slot can hold at most 3 tasks.' })).toBeVisible()
   await expect(circleTask(page, 'Mover', '15:00')).toBeVisible()
 })
+
+test('Phone circle: usage bar, clock and tasks are one scroll', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await registerAndOnboard(page)
+  const board = page.locator('.dr-canvas-card')
+  const dialog = page.getByRole('dialog', { name: /task/i })
+  for (const hour of ['08', '10', '12', '14', '16', '18']) {
+    await openAddTask(board)
+    await dialog.getByRole('textbox', { name: 'Task name' }).fill(`Task ${hour}`)
+    await dialog.getByRole('textbox', { name: 'Start time' }).fill(`${hour}:00`)
+    await dialog.locator('button[type="submit"]').click()
+    await expect(dialog).toBeHidden()
+  }
+  await page.getByRole('button', { name: 'Circle', exact: true }).click()
+
+  const scroll = page.locator('[data-radial-scroll]')
+  const last = page.getByRole('button', { name: /^Task 18, 18:00 to/ })
+  await expect(last).toBeAttached()
+  expect(await last.locator('xpath=ancestor::ul').evaluate((list) => list.scrollHeight - list.clientHeight)).toBe(0)
+
+  await scroll.evaluate((element) => element.scrollTo(0, element.scrollHeight))
+  await expect(last).toBeInViewport({ ratio: 1 })
+  await expect(page.locator('[data-usage-bar]')).not.toBeInViewport()
+})

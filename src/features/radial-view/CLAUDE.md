@@ -6,7 +6,7 @@ Rationale: `specs/.done.F016-radial-24h-view/`, F019 and T004 under `specs/.done
 - 06:00 is at the top (12 right, 18 bottom, 00 left): `TOP_OF_CLOCK_MINUTES` in `radialGeometry.ts`; all other angles are screen angles from the top.
 - `RadialDayChart` lays out; `ClockFace` (+ `ClockHand`), `ClockArcs` (click, drag), `ClockMiddle` and `TaskLabels` draw, each with its own module.
 - Tasks are rounded arcs on a track; hour numbers outside. The current task's arc, label and middle pill are solid in its own colour (`--task-solid`, F046). With a live clock: a now hand and a centre with time, task or "Free time", and until when. Setup board: only "N tasks".
-- Labels (name, Done pill, times · duration · category) sit on a ring around the clock with leader lines in the task's colour. Below a 100px radius, or when a side has too many (`fitsRange`), they list under the clock: the clock stays, the list scrolls.
+- Labels (name, Done pill, times · duration · category) sit on a ring around the clock with leader lines in the task's colour. Below a 100px radius, or when a side has too many (`fitsRange`), they list under the clock: clock and list scroll together, on phones with the usage bar too (F046).
 - Label names are the task colour with OKLCH lightness capped (light) or floored (dark), so custom colours reach 4.5:1.
 - F026: the category name comes from the `categories` prop (from `BoardProps`), in the label and the spoken label.
 - Clicking an arc or label calls the same `onRequestEditTask` as the timeline.

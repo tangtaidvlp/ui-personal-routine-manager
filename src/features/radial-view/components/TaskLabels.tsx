@@ -41,7 +41,7 @@ export function LeaderLines<T extends RadialTask>({ items, currentId }: LeaderLi
 
 type TaskLabelsProps<T> = {
   items: LabelledTask<T>[]
-  /** Beside the clock (items carry a `box`), or a scrolling list under it. */
+  /** Beside the clock (items carry a `box`), or a list under it. */
   placement: 'ring' | 'list'
   categories?: TaskCategory[]
   currentId?: string

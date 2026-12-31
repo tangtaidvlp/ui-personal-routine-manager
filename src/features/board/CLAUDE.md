@@ -75,7 +75,7 @@ Timeline board, toolbar and task dialog, shared by Today, Default routine, Onboa
 
 ## Day overview (F027)
 - `components/DayCategoryBar.tsx`: 18px bar of planned time per category (every part shows its length, free time last) + legend (2 columns on phones), then a divider. No card or title.
-- Both boards (`EditingBoard`, `RadialBoard`) render it as a sibling above the board, since every parent stacks the board in a column.
+- Both boards (`EditingBoard`, `RadialBoard`) render it as a sibling above the board, since every parent stacks the board in a column; the phone Circle puts it inside its scroll (F046).
 - Math in `utils/dayCategoryShare.ts`: planned time, not done; unknown category = No category; scale = max(24 h, planned). Colours as Analytics (`usePalette`).
 
 ## To-do blocks (F030)

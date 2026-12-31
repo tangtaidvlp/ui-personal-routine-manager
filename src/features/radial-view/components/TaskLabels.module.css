@@ -31,16 +31,12 @@
   pointer-events: none;
 }
 
-/* Only the list scrolls, so the clock above it stays in view. */
 .list {
-  flex: 0 1 auto;
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
   width: 100%;
   max-width: 440px;
-  min-height: 96px;
-  overflow-y: auto;
 }
 
 .ring .item {

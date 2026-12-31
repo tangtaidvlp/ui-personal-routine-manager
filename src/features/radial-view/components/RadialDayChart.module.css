@@ -12,7 +12,13 @@
 .chart[data-placement='list'] {
   box-sizing: border-box;
   width: 100%;
-  max-height: 100%;
+}
+
+/* Room for "Back to today", which floats over the end of the list. */
+@media (max-width: 760px) {
+  .chart[data-placement='list'] {
+    padding-bottom: calc(var(--space-8) + var(--space-4));
+  }
 }
 
 .clock {
