@@ -80,16 +80,12 @@ test('Default routine circle view', async ({ page }) => {
 
   const dialog = page.getByRole('dialog')
   await openAddTask(page.locator('.ob-canvas-card'))
-  await dialog.getByRole('textbox', { name: 'Task name' }).fill('Weekday only')
+  await dialog.getByRole('textbox', { name: 'Task name' }).fill('Routine only')
   await dialog.getByRole('textbox', { name: 'Start time' }).fill('05:00')
   await dialog.locator('button[type="submit"]').click()
   await expect(dialog).toBeHidden()
-  const label = page.getByRole('button', { name: /^Weekday only, 05:00 to/ })
+  const label = page.getByRole('button', { name: /^Routine only, 05:00 to/ })
   await expect(label).toBeVisible()
-
-  await page.getByRole('tab', { name: 'Weekend' }).click()
-  await expect(label).toBeHidden()
-  await page.getByRole('tab', { name: 'Weekday' }).click()
 
   await label.click()
   await expect(dialog).toBeVisible()
