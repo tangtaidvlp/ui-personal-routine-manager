@@ -327,3 +327,23 @@ export function TrashIcon(props: IconProps) {
     </Icon>
   )
 }
+
+const EYE = 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'
+
+/** Show a hidden password. */
+export function EyeIcon(props: IconProps) {
+  return (
+    <Icon strokeWidth={1.8} {...props}>
+      <path d={EYE} />
+    </Icon>
+  )
+}
+
+/** Hide a shown password. */
+export function EyeOffIcon(props: IconProps) {
+  return (
+    <Icon strokeWidth={1.8} {...props}>
+      <path d={`${EYE}M4 4l16 16`} />
+    </Icon>
+  )
+}

@@ -8,6 +8,8 @@ export {
   CircleViewIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  EyeIcon,
+  EyeOffIcon,
   LightbulbIcon,
   MenuIcon,
   MinusIcon,
