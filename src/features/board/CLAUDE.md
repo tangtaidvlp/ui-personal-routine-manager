@@ -19,7 +19,7 @@ Timeline board, toolbar and task dialog, shared by Today, Default routine, Onboa
 ## Timeline look (F034; rules §8)
 - An hour is 72px on web, 64px on phones, at 100% zoom; the scroll bar is hidden. Column widths are variables on `.track` (`EditingBoard.module.css`).
 - `components/TaskBlock.tsx` draws one part of a task: name and time only (no delete button, category or to-do mark; those are in `TaskEditModal`). Deleting is only in the dialog.
-- `data-state`: `coming` (palette `bg`, empty circle), `now` (solid `--color-accent`, "… left"), `done` (palette `bg`, grey text, accent circle with a white or ink tick, `needsInkTick`).
+- `data-state`: `coming` (palette `bg`, empty circle), `now` (solid `--color-accent`, "… left"), `done` (palette `bg`, grey text, green `--color-success` circle whatever the task's colour).
 - `utils/draftTask.ts`: the blank task behind "Add a task" (Today, Default routine). Minutes to `HH:mm`: `formatTime` (`utils/dragSession.ts`, wraps) or `formatClock` (`utils/clockText.ts`, keeps `24:00`).
 - `utils/taskCard.ts`: two rows from 58px, small text under 24px; phone one-row cards show the length instead of the range.
 - The card's text is a real button, so Enter/Space opens the task; pointer taps still go through the press logic.

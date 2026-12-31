@@ -21,7 +21,7 @@
 
 .pill {
   --accent: var(--task-accent-light, var(--color-border-strong));
-  --pale: var(--task-bg-light, color-mix(in srgb, var(--accent) 14%, var(--color-bg-surface)));
+  --pale: var(--task-bg-light, color-mix(in srgb, var(--accent) 17%, var(--color-bg-surface)));
   /* A user's own colour: darkened until white reads on it. */
   --picked: color-mix(in srgb, var(--accent) 40%, var(--color-tick-ink));
   position: relative;
@@ -43,7 +43,7 @@
 
 :root[data-theme='dark'] .pill {
   --accent: var(--task-accent-dark, var(--color-border-strong));
-  --pale: var(--task-bg-dark, color-mix(in srgb, var(--accent) 24%, var(--color-bg-surface)));
+  --pale: var(--task-bg-dark, color-mix(in srgb, var(--accent) 29%, var(--color-bg-surface)));
 }
 
 .pill[data-shade='green'] {
