@@ -1,4 +1,4 @@
-import { useRef, useState, type ClipboardEvent, type FormEvent } from 'react'
+import { useRef, useState, type ClipboardEvent, type FormEvent, type SyntheticEvent } from 'react'
 import Spinner from './Spinner.tsx'
 import authStyles from '../pages/AuthPage.module.css'
 import styles from './VerifyEmailForm.module.css'
@@ -41,7 +41,18 @@ function VerifyEmailForm({ email, isCodeJustSent, onVerify, onSendCode, onBack }
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (code.length < CODE_LENGTH) {
+      setError(`Enter all ${CODE_LENGTH} digits.`)
+      setHasSentNewCode(false)
+      codeInput.current?.focus()
+      return
+    }
     void run('verify', () => onVerify(code))
+  }
+
+  const changeCode = (text: string) => {
+    setCode(toCode(text))
+    setError(null)
   }
 
   const handleSendCode = () =>
@@ -51,47 +62,55 @@ function VerifyEmailForm({ email, isCodeJustSent, onVerify, onSendCode, onBack }
       setHasSentNewCode(true)
     })
 
-  // maxLength would cut a pasted "123 456" before its spaces are stripped.
+  // A paste is the whole code: it replaces what is there instead of adding to it.
   const handlePaste = (event: ClipboardEvent<HTMLInputElement>) => {
     event.preventDefault()
-    if (!isBusy) setCode(toCode(event.clipboardData.getData('text')))
+    if (!isBusy) changeCode(event.clipboardData.getData('text'))
+  }
+
+  // The caret is invisible, so it stays at the end: typing and Backspace act on the last box.
+  const keepCaretAtEnd = (event: SyntheticEvent<HTMLInputElement>) => {
+    const input = event.currentTarget
+    input.setSelectionRange(input.value.length, input.value.length)
   }
 
   return (
-    <form className={authStyles.form} aria-label="Verify email" onSubmit={handleSubmit}>
-      <h2 className={styles.heading}>Check your email</h2>
-      <p className={styles.text}>
-        {isCodeJustSent
-          ? `We sent a 6-digit code to ${email}.`
-          : `Enter the 6-digit code we sent to ${email}, or ask for a new one.`}
+    <form aria-label="Verify email" noValidate onSubmit={handleSubmit}>
+      <h1 className={authStyles.title}>Check your email</h1>
+      <p className={authStyles.subtitle}>
+        {isCodeJustSent ? 'We sent a 6-digit code to ' : 'Enter the 6-digit code we sent to '}
+        <span className={styles.email}>{email}</span>
+        {!isCodeJustSent && ', or ask for a new one.'}
       </p>
+      <div className={styles.code}>
+        {Array.from({ length: CODE_LENGTH }, (_, index) => (
+          <span key={index} className={styles.box} data-next={index === Math.min(code.length, CODE_LENGTH - 1) || undefined} aria-hidden="true">
+            {code[index]}
+          </span>
+        ))}
+        <input
+          ref={codeInput}
+          className={styles.input}
+          type="text"
+          name="code"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          aria-label="6-digit code"
+          autoFocus
+          readOnly={isBusy}
+          value={code}
+          onChange={(event) => changeCode(event.target.value)}
+          onPaste={handlePaste}
+          onSelect={keepCaretAtEnd}
+        />
+      </div>
       {error && (
-        <div className="alert alert-error" role="alert">
-          <span>{error}</span>
-        </div>
+        <p className={authStyles.error} role="alert">
+          {error}
+        </p>
       )}
       {/* Always mounted, so screen readers announce the message when it arrives. */}
-      <div role="status">
-        {hasSentNewCode && <div className={`alert ${styles.sent}`}>We sent a new code to {email}.</div>}
-      </div>
-      <input
-        ref={codeInput}
-        className={authStyles.field}
-        type="text"
-        name="code"
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        aria-label="6-digit code"
-        placeholder="6-digit code"
-        maxLength={CODE_LENGTH}
-        pattern="[0-9]{6}"
-        required
-        autoFocus
-        readOnly={isBusy}
-        value={code}
-        onChange={(event) => setCode(toCode(event.target.value))}
-        onPaste={handlePaste}
-      />
+      <div role="status">{hasSentNewCode && <p className={styles.sent}>We sent a new code.</p>}</div>
       <button type="submit" className={`ui-btn ui-btn-primary ${authStyles.submit}`} disabled={isBusy}>
         {pendingAction === 'verify' ? (
           <>
@@ -99,22 +118,27 @@ function VerifyEmailForm({ email, isCodeJustSent, onVerify, onSendCode, onBack }
             Verifying...
           </>
         ) : (
-          'Verify'
+          'Verify email'
         )}
       </button>
-      <button type="button" className={`ui-btn ${styles.secondary}`} onClick={handleSendCode} disabled={isBusy}>
-        {pendingAction === 'send' ? (
-          <>
-            <Spinner />
-            Sending...
-          </>
-        ) : (
-          'Send a new code'
-        )}
-      </button>
-      <button type="button" className={`ui-btn ui-btn-ghost ${styles.secondary}`} onClick={onBack} disabled={isBusy}>
-        Back to sign in
-      </button>
+      <p className={authStyles.line}>
+        Didn't get it?{' '}
+        <button type="button" className={authStyles.link} onClick={handleSendCode} disabled={isBusy}>
+          {pendingAction === 'send' ? (
+            <>
+              <Spinner />
+              Sending...
+            </>
+          ) : (
+            'Send a new code'
+          )}
+        </button>
+      </p>
+      <p className={authStyles.line}>
+        <button type="button" className={authStyles.link} data-variant="quiet" onClick={onBack} disabled={isBusy}>
+          Back to sign in
+        </button>
+      </p>
     </form>
   )
 }

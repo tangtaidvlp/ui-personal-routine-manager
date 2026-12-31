@@ -1,8 +1,10 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type ChangeEvent, type FormEvent } from 'react'
 import type { AuthMode } from '../types/auth.ts'
 import type { RegisterResponse } from '../api/auth.ts'
+import AuthField from '../components/AuthField.tsx'
 import Spinner from '../components/Spinner.tsx'
 import VerifyEmailForm from '../components/VerifyEmailForm.tsx'
+import { checkCredentials } from '../utils/authChecks.ts'
 import { ApiError } from '../../../lib/api.ts'
 import ThemeControl from '../../../components/ThemeControl.tsx'
 import { MilosLogo } from '../../../components/icons/index.ts'
@@ -49,10 +51,18 @@ function AuthPage({ onSignIn, onSignUp, onVerifyEmail, onSendCode }: AuthPagePro
     setVerification(next)
   }
 
+  // What was wrong with a form no longer applies once one of its fields changes.
+  const edit = (setValue: (value: string) => void, setError: (error: null) => void) => (event: ChangeEvent<HTMLInputElement>) => {
+    setValue(event.target.value)
+    setError(null)
+  }
+
   const handleSignIn = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    const problem = checkCredentials(signInEmail, signInPassword)
+    setSignInError(problem)
+    if (problem) return
     setIsLoggingIn(true)
-    setSignInError(null)
 
     try {
       await onSignIn(signInEmail, signInPassword)
@@ -72,8 +82,10 @@ function AuthPage({ onSignIn, onSignUp, onVerifyEmail, onSendCode }: AuthPagePro
 
   const handleSignUp = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    const problem = checkCredentials(signUpEmail, signUpPassword)
+    setSignUpError(problem)
+    if (problem) return
     setIsRegistering(true)
-    setSignUpError(null)
 
     try {
       await onSignUp(signUpEmail, signUpPassword, signUpFullName)
@@ -89,137 +101,135 @@ function AuthPage({ onSignIn, onSignUp, onVerifyEmail, onSendCode }: AuthPagePro
   }
 
   const isBusy = isLoggingIn || isRegistering
+  const isSignIn = mode === 'signin'
 
   return (
     <div className={styles.page}>
-      <div className={styles.theme}>
-        <ThemeControl variant="compact" />
-      </div>
+      <div className={styles.column}>
+        <header className={styles.topBar}>
+          <MilosLogo size={36} />
+          <span className={styles.name}>Milos</span>
+          <ThemeControl variant="compact" />
+        </header>
 
-      <main className={styles.panel}>
-        <div className={styles.brand}>
-          <MilosLogo size={56} />
-          <h1 className={styles.name}>Milos</h1>
-        </div>
-
-        {verification ? (
-          <VerifyEmailForm
-            email={verification.email}
-            isCodeJustSent={verification.isCodeJustSent}
-            onVerify={(code) => onVerifyEmail(verification.email, verification.password, code)}
-            onSendCode={() => onSendCode(verification.email, verification.password)}
-            onBack={() => setVerification(null)}
-          />
-        ) : (
-          <>
-            <div className={`ui-segmented ${styles.modes}`} role="group" aria-label="Account">
-              <button type="button" className="ui-segmented-btn" aria-pressed={mode === 'signin'} onClick={() => onModeChange('signin')} disabled={isBusy}>
-                Sign in
-              </button>
-              <button type="button" className="ui-segmented-btn" aria-pressed={mode === 'signup'} onClick={() => onModeChange('signup')} disabled={isBusy}>
-                Sign up
-              </button>
-            </div>
-
-            {mode === 'signin' ? (
-              <form className={styles.form} aria-label="Sign in" onSubmit={handleSignIn}>
-                {signInError && (
-                  <div className="alert alert-error" role="alert">
-                    <span>{signInError}</span>
-                  </div>
-                )}
-                <input
-                  className={styles.field}
-                  type="email"
-                  name="email"
-                  autoComplete="email"
-                  aria-label="Email Address"
-                  placeholder="Email Address"
-                  required
-                  disabled={isLoggingIn}
-                  value={signInEmail}
-                  onChange={(event) => setSignInEmail(event.target.value)}
-                />
-                <input
-                  className={styles.field}
-                  type="password"
-                  name="password"
-                  autoComplete="current-password"
-                  aria-label="Password"
-                  placeholder="Password"
-                  required
-                  disabled={isLoggingIn}
-                  value={signInPassword}
-                  onChange={(event) => setSignInPassword(event.target.value)}
-                />
-                <button type="submit" className={`ui-btn ui-btn-primary ${styles.submit}`} disabled={isLoggingIn}>
-                  {isLoggingIn ? (
-                    <>
-                      <Spinner />
-                      Signing In...
-                    </>
-                  ) : (
-                    'Sign In'
-                  )}
-                </button>
-              </form>
+        <main className={styles.content}>
+          <div className={styles.body}>
+            {verification ? (
+              <VerifyEmailForm
+                email={verification.email}
+                isCodeJustSent={verification.isCodeJustSent}
+                onVerify={(code) => onVerifyEmail(verification.email, verification.password, code)}
+                onSendCode={() => onSendCode(verification.email, verification.password)}
+                onBack={() => setVerification(null)}
+              />
             ) : (
-              <form className={styles.form} aria-label="Sign up" onSubmit={handleSignUp}>
-                {signUpError && (
-                  <div className="alert alert-error" role="alert">
-                    <span>{signUpError}</span>
-                  </div>
+              <>
+                <h1 className={styles.title}>{isSignIn ? 'Welcome back' : 'Create your account'}</h1>
+                <p className={styles.subtitle}>{isSignIn ? 'Sign in to see your day.' : 'Then plan your first day with Buddy.'}</p>
+
+                {isSignIn ? (
+                  <form key="signin" aria-label="Sign in" noValidate onSubmit={handleSignIn}>
+                    <div className={styles.fields}>
+                      <AuthField
+                        label="Email"
+                        type="email"
+                        name="email"
+                        autoComplete="email"
+                        required
+                        disabled={isLoggingIn}
+                        value={signInEmail}
+                        onChange={edit(setSignInEmail, setSignInError)}
+                      />
+                      <AuthField
+                        label="Password"
+                        type="password"
+                        name="password"
+                        autoComplete="current-password"
+                        required
+                        disabled={isLoggingIn}
+                        value={signInPassword}
+                        onChange={edit(setSignInPassword, setSignInError)}
+                      />
+                    </div>
+                    {signInError && (
+                      <p className={styles.error} role="alert">
+                        {signInError}
+                      </p>
+                    )}
+                    <button type="submit" className={`ui-btn ui-btn-primary ${styles.submit}`} disabled={isLoggingIn}>
+                      {isLoggingIn ? (
+                        <>
+                          <Spinner />
+                          Signing in...
+                        </>
+                      ) : (
+                        'Sign in'
+                      )}
+                    </button>
+                  </form>
+                ) : (
+                  <form key="signup" aria-label="Sign up" noValidate onSubmit={handleSignUp}>
+                    <div className={styles.fields}>
+                      <AuthField
+                        label="Full name"
+                        type="text"
+                        name="name"
+                        autoComplete="name"
+                        disabled={isRegistering}
+                        value={signUpFullName}
+                        onChange={edit(setSignUpFullName, setSignUpError)}
+                      />
+                      <AuthField
+                        label="Email"
+                        type="email"
+                        name="email"
+                        autoComplete="email"
+                        required
+                        disabled={isRegistering}
+                        value={signUpEmail}
+                        onChange={edit(setSignUpEmail, setSignUpError)}
+                      />
+                      <AuthField
+                        label="Password"
+                        type="password"
+                        name="password"
+                        autoComplete="new-password"
+                        required
+                        disabled={isRegistering}
+                        value={signUpPassword}
+                        onChange={edit(setSignUpPassword, setSignUpError)}
+                      />
+                    </div>
+                    {signUpError && (
+                      <p className={styles.error} role="alert">
+                        {signUpError}
+                      </p>
+                    )}
+                    <button type="submit" className={`ui-btn ui-btn-primary ${styles.submit}`} disabled={isRegistering}>
+                      {isRegistering ? (
+                        <>
+                          <Spinner />
+                          Creating account...
+                        </>
+                      ) : (
+                        'Create account'
+                      )}
+                    </button>
+                  </form>
                 )}
-                <input
-                  className={styles.field}
-                  type="text"
-                  name="name"
-                  autoComplete="name"
-                  aria-label="Full Name"
-                  placeholder="Full Name"
-                  disabled={isRegistering}
-                  value={signUpFullName}
-                  onChange={(event) => setSignUpFullName(event.target.value)}
-                />
-                <input
-                  className={styles.field}
-                  type="email"
-                  name="email"
-                  autoComplete="email"
-                  aria-label="Email Address"
-                  placeholder="Email Address"
-                  required
-                  disabled={isRegistering}
-                  value={signUpEmail}
-                  onChange={(event) => setSignUpEmail(event.target.value)}
-                />
-                <input
-                  className={styles.field}
-                  type="password"
-                  name="password"
-                  autoComplete="new-password"
-                  aria-label="Create Password"
-                  placeholder="Create Password"
-                  required
-                  disabled={isRegistering}
-                  value={signUpPassword}
-                  onChange={(event) => setSignUpPassword(event.target.value)}
-                />
-                <button type="submit" className={`ui-btn ui-btn-primary ${styles.submit}`} disabled={isRegistering}>
-                  {isRegistering ? (
-                    <>
-                      <Spinner />
-                      Creating Account...
-                    </>
-                  ) : (
-                    'Create Account'
-                  )}
-                </button>
-              </form>
+
+                {/* One button for both modes, so it keeps focus when the form changes. */}
+                <p className={styles.line}>
+                  {isSignIn ? 'New to Milos?' : 'Already have an account?'}{' '}
+                  <button type="button" className={styles.link} onClick={() => onModeChange(isSignIn ? 'signup' : 'signin')} disabled={isBusy}>
+                    {isSignIn ? 'Create an account' : 'Sign in'}
+                  </button>
+                </p>
+              </>
             )}
-          </>
-        )}
-      </main>
+          </div>
+        </main>
+      </div>
     </div>
   )
 }
