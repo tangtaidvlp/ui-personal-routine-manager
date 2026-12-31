@@ -9,6 +9,6 @@ Rationale: F010, F012 under `specs/.done.*`.
 - `DailyTask` adds `completed: boolean | null` (null = untouched, shown done once ended; `utils/taskDone.ts`) to the routine task shape.
 
 ## Reset day (F012, `specs/.done.F012-make-reset-day-reset-to-default-routine/`)
-- Today only: `ConfirmDialog`, then `resetDailyRoutine` (server replaces the plan with a fresh copy of the default routine; weekend days use the Weekend routine if it has tasks) and `afterPlanChange`.
+- Today only: `ConfirmDialog`, then `resetDailyRoutine` (server replaces the plan with a fresh copy of the daily routine, on every day of the week) and `afterPlanChange`.
 - Disabled on past dates; not offered while the single board shows Reality; in Compare it acts on the plan.
 - F030: `TodoPanel` (`features/todo`) is passed to the board as `beside`: it sits under the tools row, left of the timeline or circle; the "To-do list" button at the left of the tools row opens and closes it (remembered per device; wide screens only, phones use the To-do tab). Neither shows while reflecting, on a past day or on an unplanned day. Its schedule, unschedule, finish and reopen run through `useDailyPlan().change`; `revision` rises each time a plan is shown and reloads the panel.

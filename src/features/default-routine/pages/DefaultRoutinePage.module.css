@@ -32,14 +32,3 @@
     margin-bottom: calc(-1 * var(--space-2));
   }
 }
-
-/* Phones: Weekday | Weekend takes its own row under the title. */
-@media (max-width: 760px) {
-  .page > :global(.page-header) {
-    flex-wrap: wrap;
-  }
-
-  .page > :global(.page-header) > :global(.page-header-start) {
-    flex-basis: 100%;
-  }
-}

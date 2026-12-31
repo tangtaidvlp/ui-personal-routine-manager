@@ -88,7 +88,7 @@
     gap: var(--space-2);
   }
 
-  /* "Ready to roll" stays at the right when the Weekday/Weekend switch is hidden. */
+  /* "Ready to roll" stays at the right. */
   .ready {
     margin-left: auto;
   }
@@ -107,8 +107,7 @@
   }
 
   .page[data-mobile-view='board'] .buddy,
-  .page[data-mobile-view='chat'] :global(.ob-canvas-card),
-  .page[data-mobile-view='chat'] .actions > [role='tablist'] {
+  .page[data-mobile-view='chat'] :global(.ob-canvas-card) {
     display: none;
   }
 

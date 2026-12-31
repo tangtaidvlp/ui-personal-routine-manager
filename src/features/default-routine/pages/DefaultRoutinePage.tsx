@@ -7,7 +7,7 @@ import { BOARD_VIEW_KEY, BOARD_VIEWS } from '../../../lib/devicePreference.ts'
 import styles from './DefaultRoutinePage.module.css'
 
 /**
- * Edit the Weekday/Weekend default routines after onboarding (US2, FR-012). Buddy is the app-wide
+ * Edit the daily routine after onboarding (US2, FR-012). Buddy is the app-wide
  * panel in the shell, told which routine is on screen. No "complete onboarding" step (FR-013).
  */
 function DefaultRoutinePage() {
@@ -16,8 +16,7 @@ function DefaultRoutinePage() {
 
   if (!user?.id) return null
 
-  // Laid out like Today: wide screens have Timeline/Circle in the header and Weekday/Weekend
-  // in the tools row; phones have them the other way round.
+  // As on Today: Timeline/Circle is in the header on wide screens, in the tools row on phones.
   const viewSwitch = <BoardViewSwitch value={boardView} onChange={setBoardView} />
 
   return (
@@ -25,12 +24,12 @@ function DefaultRoutinePage() {
       userId={user.id}
       className={styles.page}
       view={boardView}
-      renderToolbarStart={(switcher) => (isMobile ? viewSwitch : switcher)}
-      renderHeader={(switcher) => (
-        <PageHeader actions={isMobile ? switcher : viewSwitch}>
+      toolbarStart={isMobile ? viewSwitch : null}
+      header={
+        <PageHeader actions={isMobile ? null : viewSwitch}>
           <h1>Default routine</h1>
         </PageHeader>
-      )}
+      }
     />
   )
 }

@@ -17,7 +17,7 @@ export type RoutineTask = {
 export type DefaultRoutine = {
   id: string
   name?: string
-  routineType?: 'DAILY' | 'WEEKEND' // DAILY = weekday routine
+  routineType?: 'DAILY' | 'WEEKEND' // the UI only uses DAILY
   tasks: RoutineTask[]
   /** Palette id the next auto-assigned task gets; pre-selected in the create dialog. */
   nextColor?: string

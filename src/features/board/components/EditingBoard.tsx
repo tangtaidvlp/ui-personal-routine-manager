@@ -154,8 +154,7 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
     },
   })
 
-  // Without the live clock: open at 06:00, and again when another routine is shown
-  // (Weekday/Weekend switch). A save keeps the same id, so it doesn't move the board.
+  // Without the live clock: open at 06:00, and again when another routine is shown. A save keeps the same id, so it doesn't move the board.
   const boardHeightRef = useRef(boardHeightPx)
   const routineId = routine?.id
   useEffect(() => {

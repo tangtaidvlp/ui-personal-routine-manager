@@ -1,145 +1,86 @@
 import { useState, type ReactNode } from 'react'
 import EditingBoard from '../../board/components/EditingBoard.tsx'
 import RadialBoard from '../../radial-view/components/RadialBoard.tsx'
-import { RepeatIcon } from '../../../components/icons/index.ts'
 import type { BoardView } from '../../../lib/devicePreference.ts'
-import ConfirmDialog from '../../../components/ConfirmDialog.tsx'
 import TaskEditModal, { type TaskFormValue } from '../../board/components/TaskEditModal.tsx'
 import { useTaskCategories } from '../../task-category/hooks/useTaskCategories.ts'
 import { useBuddyPage } from '../../buddy-chat/utils/buddyPageStore.ts'
 import UndoNotices from '../../undo/components/UndoNotices.tsx'
 import { useUndoShortcuts } from '../../undo/hooks/useUndoShortcuts.ts'
-import { SCHEDULE_TABS, useDefaultRoutines, type DefaultRoutinesState } from '../hooks/useDefaultRoutines.ts'
+import { useDefaultRoutine } from '../hooks/useDefaultRoutine.ts'
 import type { RoutineTask } from '../types/routine.ts'
-import type { ScheduleTab } from '../utils/routineTypeForTab.ts'
 import { nextDefaultDraftTask } from '../../board/utils/draftTask.ts'
 import styles from './DefaultRoutineEditor.module.css'
-
-const TAB_LABEL: Record<ScheduleTab, string> = { weekday: 'Weekday', weekend: 'Weekend' }
-
-const BOARD_TITLE: Record<ScheduleTab, string> = {
-  weekday: 'Weekday Routine',
-  weekend: 'Weekend Routine',
-}
-
-const BOARD_NOTE: Record<ScheduleTab, string> = {
-  weekday: 'Every new weekday starts as a copy of this',
-  weekend: 'Every new weekend day starts as a copy of this',
-}
 
 type DefaultRoutineEditorProps = {
   userId: string | undefined
   /** Root element class (page layout); the root also carries `data-mobile-view`. */
   className: string
-  /** Header row; receives the Weekday/Weekend switch to place where the page wants it. */
-  renderHeader: (switcher: ReactNode) => ReactNode
+  header: ReactNode
   /** Extra banners under the routine error (onboarding: the "complete onboarding" error). */
   banner?: ReactNode
   /** Right-hand panel (onboarding: the Buddy chat). Omitted on the Default Routine page, where Buddy is the shell panel. */
-  renderAside?: (routines: DefaultRoutinesState) => ReactNode
+  aside?: ReactNode
   /** Board/chat swap on narrow screens (onboarding only). */
   mobileView?: 'board' | 'chat'
   /** F016: 'radial' shows the 24-hour circle instead of the timeline. Onboarding never passes it. */
   view?: BoardView
-  /** Left end of the board's tools row; receives the Weekday/Weekend switch. */
-  renderToolbarStart?: (switcher: ReactNode) => ReactNode
+  /** Left end of the board's tools row. */
+  toolbarStart?: ReactNode
   /** Anything else rendered inside the page root (footers, tour, slides). */
   children?: ReactNode
 }
 
-/**
- * Weekday/Weekend default routine editor: switch, error banner, board and task modal
- * (contracts/ui-shell.md "DefaultRoutineEditor"). Keeps the walkthrough targets
- * `schedule-switch`, `routine-board` and `add-task`.
- */
+/** Daily routine editor: error banner, board and task modal (contracts/ui-shell.md "DefaultRoutineEditor"). */
 function DefaultRoutineEditor({
   userId,
   className,
-  renderHeader,
+  header,
   banner,
-  renderAside,
+  aside,
   mobileView = 'board',
   view = 'vertical',
-  renderToolbarStart,
+  toolbarStart,
   children,
 }: DefaultRoutineEditorProps) {
-  const routines = useDefaultRoutines(userId)
-  const { categories: loadedCategories, status: categoryStatus, reload: reloadCategories } = useTaskCategories(userId)
-  // Only a loaded list is passed on: otherwise the dialog would offer just "No category" and a save would clear it.
-  const categories = categoryStatus === 'ready' ? loadedCategories : undefined
   const {
-    scheduleMode,
-    setScheduleMode,
-    activeRoutine,
-    isActiveLoaded,
+    routine,
     routineError,
-    refreshAll,
-    handleSaveError,
+    refreshRoutine,
     handleDeleteTask,
     submitTask,
     persistTaskChange,
-    copyWeekdayToWeekend,
     history,
     taskModalState,
     openCreateTaskModal,
     openEditTaskModal,
     closeTaskModal,
-  } = routines
-
+  } = useDefaultRoutine(userId)
+  const { categories: loadedCategories, status: categoryStatus, reload: reloadCategories } = useTaskCategories(userId)
+  // Only a loaded list is passed on: otherwise the dialog would offer just "No category" and a save would clear it.
+  const categories = categoryStatus === 'ready' ? loadedCategories : undefined
   // F022: Buddy is told which routine is on screen (`OTHER` until it has loaded).
-  useBuddyPage(activeRoutine?.id ? { kind: 'DEFAULT_ROUTINE', routineId: activeRoutine.id } : { kind: 'OTHER' })
+  useBuddyPage(routine?.id ? { kind: 'DEFAULT_ROUTINE', routineId: routine.id } : { kind: 'OTHER' })
 
-  // F012: Copy Weekday to Weekend, after a confirm.
-  const [copyConfirmOpen, setCopyConfirmOpen] = useState(false)
-  const [isCopying, setIsCopying] = useState(false)
   // F019: Push mode lives here so it stays on when switching Timeline and Circle.
   const [pushMode, setPushMode] = useState(false)
-
-  const handleConfirmCopy = async () => {
-    if (!userId) return
-    setIsCopying(true)
-    try {
-      await copyWeekdayToWeekend()
-    } catch (error) {
-      handleSaveError(error)
-    } finally {
-      setIsCopying(false)
-      setCopyConfirmOpen(false)
-    }
-  }
 
   useUndoShortcuts(history, true)
 
   const Board = view === 'radial' ? RadialBoard : EditingBoard
-  const canAddTask = Boolean(activeRoutine?.id)
-  const isEmpty = isActiveLoaded && (activeRoutine?.tasks?.length ?? 0) === 0
-
-  const switcher = (
-    <div className="ui-segmented" role="tablist" aria-label="Schedule type" data-tour="schedule-switch">
-      {SCHEDULE_TABS.map((tab) => (
-        <button
-          key={tab}
-          type="button"
-          role="tab"
-          aria-selected={scheduleMode === tab}
-          className={`ui-segmented-btn ${scheduleMode === tab ? 'active' : ''}`}
-          onClick={() => setScheduleMode(tab)}
-        >
-          {TAB_LABEL[tab]}
-        </button>
-      ))}
-    </div>
-  )
+  const canAddTask = Boolean(routine?.id)
+  // A loaded routine only: a failed load shows the error, not an empty state.
+  const isEmpty = canAddTask && (routine?.tasks?.length ?? 0) === 0
 
   return (
     <div className={className} data-mobile-view={mobileView} data-board-view={view}>
-      {renderHeader(switcher)}
+      {header}
 
       {routineError && (
         <div className="ob-banner-wrap">
           <div className={`alert alert-error ${styles.error}`} role="alert">
             <span>{routineError}</span>
-            <button type="button" className={styles.retry} onClick={refreshAll}>
+            <button type="button" className={styles.retry} onClick={() => void refreshRoutine()}>
               Retry
             </button>
           </div>
@@ -149,15 +90,15 @@ function DefaultRoutineEditor({
       {banner}
 
       <main className="ob-main">
-        <section className="ob-canvas-card" data-tour="routine-board">
+        <section className="ob-canvas-card">
           <p className={styles.note}>
-            {BOARD_NOTE[scheduleMode]}
+            Every new day starts as a copy of this
             {isEmpty ? ' · No tasks yet – tap an empty time, or use the … menu' : null}
           </p>
 
           <Board
-            label={BOARD_TITLE[scheduleMode]}
-            routine={activeRoutine}
+            label="Daily routine"
+            routine={routine}
             categories={categories}
             liveClock={false}
             pushMode={pushMode}
@@ -165,26 +106,20 @@ function DefaultRoutineEditor({
             onRequestCreateTask={openCreateTaskModal}
             onRequestEditTask={openEditTaskModal}
             onPersistTaskChange={persistTaskChange}
-            toolbarStart={renderToolbarStart?.(switcher)}
+            toolbarStart={toolbarStart}
             history={history}
             onAddTask={canAddTask ? () => openCreateTaskModal(nextDefaultDraftTask()) : undefined}
-            toolbarMenuActions={
-              <button type="button" onClick={() => setCopyConfirmOpen(true)} disabled={!userId || isCopying}>
-                <RepeatIcon size={20} />
-                Copy Weekday to Weekend
-              </button>
-            }
           />
         </section>
 
-        {renderAside?.(routines)}
+        {aside}
       </main>
 
       <TaskEditModal
         isOpen={Boolean(taskModalState)}
         mode={taskModalState?.mode ?? 'create'}
         draftTask={(taskModalState?.draft as TaskFormValue | undefined) ?? null}
-        tasks={activeRoutine?.tasks}
+        tasks={routine?.tasks}
         categories={categories}
         categoriesError={categoryStatus === 'error'}
         onRetryCategories={reloadCategories}
@@ -193,16 +128,6 @@ function DefaultRoutineEditor({
         // submitTask already reloaded the routine.
         onSaved={() => {}}
         onDeleteTask={handleDeleteTask}
-      />
-
-      <ConfirmDialog
-        isOpen={copyConfirmOpen}
-        message="Replace all Weekend tasks with a copy of your Weekday routine?"
-        confirmLabel="Copy"
-        loadingLabel="Copying..."
-        isLoading={isCopying}
-        onConfirm={handleConfirmCopy}
-        onCancel={() => setCopyConfirmOpen(false)}
       />
 
       <UndoNotices controls={history} />

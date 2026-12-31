@@ -1,5 +1,4 @@
 import { Link, Navigate } from 'react-router-dom'
-import { routineTypeForDate, routineTypeLabel } from '../../utils/routineTypeForDate.ts'
 import { ChevronRightIcon, DefaultAvatar } from '../icons/index.ts'
 import ThemeControl from '../ThemeControl.tsx'
 import { NAV_ENTRIES } from './navEntries.ts'
@@ -23,7 +22,6 @@ function MorePage() {
           <DefaultAvatar size={48} />
           <span className={styles.accountText}>
             <span className={styles.name}>{user?.name || user?.email || 'You'}</span>
-            <span className={styles.routine}>{routineTypeLabel(routineTypeForDate(new Date()))}</span>
           </span>
         </Link>
 

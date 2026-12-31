@@ -7,7 +7,7 @@ Timeline board, toolbar and task dialog, shared by Today, Default routine, Onboa
 
 ## Live clock (F010)
 - `liveClock` prop, default `true`; always real time (no Pause/Resume, no slider); `useBoardClock` refreshes when the tab turns visible.
-- `liveClock={false}` (setup screens): no now-line or current-task highlight; opens at 06:00, again on each Weekday/Weekend switch.
+- `liveClock={false}` (setup screens): no now-line or current-task highlight; opens at 06:00.
 - With the live clock (Today) the board scrolls to now once per mount; ticks, zoom, saves and date changes never move the view. Zoom keeps the top time in place in both modes.
 - Zoom is the one shared account setting `useBoardZoom()` (`features/settings/`).
 

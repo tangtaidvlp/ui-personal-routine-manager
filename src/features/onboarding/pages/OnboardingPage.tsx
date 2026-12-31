@@ -63,7 +63,7 @@ function OnboardingPage({ user, onComplete }: OnboardingPageProps) {
       userId={user?.id}
       className={styles.page}
       mobileView={mobileView}
-      renderHeader={(switcher) => (
+      header={
         <header className={styles.header}>
           <div className={styles.brand}>
             <MilosLogo size={32} />
@@ -74,13 +74,12 @@ function OnboardingPage({ user, onComplete }: OnboardingPageProps) {
             <ThemeControl variant="compact" />
           </div>
           <div className={styles.actions}>
-            {switcher}
             <button type="button" className={`ui-btn ui-btn-primary ${styles.ready}`} onClick={handleComplete} data-tour="finish">
               {isCompleting ? 'Saving...' : 'Ready to roll'}
             </button>
           </div>
         </header>
-      )}
+      }
       banner={
         completeError ? (
           <div className="ob-banner-wrap">
@@ -90,7 +89,7 @@ function OnboardingPage({ user, onComplete }: OnboardingPageProps) {
           </div>
         ) : null
       }
-      renderAside={() =>
+      aside={
         user?.id ? (
           <aside className={styles.buddy} aria-label="Buddy" data-tour="routine-buddy">
             <BuddyHeader />
