@@ -1,4 +1,6 @@
 .thread {
+  /* Contains the absolute "You:" / "Buddy:" labels; else they stretch the page below the app (B022). */
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow-y: auto;

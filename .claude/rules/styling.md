@@ -24,6 +24,8 @@ Plain CSS, no framework. System font, no web font. Token contract: `specs/.done.
 ## Rules
 - Values only from tokens. `src/styles/noRawColors.test.ts` scans everything outside `tokens.css`, `.module.css` included. Allowlist: brand logos in `AuthPage.tsx`, the `<input type="color">` default in `PaletteSwatches.tsx`.
 - `src/styles/contrast.test.ts` checks WCAG AA contrast of token pairs in both themes.
+- A scroll box that holds `.visually-hidden` text needs `position: relative`; else that text stretches the page (B022).
+- Full-height boxes use `100dvh`, never `100vh` (taller than the visible area on phones).
 - A component styles only its own elements, never a child's classes; pass a prop or `className`.
 - Variants use `data-*` attributes or props, not new global classes.
 - Promote a pattern to `base.css` as `.ui-*` only once a second feature needs it.
