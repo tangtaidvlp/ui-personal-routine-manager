@@ -192,7 +192,8 @@
 .progress {
   display: grid;
   flex: 1;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Equal thirds, but a name is never squeezed into the next (320px). */
+  grid-template-columns: repeat(3, minmax(max-content, 1fr));
   gap: 6px;
   min-width: 0;
   margin: 0;

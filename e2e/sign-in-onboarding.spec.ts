@@ -13,6 +13,8 @@ async function expectOutOfReach(control: Locator) {
 }
 
 async function expectAccessible(page: Page) {
+  // With reduced motion an inherited colour still crosses one near-instant transition per level: wait for the last.
+  await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'))
   const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze()
   expect(results.violations).toEqual([])
 }
