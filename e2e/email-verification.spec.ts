@@ -16,6 +16,12 @@ test('a wrong code shows a message and stays on the step', async ({ page }) => {
   await expect(codeForm(page).getByRole('alert')).toBeVisible()
   await expect(codeForm(page)).toBeVisible()
   await expect(page).toHaveURL(/#\/auth/)
+
+  // The wrong code can be selected and typed over.
+  const field = codeForm(page).getByLabel('6-digit code')
+  await field.press('ControlOrMeta+a')
+  await field.pressSequentially('246')
+  await expect(field).toHaveValue('246')
 })
 
 test('an unverified sign-in opens the code step, where the first code still works', async ({ page }) => {

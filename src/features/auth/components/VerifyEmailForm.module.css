@@ -28,23 +28,14 @@
   box-shadow: inset 0 0 0 1px var(--color-accent);
 }
 
-/* The one real field, invisible over the boxes. */
+/* The one real field over the boxes. Opacity, not transparent colours: a phone's autofill paints its own background. */
 .input {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: transparent;
-  caret-color: transparent;
+  opacity: 0;
   font-size: 16px;
-}
-
-.input::selection {
-  background: transparent;
-  color: transparent;
 }
 
 .sent {

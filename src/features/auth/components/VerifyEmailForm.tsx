@@ -68,9 +68,10 @@ function VerifyEmailForm({ email, isCodeJustSent, onVerify, onSendCode, onBack }
     if (!isBusy) changeCode(event.clipboardData.getData('text'))
   }
 
-  // The caret is invisible, so it stays at the end: typing and Backspace act on the last box.
+  // The caret is invisible, so it stays at the end: typing and Backspace act on the last box. Select-all still works.
   const keepCaretAtEnd = (event: SyntheticEvent<HTMLInputElement>) => {
     const input = event.currentTarget
+    if (input.selectionStart !== input.selectionEnd) return
     input.setSelectionRange(input.value.length, input.value.length)
   }
 
