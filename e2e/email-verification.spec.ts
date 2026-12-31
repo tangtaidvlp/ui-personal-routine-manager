@@ -11,7 +11,7 @@ test('a wrong code shows a message and stays on the step', async ({ page }) => {
   const code = await readVerificationCode(page, user.email)
 
   await codeForm(page).getByLabel('6-digit code').fill(code === '000000' ? '111111' : '000000')
-  await codeForm(page).getByRole('button', { name: 'Verify', exact: true }).click()
+  await codeForm(page).getByRole('button', { name: 'Verify email', exact: true }).click()
 
   await expect(codeForm(page).getByRole('alert')).toBeVisible()
   await expect(codeForm(page)).toBeVisible()
@@ -24,9 +24,9 @@ test('an unverified sign-in opens the code step, where the first code still work
   await page.reload()
 
   const form = page.getByRole('form', { name: 'Sign in' })
-  await form.getByLabel('Email Address').fill(user.email)
-  await form.getByLabel('Password').fill(user.password)
-  await form.getByRole('button', { name: 'Sign In', exact: true }).click()
+  await form.getByLabel('Email').fill(user.email)
+  await form.getByLabel('Password', { exact: true }).fill(user.password)
+  await form.getByRole('button', { name: 'Sign in', exact: true }).click()
   await expect(codeForm(page)).toContainText(`Enter the 6-digit code we sent to ${user.email}`)
 
   await verifyEmail(page, user)

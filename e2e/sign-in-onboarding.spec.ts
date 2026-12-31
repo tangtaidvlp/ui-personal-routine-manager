@@ -11,6 +11,19 @@ async function expectAccessible(page: Page) {
   expect(results.violations).toEqual([])
 }
 
+test('the three sign-in screens fit 320px without sideways scroll', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  const expectNoSidewaysScroll = () => expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+
+  await page.goto('#/auth')
+  await expectNoSidewaysScroll()
+  await page.getByRole('button', { name: 'Create an account' }).click()
+  await expectNoSidewaysScroll()
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await signUp(page, newTestUser())
+  await expectNoSidewaysScroll()
+})
+
 for (const scheme of ['light', 'dark'] as const) {
   for (const width of [1440, 390]) {
     test(`a new user signs up and sets up, without axe violations (${width}px, ${scheme})`, async ({ page }) => {
@@ -23,15 +36,17 @@ for (const scheme of ['light', 'dark'] as const) {
 
       // A failed sign-in shows the message and keeps what was typed.
       const form = page.getByRole('form', { name: 'Sign in' })
-      await form.getByLabel('Email Address').fill(user.email)
-      await form.getByLabel('Password').fill(user.password)
-      await form.getByRole('button', { name: 'Sign In' }).click()
+      await form.getByLabel('Email').fill(user.email)
+      await form.getByLabel('Password', { exact: true }).fill(user.password)
+      await form.getByRole('button', { name: 'Sign in' }).click()
       await expect(form.getByRole('alert')).toBeVisible()
-      await expect(form.getByLabel('Email Address')).toHaveValue(user.email)
+      await expect(form.getByLabel('Email')).toHaveValue(user.email)
       await expectAccessible(page)
 
-      await page.getByRole('group', { name: 'Account' }).getByRole('button', { name: 'Sign up' }).click()
+      await page.getByRole('button', { name: 'Create an account' }).click()
       await expectAccessible(page)
+      // signUp starts from the sign-in screen.
+      await page.getByRole('button', { name: 'Sign in' }).click()
 
       await signUp(page, user)
       await expectAccessible(page)
