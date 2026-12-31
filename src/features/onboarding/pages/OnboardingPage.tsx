@@ -1,24 +1,24 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ApiError } from '../../../lib/api.ts'
 import { completeOnboarding } from '../api/completeOnboarding.ts'
 import DefaultRoutineEditor from '../../default-routine/components/DefaultRoutineEditor.tsx'
 import BuddyChat from '../../buddy-chat/components/BuddyChat.tsx'
 import BuddyHeader from '../../buddy-chat/components/BuddyHeader.tsx'
-import { BuddyFace, MilosLogo } from '../../../components/icons/index.ts'
+import { BuddyFace, CalendarIcon } from '../../../components/icons/index.ts'
+import { MOBILE_QUERY } from '../../../components/layout/useSidebar.ts'
+import { useMediaQuery } from '../../../hooks/useMediaQuery.ts'
 import { goalProposalRenderer } from '../../personal-target/components/renderGoalProposal.tsx'
-import { useWalkthrough } from '../../walkthrough/hooks/useWalkthrough.ts'
-import IntroSlides from '../../walkthrough/components/IntroSlides.tsx'
-import GuidedTour from '../../walkthrough/components/GuidedTour.tsx'
-import HowItWorksButton from '../../walkthrough/components/HowItWorksButton.tsx'
-import type { SetupView } from '../../walkthrough/types/walkthrough.ts'
-import ThemeControl from '../../../components/ThemeControl.tsx'
+import SetupSteps from '../components/SetupSteps.tsx'
+import type { SetupStep } from '../content/setupSteps.ts'
 import type { AuthUser } from '../../../context/AuthContext.ts'
 import styles from './OnboardingPage.module.css'
 
 const renderProposal = goalProposalRenderer()
 
-const BUDDY_GREETING =
-  'Hi! I\'m Buddy. Tell me about your day, like "I wake up at 7:00 and work 9 to 5", and I\'ll build the routine. Or tap an empty time to add a task yourself.'
+const BUDDY_GREETING = ["Hi! I'm Buddy", "Tell me about your day. I'll set it up and bring it back every day"]
+const BUDDY_SUGGESTION = 'I wake up at 7:00 and work 9 to 5'
+/** The steps are a side panel from here up: three panels need the width. */
+const PANEL_QUERY = '(min-width: 1200px)'
 
 type OnboardingPageProps = {
   user: AuthUser
@@ -28,7 +28,25 @@ type OnboardingPageProps = {
 function OnboardingPage({ user, onComplete }: OnboardingPageProps) {
   const [isCompleting, setIsCompleting] = useState(false)
   const [completeError, setCompleteError] = useState<string | null>(null)
-  const [mobileView, setMobileView] = useState<SetupView>('board')
+  const [step, setStep] = useState<SetupStep | null>(1)
+  const letsGoRef = useRef<HTMLButtonElement>(null)
+  const [mobileView, setMobileView] = useState<'board' | 'chat'>('board')
+  const isPanel = useMediaQuery(PANEL_QUERY)
+  const isPhone = useMediaQuery(MOBILE_QUERY)
+
+  // Steps 1 and 2 keep one part bright: the board, then Buddy. A phone shows that part and dims only the bottom row.
+  const isGuiding = step === 1 || step === 2
+  const hasDimLayer = isGuiding && !isPhone
+
+  // The guiding is over: "Got it" is gone, so focus goes on to what is left to press.
+  useEffect(() => {
+    if (step === null) letsGoRef.current?.focus()
+  }, [step])
+
+  const goToStep = (nextStep: SetupStep | null) => {
+    setStep(nextStep)
+    setMobileView(nextStep === 2 ? 'chat' : 'board')
+  }
 
   const handleComplete = async () => {
     if (!user?.id) {
@@ -55,32 +73,45 @@ function OnboardingPage({ user, onComplete }: OnboardingPageProps) {
     }
   }
 
-  // Opens on every visit while onboarding is unfinished: App.tsx routes those users here (spec FR-001).
-  const walkthrough = useWalkthrough({ autoOpen: 'onboarding' })
+  const viewSwitch = (
+    <div className="ui-segmented" role="group" aria-label="Setup view">
+      <button type="button" className={`ui-segmented-btn ${styles.view}`} aria-pressed={mobileView === 'board'} onClick={() => setMobileView('board')}>
+        <CalendarIcon size={18} />
+        Schedule
+      </button>
+      <button type="button" className={`ui-segmented-btn ${styles.view}`} aria-pressed={mobileView === 'chat'} onClick={() => setMobileView('chat')}>
+        <BuddyFace size={24} />
+        Buddy
+      </button>
+    </div>
+  )
 
   return (
     <DefaultRoutineEditor
       userId={user?.id}
-      className={styles.page}
+      className={[styles.page, hasDimLayer && styles.guiding, hasDimLayer && (step === 1 ? styles.onBoard : styles.onBuddy)]
+        .filter(Boolean)
+        .join(' ')}
       mobileView={mobileView}
-      renderHeader={(switcher) => (
-        <header className={styles.header}>
-          <div className={styles.brand}>
-            <MilosLogo size={32} />
-            <span className={styles.name}>Milos</span>
+      isBoardInert={hasDimLayer && step === 2}
+      isToolbarDimmed={isPhone && isGuiding}
+      toolbarStart={isPhone ? viewSwitch : null}
+      header={
+        <div className={styles.steps}>
+          <SetupSteps step={step} isPanel={isPanel} onStepChange={goToStep} />
+        </div>
+      }
+      cardHeader={
+        <header className={styles.cardHeader}>
+          <div>
+            <h2 className={styles.cardTitle}>Daily routine</h2>
+            {isPhone ? null : <p className={styles.cardNote}>Buddy brings this back every day</p>}
           </div>
-          <div className={styles.help}>
-            <HowItWorksButton onClick={() => walkthrough.open('onboarding')} />
-            <ThemeControl variant="compact" />
-          </div>
-          <div className={styles.actions}>
-            {switcher}
-            <button type="button" className={`ui-btn ui-btn-primary ${styles.ready}`} onClick={handleComplete} data-tour="finish">
-              {isCompleting ? 'Saving...' : 'Ready to roll'}
-            </button>
-          </div>
+          <button ref={letsGoRef} type="button" className="ui-btn ui-btn-primary" onClick={handleComplete}>
+            {isCompleting ? 'Saving...' : "Let's go"}
+          </button>
         </header>
-      )}
+      }
       banner={
         completeError ? (
           <div className="ob-banner-wrap">
@@ -90,36 +121,21 @@ function OnboardingPage({ user, onComplete }: OnboardingPageProps) {
           </div>
         ) : null
       }
-      renderAside={() =>
+      aside={
         user?.id ? (
-          <aside className={styles.buddy} aria-label="Buddy" data-tour="routine-buddy">
-            <BuddyHeader />
-            <BuddyChat userId={user.id} greeting={BUDDY_GREETING} renderProposal={renderProposal} />
+          <aside className={styles.buddy} aria-label="Buddy" inert={hasDimLayer && step === 1}>
+            {isPhone ? null : <BuddyHeader />}
+            <BuddyChat userId={user.id} greeting={BUDDY_GREETING} suggestion={BUDDY_SUGGESTION} renderProposal={renderProposal} />
+            {isPhone ? (
+              <div className={styles.viewRow} inert={isGuiding} data-dimmed={isGuiding || undefined}>
+                {viewSwitch}
+              </div>
+            ) : null}
           </aside>
         ) : null
       }
     >
-      <footer className={styles.account}>Planning for {user?.email || 'your account'}</footer>
-
-      <div className={styles.views}>
-        <div className="ui-segmented" role="group" aria-label="Setup view">
-          <button type="button" className="ui-segmented-btn" aria-pressed={mobileView === 'board'} onClick={() => setMobileView('board')}>
-            Schedule
-          </button>
-          <button type="button" className={`ui-segmented-btn ${styles.viewBuddy}`} aria-pressed={mobileView === 'chat'} onClick={() => setMobileView('chat')}>
-            <BuddyFace size={20} />
-            Buddy
-          </button>
-        </div>
-      </div>
-
-      <IntroSlides state={walkthrough.state} dispatch={walkthrough.dispatch} />
-      <GuidedTour
-        state={walkthrough.state}
-        dispatch={walkthrough.dispatch}
-        mobileView={mobileView}
-        onMobileViewChange={setMobileView}
-      />
+      {hasDimLayer ? <div className={styles.dim} aria-hidden="true" onClick={() => goToStep(step === 1 ? 2 : 3)} /> : null}
     </DefaultRoutineEditor>
   )
 }

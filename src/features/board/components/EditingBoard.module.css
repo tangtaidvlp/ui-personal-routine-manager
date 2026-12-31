@@ -74,6 +74,50 @@
   z-index: 2;
 }
 
+/* F045: the invitation on an empty setup board, in the task layer at 07:00. */
+.firstTask {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  overflow: hidden;
+  padding: 0 var(--space-4);
+  border: 1.5px dashed color-mix(in srgb, var(--color-accent) 55%, transparent);
+  border-radius: var(--radius-task);
+  background: color-mix(in srgb, var(--color-accent-soft) 65%, var(--color-bg-surface));
+  color: var(--color-accent-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.firstTaskIcon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+}
+
+.firstTaskText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--font-size-sm);
+  line-height: 18px;
+}
+
+.firstTaskText strong {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: 20px;
+}
+
 /* Under the tasks, so they cover it. */
 .nowLine {
   position: absolute;

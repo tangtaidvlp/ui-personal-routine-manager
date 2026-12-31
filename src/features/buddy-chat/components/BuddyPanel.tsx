@@ -109,7 +109,7 @@ function BuddyPanel({ userId, open, onOpenChange, auto = false, isMobile = false
       )}
       {everOpened.current
         ? createPortal(
-            <BuddyChat userId={userId} greeting={GREETING} renderProposal={renderProposal} renderTodoDeletion={renderTodoDeletion} inputRef={inputRef} />,
+            <BuddyChat userId={userId} greeting={[GREETING]} renderProposal={renderProposal} renderTodoDeletion={renderTodoDeletion} inputRef={inputRef} />,
             chatHost,
           )
         : null}

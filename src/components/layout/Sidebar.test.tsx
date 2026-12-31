@@ -9,31 +9,27 @@ import Sidebar from './Sidebar.tsx'
 const PAGES = ['Today', 'To-do', 'Default routine', 'Personal setting', 'Lessons', 'Analytics']
 
 function renderSidebar(props: Partial<Parameters<typeof Sidebar>[0]> = {}, path = '/today') {
-  const onReplayTour = vi.fn()
   render(
     <MemoryRouter initialEntries={[path]}>
       <Sidebar
         user={{ id: 'u1', email: 'tom@example.com', name: 'Tommy' }}
         isCollapsed={false}
         onToggleCollapsed={vi.fn()}
-        onReplayTour={onReplayTour}
         {...props}
       />
     </MemoryRouter>,
   )
-  return { onReplayTour, account: screen.getByRole('button', { name: /^Account:/ }) }
+  return { account: screen.getByRole('button', { name: /^Account:/ }) }
 }
 
 describe.each([false, true])('Sidebar (folded: %s)', (isCollapsed) => {
   it('offers every page, the theme switch and the account menu', async () => {
-    const { account, onReplayTour } = renderSidebar({ isCollapsed })
+    const { account } = renderSidebar({ isCollapsed })
     for (const name of PAGES) expect(screen.getByRole('link', { name })).toBeInTheDocument()
     expect(screen.getByRole('radiogroup', { name: 'Theme' })).toBeInTheDocument()
 
     await userEvent.click(account)
     expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('href', '/profile')
-    await userEvent.click(screen.getByRole('button', { name: 'Replay tour' }))
-    expect(onReplayTour).toHaveBeenCalledOnce()
   })
 
   it('marks the current page for screen readers', () => {

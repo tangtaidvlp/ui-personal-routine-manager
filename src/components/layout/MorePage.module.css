@@ -28,11 +28,6 @@
   font-weight: var(--font-weight-semibold);
 }
 
-.routine {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-}
-
 .group {
   padding: var(--space-2) 6px;
   border-bottom: var(--space-2) solid var(--color-bg-app);
@@ -52,10 +47,6 @@
   font-size: 16px;
   text-align: left;
   text-decoration: none;
-}
-
-button.row {
-  cursor: pointer;
 }
 
 .rowIcon {

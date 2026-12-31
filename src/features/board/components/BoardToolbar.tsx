@@ -24,6 +24,8 @@ type BoardToolbarProps = {
   menuActions?: ReactNode
   /** Default true (F016): false leaves out zoom, which only acts on the timeline (radial view). */
   showZoom?: boolean
+  /** Greys the row under a dark layer (F045); the caller makes it inert. */
+  isDimmed?: boolean
 }
 
 /**
@@ -42,6 +44,7 @@ function BoardToolbar({
   onAddTask,
   menuActions = null,
   showZoom = true,
+  isDimmed = false,
 }: BoardToolbarProps) {
   const isPhone = useMediaQuery(MOBILE_QUERY)
 
@@ -54,7 +57,7 @@ function BoardToolbar({
 
   return (
     <>
-      <div className={styles.toolbar} role="group" aria-label="Timeline controls">
+      <div className={styles.toolbar} role="group" aria-label="Timeline controls" data-dimmed={isDimmed || undefined}>
         <div className={styles.row} data-has-actions={actions ? '' : undefined}>
           {start}
           <div className={styles.end}>

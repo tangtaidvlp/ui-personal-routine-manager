@@ -9,16 +9,6 @@ export function newTestUser(): TestUser {
   return { name: `E2E ${tag}`, email: `e2e-${tag}@example.com`, password: 'Passw0rd!e2e' }
 }
 
-/** Closes the intro slides / guided tour if they are showing. */
-export async function dismissWalkthrough(page: Page) {
-  for (const name of ['Skip', 'Got it']) {
-    const button = page.getByRole('button', { name, exact: true })
-    if (await button.isVisible().catch(() => false)) {
-      await button.click()
-    }
-  }
-}
-
 /** The local test inbox the backend sends to. */
 const MAILPIT_URL = process.env.E2E_MAILPIT_URL ?? 'http://localhost:8025'
 
@@ -82,9 +72,8 @@ export async function signUpAndOnboard(page: Page, user: TestUser, options: { ke
   await signUp(page, user)
   await verifyEmail(page, user)
   await expect(page).toHaveURL(/#\/onboarding/)
-  await dismissWalkthrough(page)
   const checkIn = page.waitForResponse((response) => response.url().includes('/buddy/check-in'))
-  await page.getByRole('button', { name: 'Ready to roll' }).click()
+  await page.getByRole('button', { name: "Let's go" }).click()
   await expect(page).toHaveURL(/#\/today/)
   const posted = ((await (await checkIn).json()) as { posted?: boolean }).posted === true
   // Wide screens open Buddy by default (F024); a phone only opens it for the check-in. Tests start with it hidden.

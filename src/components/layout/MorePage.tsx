@@ -1,5 +1,4 @@
 import { Link, Navigate } from 'react-router-dom'
-import { routineTypeForDate, routineTypeLabel } from '../../utils/routineTypeForDate.ts'
 import { ChevronRightIcon, DefaultAvatar } from '../icons/index.ts'
 import ThemeControl from '../ThemeControl.tsx'
 import { NAV_ENTRIES } from './navEntries.ts'
@@ -9,7 +8,7 @@ import styles from './MorePage.module.css'
 
 /** Phone "More" tab: the account and everything that isn't on the tab bar. */
 function MorePage() {
-  const { user, isMobile, onReplayTour } = useShellContext()
+  const { user, isMobile } = useShellContext()
   // Wide screens have all of this in the sidebar.
   if (!isMobile) return <Navigate to="/today" replace />
 
@@ -23,7 +22,6 @@ function MorePage() {
           <DefaultAvatar size={48} />
           <span className={styles.accountText}>
             <span className={styles.name}>{user?.name || user?.email || 'You'}</span>
-            <span className={styles.routine}>{routineTypeLabel(routineTypeForDate(new Date()))}</span>
           </span>
         </Link>
 
@@ -44,9 +42,6 @@ function MorePage() {
               <ThemeControl variant="sidebar" />
             </div>
           </div>
-          <button type="button" className={styles.row} onClick={onReplayTour}>
-            Replay tour
-          </button>
         </div>
       </div>
     </>

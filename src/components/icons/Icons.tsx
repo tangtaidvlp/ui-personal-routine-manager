@@ -286,14 +286,6 @@ export function ChevronsUpDownIcon(props: IconProps) {
   )
 }
 
-export function PlayCircleIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM10.5 9l4.5 3-4.5 3z" />
-    </Icon>
-  )
-}
-
 export function UserIcon(props: IconProps) {
   return (
     <Icon {...props}>

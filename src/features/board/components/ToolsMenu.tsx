@@ -26,8 +26,6 @@ type ToolsMenuProps = {
 function ToolsMenu({ history, showZoom, onAddTask, pageActions, onResetDay, resetDisabled }: ToolsMenuProps) {
   const isPhone = useMediaQuery(MOBILE_QUERY)
   const [isCardOpen, setIsCardOpen] = useState(false)
-  // The guided tour's "add a task" step points here (`data-tour`).
-  const tourId = onAddTask ? 'add-task' : undefined
   const narrowOnly = isPhone ? undefined : styles.narrowOnly
 
   const items = (
@@ -59,7 +57,7 @@ function ToolsMenu({ history, showZoom, onAddTask, pageActions, onResetDay, rese
 
   if (!isPhone) {
     return (
-      <MenuButton label="More" content={<MoreIcon size={20} />} align="end" className={boxStyles.tool} tourId={tourId}>
+      <MenuButton label="More" content={<MoreIcon size={20} />} align="end" className={boxStyles.tool}>
         {items}
       </MenuButton>
     )
@@ -78,7 +76,6 @@ function ToolsMenu({ history, showZoom, onAddTask, pageActions, onResetDay, rese
         aria-label="More"
         aria-haspopup="dialog"
         aria-expanded={isCardOpen}
-        data-tour={tourId}
         onClick={() => setIsCardOpen(true)}
       >
         <MoreIcon size={20} />

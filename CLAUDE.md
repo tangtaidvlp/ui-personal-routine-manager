@@ -57,10 +57,9 @@ Visual polish is checked by hand with the feature's `quickstart.md`.
 - Every HTTP call goes through `apiRequest` (`src/lib/api.ts`) in a feature's `api/` module, with the full path (`/api/v1/...`, `/api/routine-manager/...`). Errors are `ApiError` (`status`, backend `message`; network failure = status 0).
 - `apiRequest` sends `credentials: 'include'` and `Authorization: Bearer` from the in-memory token (`setAccessToken()`; a per-call `token` overrides). A 401 on a non-`/auth/` call triggers one shared refresh, then one retry. Every call sends `X-Correlation-Id` (new UUID per call; skipped on a non-secure LAN http origin, where the backend makes one); the backend logs with it. In prod the 401 retry can show a different id; match it by user id and time.
 - Page handlers passed to boards (`onPersistTaskChange` etc.) must resolve only after reloading the routine; the board stays locked until then.
-- Every plan or routine change in `useDailyPlan` / `useDefaultRoutines` goes through the `change()` helper so undo records it (`features/undo/CLAUDE.md`).
+- Every plan or routine change in `useDailyPlan` / `useDefaultRoutine` goes through the `change()` helper so undo records it (`features/undo/CLAUDE.md`).
 - Pages register with `useBuddyPage(page)` and react to Buddy edits with `useBuddyChanges` (`features/buddy-chat/CLAUDE.md`).
 - Always use `durationMinutes`, never `endTime − startTime` (overnight tasks end "earlier"). Never send `endTime` in requests; the server computes it.
-- Search for `data-tour=` before renaming or restructuring setup-screen elements: the walkthrough finds its targets by them.
 - `BoardProps` (`features/board/types/board.ts`) is the one contract `EditingBoard` and `RadialBoard` both implement; a prop a board ignores is still declared there.
 
 ## Mirrors the backend repo (`../ms-personal-routine-manager`): change both
@@ -71,7 +70,6 @@ Visual polish is checked by hand with the feature's `quickstart.md`.
 - `todo/utils/todoRules.ts` ↔ the backend to-do rules (same messages); the open to-do cap comes from the API (`limit`).
 - `board/utils/overlapCap.ts` (max 3 tasks at one minute) ↔ the API's 409.
 - `buddy-chat/utils/buddyReply.ts` ↔ the `BuddyMessageResponse` shape; `buddy-chat/types/buddyPage.ts` (`BuddyPage`, `BuddyChange`) ↔ the F022 contract.
-- `src/utils/routineTypeForDate.ts` ↔ `DefaultRoutineService` weekday/weekend rule.
 - `reflection/types/reflection.ts` ↔ `specs/.done.F007-reflection/contracts/reflection-api.md`.
 
 ## Dev server

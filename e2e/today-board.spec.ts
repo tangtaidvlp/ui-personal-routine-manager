@@ -246,8 +246,7 @@ test('today board: Reset day replaces the day with the default routine after con
   await page.setViewportSize({ width: 1600, height: 900 })
   await registerAndOnboard(page)
 
-  // Give the Weekday routine one task and copy it to the Weekend, so Today resets to it on any day
-  // of the week. Today was already created from the empty routine.
+  // Give the daily routine one task. Today was already created from the empty routine.
   await page.goto('#/default-routine')
   const routineCard = page.locator('.ob-canvas-card')
   // No Reset day on setup boards (FR-009).
@@ -261,14 +260,9 @@ test('today board: Reset day replaces the day with the default routine after con
   await dialog.locator('button[type="submit"]').click()
   await expect(dialog).toBeHidden()
 
-  // Copy Weekday to Weekend (US2): confirm, then the Weekend tab shows the Weekday task.
-  await routineCard.getByRole('button', { name: 'More', exact: true }).click()
-  await routineCard.getByRole('button', { name: 'Copy Weekday to Weekend' }).click()
-  const copyConfirm = page.getByRole('alertdialog')
-  await copyConfirm.getByRole('button', { name: 'Copy' }).click()
-  await expect(copyConfirm).toBeHidden()
-  await page.getByRole('tab', { name: 'Weekend' }).click()
   await expect(routineCard.getByText('Template walk').first()).toBeVisible()
+  // A routine is a template: nothing in it can be done (F045).
+  await expect(routineCard.getByRole('button', { name: 'Mark as done' })).toHaveCount(0)
 
   await page.goto('#/today')
   const board = page.locator('.dr-canvas-card')
@@ -292,7 +286,7 @@ test('today board: Reset day replaces the day with the default routine after con
   await expect(more).toBeFocused()
   await expect(board.getByText('Day only', { exact: true })).toBeVisible()
 
-  // Confirm: the day becomes the Weekday routine, also after a reload.
+  // Confirm: the day becomes the daily routine, also after a reload.
   await more.click()
   await resetButton.click()
   await confirm.getByRole('button', { name: 'Reset day' }).click()

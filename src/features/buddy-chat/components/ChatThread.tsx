@@ -24,6 +24,8 @@ type ChatThreadProps = {
   onLoadOlder: () => void
   renderProposal?: (proposal: GoalProposal) => ReactNode
   renderTodoDeletion?: (todos: TodoDeletion[]) => ReactNode
+  /** Under the last message. */
+  footer?: ReactNode
 }
 
 function Face() {
@@ -31,7 +33,7 @@ function Face() {
 }
 
 /** The conversation as a messenger draws it: grouped bubbles, time labels, typing dots. */
-function ChatThread({ messages, history, isSending, threadRef, onScroll, onLoadOlder, renderProposal, renderTodoDeletion }: ChatThreadProps) {
+function ChatThread({ messages, history, isSending, threadRef, onScroll, onLoadOlder, renderProposal, renderTodoDeletion, footer }: ChatThreadProps) {
   const isAtBottomRef = useRef(true)
 
   // The thread changes height when the card opens or the keyboard comes up: a reader at the end stays there.
@@ -99,6 +101,7 @@ function ChatThread({ messages, history, isSending, threadRef, onScroll, onLoadO
             </div>
           )
         })}
+        {footer}
         {isSending && (
           <div className={styles.typing} role="status" aria-label="Buddy is typing">
             <Face />

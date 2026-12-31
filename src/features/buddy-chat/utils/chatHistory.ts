@@ -24,7 +24,7 @@ export function toChatItems(messages: ChatHistoryMessage[]): ChatItem[] {
 }
 
 /**
- * Insert older stored messages after the leading items without a seq (the greeting)
+ * Insert older stored messages after the greeting bubbles (Buddy's, no seq, no time)
  * and before everything else, skipping seqs already shown. Live bubbles stay last.
  */
 export function prependOlder(current: ChatItem[], older: ChatItem[]): ChatItem[] {
@@ -35,9 +35,8 @@ export function prependOlder(current: ChatItem[], older: ChatItem[]): ChatItem[]
   if (fresh.length === 0) return current
 
   let head = 0
-  while (head < current.length && current[head].seq === undefined) head += 1
-  // No stored messages yet: keep the greeting(s) first, live bubbles after the history.
-  if (head === current.length) head = Math.min(1, current.length)
+  const isGreeting = (item: ChatItem) => item.role === 'bot' && item.seq === undefined && !item.sentAt
+  while (head < current.length && isGreeting(current[head])) head += 1
   return [...current.slice(0, head), ...fresh, ...current.slice(head)]
 }
 

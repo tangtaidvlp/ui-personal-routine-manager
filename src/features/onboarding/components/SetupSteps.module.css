@@ -1,0 +1,236 @@
+/* F045: the blue panel (from 1200px) or bar. White-on-accent text throughout, so dark passes AA too. */
+.panel,
+.bar {
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+}
+
+.panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-6);
+  border-radius: var(--radius-xl);
+}
+
+/* Above the page's dark layer. */
+.bar {
+  position: relative;
+  z-index: 4;
+  flex: 1;
+  min-width: 0;
+  padding: 14px var(--space-4) var(--space-4);
+  border-radius: var(--radius-xl);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.logo {
+  display: flex;
+  padding: 2px;
+  border-radius: var(--radius-md);
+  background: var(--color-art-white);
+}
+
+.name {
+  margin: 0 auto 0 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.heading {
+  margin: 28px 0 0;
+  font-size: 26px;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+}
+
+.lead {
+  margin: 6px 0 0;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  padding: 0 14px;
+}
+
+.back {
+  border: none;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* The current step: a card, above the page's dark layer. */
+.current {
+  position: relative;
+  z-index: 4;
+  padding: var(--space-4) 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+}
+
+.number {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  margin-top: 3px;
+  border-radius: 50%;
+  color: var(--color-step-ink);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.number[data-step='1'],
+.progress li[data-step='1'][data-reached]::before {
+  background: var(--color-step-1);
+}
+
+.number[data-step='2'],
+.progress li[data-step='2'][data-reached]::before {
+  background: var(--color-step-2);
+}
+
+.number[data-step='3'],
+.progress li[data-step='3'][data-reached]::before {
+  background: var(--color-step-3);
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  line-height: 22px;
+}
+
+.text {
+  font-size: var(--font-size-base);
+  line-height: 20px;
+}
+
+.current .text {
+  color: var(--color-text-secondary);
+}
+
+.next {
+  align-self: flex-start;
+  margin-top: var(--space-3);
+  padding: 0 var(--space-5);
+}
+
+.theme {
+  display: flex;
+  margin-top: auto;
+  padding-top: var(--space-5);
+}
+
+/* ── Bar ── */
+
+.now {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-top: 14px;
+  border-radius: var(--radius-sm);
+}
+
+.now .number {
+  width: 40px;
+  height: 40px;
+  margin-top: 0;
+}
+
+.nowTitle {
+  margin: 0;
+  font-size: 20px;
+  font-weight: var(--font-weight-bold);
+  line-height: 24px;
+}
+
+.nowText {
+  margin: 2px 0 0;
+  font-size: var(--font-size-base);
+  line-height: 20px;
+}
+
+.progressRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.progress {
+  display: grid;
+  flex: 1;
+  /* Equal thirds, but a name is never squeezed into the next (320px). */
+  grid-template-columns: repeat(3, minmax(max-content, 1fr));
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-xs);
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.progress li::before {
+  content: '';
+  display: block;
+  height: 6px;
+  margin-bottom: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--color-text-on-accent) 35%, transparent);
+}
+
+.progress li[aria-current] {
+  font-weight: var(--font-weight-bold);
+}
+
+.barNext,
+.barNext:hover:not(:disabled) {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 var(--space-5);
+  border-color: var(--color-text-on-accent);
+  background: var(--color-text-on-accent);
+  color: var(--color-accent);
+  font-weight: var(--font-weight-bold);
+}
+
+@media (max-width: 760px) {
+  .bar {
+    padding-top: calc(14px + env(safe-area-inset-top));
+    border-radius: 0;
+  }
+}

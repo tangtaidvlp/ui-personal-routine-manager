@@ -8,7 +8,7 @@ function renderMenu(onPick = vi.fn()) {
   render(
     <>
       <MenuButton label="Account" content="Tom">
-        <button type="button" onClick={onPick}>Replay tour</button>
+        <button type="button" onClick={onPick}>Item</button>
       </MenuButton>
       <p>outside</p>
     </>,
@@ -16,7 +16,7 @@ function renderMenu(onPick = vi.fn()) {
   return { onPick, trigger: screen.getByRole('button', { name: 'Account' }) }
 }
 
-const item = () => screen.queryByRole('button', { name: 'Replay tour' })
+const item = () => screen.queryByRole('button', { name: 'Item' })
 
 describe('MenuButton', () => {
   it('opens and closes from its button', async () => {
@@ -49,7 +49,7 @@ describe('MenuButton', () => {
   it('runs the picked item and closes', async () => {
     const { trigger, onPick } = renderMenu()
     await userEvent.click(trigger)
-    await userEvent.click(screen.getByRole('button', { name: 'Replay tour' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Item' }))
     expect(onPick).toHaveBeenCalledOnce()
     expect(item()).not.toBeInTheDocument()
   })

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { dismissWalkthrough, registerAndOnboard, signIn } from './helpers.ts'
+import { registerAndOnboard, signIn } from './helpers.ts'
 
 /** F006 US1: settings stay as the user left them (quickstart scenarios 1–3). */
 test('theme and shared board zoom survive a reload and follow the user to another device', async ({ page, browser }) => {
@@ -25,7 +25,6 @@ test('theme and shared board zoom survive a reload and follow the user to anothe
   await page.reload()
   await expect(zoomLabel).toHaveText('150%')
   await page.goto('#/default-routine')
-  await dismissWalkthrough(page)
   await expect(zoomLabel.first()).toHaveText('150%')
 
   // 3. A second device (fresh browser context, empty storage) gets the same settings

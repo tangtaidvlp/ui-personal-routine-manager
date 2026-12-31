@@ -34,7 +34,7 @@ const step = (label: string, changes: UndoStep['changes']): UndoStep => ({ label
 describe('undoKey', () => {
   it('joins user, scope and routine', () => {
     expect(undoKey('u1', 'daily', '2026-03-01')).toBe('u1:daily:2026-03-01')
-    expect(undoKey('u1', 'default', 'weekend')).toBe('u1:default:weekend')
+    expect(undoKey('u1', 'default', 'daily')).toBe('u1:default:daily')
   })
 })
 

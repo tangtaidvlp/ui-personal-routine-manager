@@ -7,7 +7,7 @@ Timeline board, toolbar and task dialog, shared by Today, Default routine, Onboa
 
 ## Live clock (F010)
 - `liveClock` prop, default `true`; always real time (no Pause/Resume, no slider); `useBoardClock` refreshes when the tab turns visible.
-- `liveClock={false}` (setup screens): no now-line or current-task highlight; opens at 06:00, again on each Weekday/Weekend switch.
+- `liveClock={false}` (setup screens): no now-line or current-task highlight; opens at 06:00.
 - With the live clock (Today) the board scrolls to now once per mount; ticks, zoom, saves and date changes never move the view. Zoom keeps the top time in place in both modes.
 - Zoom is the one shared account setting `useBoardZoom()` (`features/settings/`).
 
@@ -34,7 +34,7 @@ Timeline board, toolbar and task dialog, shared by Today, Default routine, Onboa
 - Above the timeline on wide screens, under it on phones (≤ 760px), where the box holds only Push mode and "More".
 - "More": Add a task (`onAddTask`), page items (`toolbarMenuActions`: plain buttons), Reset day (only with `onResetDay`). Wide: `MenuButton`; phones: `PhoneCard` that also holds Undo, Redo and zoom (zoom keeps it open).
 - Narrow wide-screen row (container query `board-toolbar`): the Push label hides first (540px; 660px with `actions`), then Undo/Redo and zoom move into "More" (440px; same width in both module files).
-- `showZoom={false}` hides zoom (Circle view). The "More" button carries `data-tour="add-task"` when it offers Add a task.
+- `showZoom={false}` hides zoom (Circle view).
 - The container query traps fixed elements: render notices outside the toolbar.
 - `.ob-board-scroll` uses `isolation: isolate` so board layers stay under an open menu.
 
@@ -81,3 +81,4 @@ Timeline board, toolbar and task dialog, shared by Today, Default routine, Onboa
 ## To-do blocks (F030)
 - `dropDraft` (Timeline only): while set, the track accepts a native drag of type `TASK_DRAFT_DRAG_TYPE`, showing a ghost; start = `utils/dropStart.ts` (5-minute snap, ends by 24:00). Ignored while a save is pending.
 - A task with `todoId`: `TaskEditModal` links to `/todos?open=<id>` (no mark on the card).
+- F045 setup screens: `firstTaskCard` puts "Add your first task" at 07:00 while the routine has no tasks; `isToolbarDimmed` makes the tools row inert and dimmed. The Circle ignores both.
