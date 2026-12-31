@@ -19,7 +19,7 @@
   padding: var(--space-1) var(--space-4);
   border: 0;
   border-radius: var(--radius-md);
-  background: var(--task-bg-light, color-mix(in srgb, var(--accent) 14%, var(--color-bg-surface)));
+  background: var(--task-bg-light, color-mix(in srgb, var(--accent) 17%, var(--color-bg-surface)));
   color: var(--color-text-primary);
   font: inherit;
   font-size: var(--font-size-base);
@@ -29,7 +29,7 @@
 
 :root[data-theme='dark'] .category {
   --accent: var(--task-accent-dark, var(--color-border-strong));
-  background: var(--task-bg-dark, color-mix(in srgb, var(--accent) 24%, var(--color-bg-surface)));
+  background: var(--task-bg-dark, color-mix(in srgb, var(--accent) 29%, var(--color-bg-surface)));
 }
 
 button.add {

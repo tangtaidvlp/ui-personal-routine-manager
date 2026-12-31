@@ -2,7 +2,6 @@ import type { CSSProperties, MouseEvent, PointerEvent, Ref } from 'react'
 import { CheckIcon } from '../../../components/icons/index.ts'
 import type { BoardTask } from '../types/board.ts'
 import type { DragChange } from '../utils/dragPreview.ts'
-import { needsInkTick } from '../../palette/utils/taskColor.ts'
 import { taskTimeText, type TaskLayout } from '../utils/taskCard.ts'
 import type { TaskSegment } from '../utils/taskSegments.ts'
 import styles from './TaskBlock.module.css'
@@ -22,7 +21,7 @@ type TaskBlockProps = {
   isBlocked: boolean
   isToggling: boolean
   /** Position, plus the task's colour variables (`resolveTaskColor`). */
-  style: CSSProperties & { '--task-accent-light'?: string; '--task-accent-dark'?: string }
+  style: CSSProperties
   /** Keyboard "open"; pointer taps are told apart from drags by the board. */
   onOpen: () => void
   onPress: (event: PointerEvent<HTMLElement>, mode: DragChange['mode']) => void
@@ -32,12 +31,6 @@ type TaskBlockProps = {
   /** Absent = no "Mark as done" circle. */
   onToggleDone?: (event: MouseEvent) => void
   hasResizeHandle: boolean
-}
-
-/** Unresolved colours use the neutral grey accent: light in the light theme, dark in the dark one. */
-const tickOn = (accent: string | undefined, fallback: 'ink' | 'white') => {
-  if (!accent) return fallback
-  return needsInkTick(accent) ? 'ink' : 'white'
 }
 
 /** One drawn part of a task on the timeline. The board owns position, state and the drag. */
@@ -79,8 +72,6 @@ function TaskBlock({
       data-layout={layout}
       data-dragging={isDragging ? 'true' : undefined}
       data-blocked={isBlocked ? 'true' : undefined}
-      data-tick-light={tickOn(style['--task-accent-light'], 'ink')}
-      data-tick-dark={tickOn(style['--task-accent-dark'], 'white')}
       onPointerDown={(event) => onPress(event, 'move')}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}

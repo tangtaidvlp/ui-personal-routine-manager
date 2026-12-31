@@ -1,4 +1,4 @@
-/** WCAG 2.x contrast helpers used to check the design tokens (specs/.done.F002-ui-refactoring, R3); the timeline also picks its tick colour with them (F034). */
+/** WCAG 2.x contrast helpers used to check the design tokens (specs/.done.F002-ui-refactoring, R3); the palette swatches also pick their tick colour with them (F034). */
 
 type Rgb = [number, number, number]
 
