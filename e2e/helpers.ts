@@ -42,16 +42,16 @@ export async function readVerificationCode(page: Page, email: string): Promise<s
 export async function verifyEmail(page: Page, user: TestUser) {
   const form = page.getByRole('form', { name: 'Verify email' })
   await form.getByLabel('6-digit code').fill(await readVerificationCode(page, user.email))
-  await form.getByRole('button', { name: 'Verify', exact: true }).click()
+  await form.getByRole('button', { name: 'Verify email', exact: true }).click()
   await expect(page).not.toHaveURL(/#\/auth/)
 }
 
 export async function signIn(page: Page, user: TestUser) {
   await page.goto('#/auth')
   const form = page.getByRole('form', { name: 'Sign in' })
-  await form.getByLabel('Email Address').fill(user.email)
-  await form.getByLabel('Password').fill(user.password)
-  await form.getByRole('button', { name: 'Sign In', exact: true }).click()
+  await form.getByLabel('Email').fill(user.email)
+  await form.getByLabel('Password', { exact: true }).fill(user.password)
+  await form.getByRole('button', { name: 'Sign in', exact: true }).click()
   await expect(page).not.toHaveURL(/#\/auth/)
 }
 
@@ -68,12 +68,12 @@ export async function registerAndOnboard(page: Page, options: { keepCheckIn?: bo
 /** Registers the user; ends on the email code step. */
 export async function signUp(page: Page, user: TestUser) {
   await page.goto('#/auth')
-  await page.getByRole('group', { name: 'Account' }).getByRole('button', { name: 'Sign up' }).click()
+  await page.getByRole('button', { name: 'Create an account' }).click()
   const form = page.getByRole('form', { name: 'Sign up' })
-  await form.getByLabel('Full Name').fill(user.name)
-  await form.getByLabel('Email Address').fill(user.email)
-  await form.getByLabel('Create Password').fill(user.password)
-  await form.getByRole('button', { name: 'Create Account' }).click()
+  await form.getByLabel('Full name').fill(user.name)
+  await form.getByLabel('Email').fill(user.email)
+  await form.getByLabel('Password', { exact: true }).fill(user.password)
+  await form.getByRole('button', { name: 'Create account' }).click()
   await expect(page.getByRole('form', { name: 'Verify email' })).toBeVisible()
 }
 

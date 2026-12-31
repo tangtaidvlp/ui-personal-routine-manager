@@ -7,8 +7,8 @@
 - `signOut`: `await resetUserSettings()`, call logout (errors only logged), then clear the user and the token.
 - The hook registers the shared 401 `refresh()` with `setUnauthorizedHandler`. If the refresh fails, the session is cleared and routing shows sign-in.
 - `api/auth.ts`: every `/auth/*` call, the onboarding status, `decodeJwt`.
-- `AuthPage` (F041): one panel (full screen on phones), a Sign in / Sign up switch over one form at a time (forms named "Sign in" / "Sign up"; e2e finds them by that).
+- `AuthPage` (F044): form column (blue brand bar at ≤ 760px) plus the static `AboutPanel` from 1100px; one form at a time (forms named "Sign in" / "Sign up"; e2e finds them by that), switched by the one link under it. `AuthField` is the labelled input with the show-password button; `utils/authChecks.ts` checks email and password (forms are `noValidate`).
 - `AuthPage` owns its fields, errors and mode; props are only `onSignIn` / `onSignUp` / `onVerifyEmail` / `onSendCode` (failures arrive as thrown `ApiError`s).
-- Email verification (F043): `components/VerifyEmailForm` (form "Verify email") replaces the switch and form after sign-up, or when sign-in fails with 403 (right password, unverified). The email and password for it stay in `AuthPage` state only (never storage or URL). Server messages (wrong code, 429 wait) are shown as is.
+- Email verification (F043): `components/VerifyEmailForm` (form "Verify email"; one transparent input over six decorative boxes, styles partly from `AuthPage.module.css`) replaces the form and link after sign-up, or when sign-in fails with 403 (right password, unverified). The email and password for it stay in `AuthPage` state only (never storage or URL). Server messages (wrong code, 429 wait) are shown as is.
 - E2E reads the code from Mailpit on 8025 (`.claude/rules/e2e.md`).
 - `OnboardingPage` owns its completing/error state and calls `markOnboarded()` after `completeOnboarding()`.

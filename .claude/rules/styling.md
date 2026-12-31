@@ -22,7 +22,7 @@ Plain CSS, no framework. System font, no web font. Token contract: `specs/.done.
 - Brand artwork: `components/icons/brand.tsx` (`MilosLogo`, `BuddyFace`, `DefaultAvatar`), colours `--color-art-*`; `public/favicon.svg` repeats the logo with literal colours.
 
 ## Rules
-- Values only from tokens. `src/styles/noRawColors.test.ts` scans everything outside `tokens.css`, `.module.css` included. Allowlist: brand logos in `AuthPage.tsx`, the `<input type="color">` default in `PaletteSwatches.tsx`.
+- Values only from tokens. `src/styles/noRawColors.test.ts` scans everything outside `tokens.css`, `.module.css` included. Allowlist: the `<input type="color">` default in `PaletteSwatches.tsx`.
 - `src/styles/contrast.test.ts` checks WCAG AA contrast of token pairs in both themes.
 - A scroll box that holds `.visually-hidden` text needs `position: relative`; else that text stretches the page (B022).
 - Full-height boxes use `100dvh`, never `100vh` (taller than the visible area on phones).
@@ -36,7 +36,7 @@ Plain CSS, no framework. System font, no web font. Token contract: `specs/.done.
 - `<html data-theme>` is set before first paint by the inline script in `index.html` and kept in sync by `src/theme/useTheme.ts` (module store: `setThemePreference` = user choice, saved to the account when signed in; `applyThemeFromAccount` = loaded value, not saved back).
 - Theme is an account setting: `light` / `dark` / `system`. `localStorage["milos.theme"]` is only the device cache for the boot script and signed-out screens (`light`/`dark`, absent = system; keep the encoding so `index.html` needs no change).
 - `localStorage["milos.theme.migrated"]` marks that this device already copied its pre-F006 theme to the first account that signed in (`shouldMigrateDeviceTheme`).
-- `components/ThemeControl.tsx` (Light / Dark / System radiogroup; variants `sidebar` and `compact` icons only, `full` labelled) sits in the sidebar footer (stacked when folded), More, the sign-in corner, onboarding header and Profile.
+- `components/ThemeControl.tsx` (Light / Dark / System radiogroup; variants `sidebar` and `compact` icons only, `full` labelled) sits in the sidebar footer (stacked when folded), More, the sign-in top bar, onboarding header and Profile.
 
 ## Task colours
 - `resolveTaskColor()` (`features/palette/utils/taskColor.ts`) turns a task's `color` into inline `--task-accent-light/-dark` and `--task-bg-light/-dark`; the timeline card (`TaskBlock.module.css`), the swatches and the category buttons pick the pair for the current theme.
