@@ -7,6 +7,15 @@
   padding: var(--space-5) var(--space-gutter) var(--space-1);
 }
 
+.toolbar[data-dimmed]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* Over the page controls in the row. */
+  z-index: 1;
+  background: var(--color-dim);
+}
+
 .row {
   display: flex;
   align-items: center;

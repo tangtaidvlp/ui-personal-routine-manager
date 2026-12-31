@@ -93,7 +93,7 @@ function OnboardingPage({ user, onComplete }: OnboardingPageProps) {
         user?.id ? (
           <aside className={styles.buddy} aria-label="Buddy" data-tour="routine-buddy">
             <BuddyHeader />
-            <BuddyChat userId={user.id} greeting={BUDDY_GREETING} renderProposal={renderProposal} />
+            <BuddyChat userId={user.id} greeting={[BUDDY_GREETING]} renderProposal={renderProposal} />
           </aside>
         ) : null
       }

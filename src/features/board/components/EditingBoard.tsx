@@ -1,6 +1,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type DragEvent, type MouseEvent, type PointerEvent } from 'react'
 import styles from './EditingBoard.module.css'
+import { PlusIcon } from '../../../components/icons/index.ts'
 import { formatDuration } from '../../../utils/formatDuration.ts'
 import {
   minutesForScrollTop,
@@ -40,6 +41,7 @@ const MIN_DURATION_MINUTES = 5
 const CLICK_DISTANCE_THRESHOLD_PX = 5
 // Touch only: a press must be held this long, without moving, before it starts a drag (T002 R1).
 const HOLD_TO_DRAG_MS = 100
+const FIRST_TASK_START_MINUTES = 7 * 60
 // The live board opens with "now" this far below the top of the view.
 const LIVE_SCROLL_OFFSET_PX = 260
 
@@ -89,6 +91,8 @@ function EditingBoard<T extends BoardTask>({
   showCompletion = true,
   dropDraft = null,
   beside = null,
+  firstTaskCard = false,
+  isToolbarDimmed = false,
 }: BoardProps<T>) {
   // Task colours come from the backend palette; the stylesheet picks the light/dark pair (specs/F005).
   const { palette } = usePalette()
@@ -244,6 +248,9 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
     }))
   }
 
+  const requestTaskAt = (startMinutes: number) =>
+    onRequestCreateTask?.({ name: '', startTime: formatTime(startMinutes), durationMinutes: 30 })
+
   const handleTrackClick = (event: MouseEvent) => {
     if (isPending) {
       return
@@ -260,7 +267,7 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
     const snapped = snapMinutes(offsetY * minutesPerPixel)
     const startMinutes = clamp(snapped, 0, MINUTES_PER_DAY - 30)
 
-    onRequestCreateTask({ name: '', startTime: formatTime(startMinutes), durationMinutes: 30 })
+    requestTaskAt(startMinutes)
   }
 
   /** The start under the pointer, or null when this drag can't be dropped here. */
@@ -435,7 +442,7 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
   const draggedShown = draggedTask ? positionOf(draggedTask) : null
 
   const toolbar = showToolbar ? (
-    <div className={styles.toolbarWrap} inert={isPending}>
+    <div className={styles.toolbarWrap} inert={isPending || isToolbarDimmed}>
       <BoardToolbar
         pushMode={pushMode}
         onTogglePushMode={togglePushMode}
@@ -446,6 +453,7 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
         history={history}
         onAddTask={onAddTask}
         menuActions={toolbarMenuActions}
+        isDimmed={isToolbarDimmed}
       />
     </div>
   ) : null
@@ -491,6 +499,26 @@ const [completedTasks, setCompletedTasks] = useState<Record<number, boolean>>(()
               ))}
 
               <div className={`ob-board-task-layer ${styles.taskLayer}`}>
+                {firstTaskCard && tasks.length === 0 ? (
+                  <button
+                    type="button"
+                    className={styles.firstTask}
+                    style={{ top: `${(FIRST_TASK_START_MINUTES * 100) / MINUTES_PER_DAY}%`, height: `${(60 * 100) / MINUTES_PER_DAY}%` }}
+                    onClick={(event) => {
+                      // The track behind would ask for a second task at the pointer's time.
+                      event.stopPropagation()
+                      requestTaskAt(FIRST_TASK_START_MINUTES)
+                    }}
+                  >
+                    <span className={styles.firstTaskIcon}>
+                      <PlusIcon size={18} />
+                    </span>
+                    <span className={styles.firstTaskText}>
+                      <strong>Add your first task</strong>
+                      <span>Tap here, or any empty time</span>
+                    </span>
+                  </button>
+                ) : null}
                 {(() => {
                   const items = tasks.map((task, index) => {
                     const stored = { start: parseTime(task.startTime), duration: task.durationMinutes }

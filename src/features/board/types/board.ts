@@ -87,6 +87,10 @@ export type BoardProps<T extends BoardTask = BoardTask> = {
   onTogglePushMode?: () => void
   /** Receives the scrolling element (for scroll sync). Timeline only. */
   scrollContainerRef?: (element: HTMLElement | null) => void
+  /** Timeline only. With no tasks, an "Add your first task" card sits at 07:00 (F045). */
+  firstTaskCard?: boolean
+  /** Timeline only. The tools row is dimmed and out of reach (F045 setup steps on phones). */
+  isToolbarDimmed?: boolean
   /** Timeline only. */
   onRequestCreateTask?: (draft: TaskDraft) => void
   onRequestEditTask?: (task: T) => void

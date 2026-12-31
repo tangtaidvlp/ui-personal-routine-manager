@@ -81,3 +81,4 @@ Timeline board, toolbar and task dialog, shared by Today, Default routine, Onboa
 ## To-do blocks (F030)
 - `dropDraft` (Timeline only): while set, the track accepts a native drag of type `TASK_DRAFT_DRAG_TYPE`, showing a ghost; start = `utils/dropStart.ts` (5-minute snap, ends by 24:00). Ignored while a save is pending.
 - A task with `todoId`: `TaskEditModal` links to `/todos?open=<id>` (no mark on the card).
+- F045 setup screens: `firstTaskCard` puts "Add your first task" at 07:00 while the routine has no tasks; `isToolbarDimmed` makes the tools row inert and dimmed. The Circle ignores both.

@@ -25,7 +25,10 @@ function createChatMessage(role: ChatItem['role'], text: string, isError = false
 
 type BuddyChatProps = {
   userId: string
-  greeting: string
+  /** Buddy's opening words, one bubble each. */
+  greeting: string[]
+  /** An example message under the greeting, sent when pressed; only while the conversation is empty. */
+  suggestion?: string
   /** Renders a goal proposal under Buddy's reply (the page supplies the card, so this feature never imports one). */
   renderProposal?: (proposal: GoalProposal) => ReactNode
   /** Renders the confirm card for to-dos Buddy proposes to delete (F030). */
@@ -39,11 +42,14 @@ type BuddyChatProps = {
  * page in view; what the reply changed is published to the pages (`publishBuddyChanges`).
  * A goal proposal (F013) in a reply is shown by `renderProposal` as a confirm card under the reply.
  */
-function BuddyChat({ userId, greeting, renderProposal, renderTodoDeletion, inputRef: externalInputRef }: BuddyChatProps) {
+function BuddyChat({ userId, greeting, suggestion, renderProposal, renderTodoDeletion, inputRef: externalInputRef }: BuddyChatProps) {
   const [prompt, setPrompt] = useState('')
   const ownInputRef = useRef<HTMLInputElement>(null)
   const inputRef = externalInputRef ?? ownInputRef
-  const [messages, setMessages] = useState<ChatBubble[]>([{ id: 'greeting', role: 'bot', text: greeting, isError: false }])
+  const [messages, setMessages] = useState<ChatBubble[]>(() =>
+    greeting.map((text, index) => ({ id: `greeting-${index}`, role: 'bot', text, isError: false })),
+  )
+  const [hasNoHistory, setHasNoHistory] = useState(false)
   const [isSendingChat, setIsSendingChat] = useState(false)
   const threadRef = useRef<HTMLDivElement>(null)
   // History paging (F004). status: 'idle' | 'loading' | 'error'
@@ -92,6 +98,7 @@ function BuddyChat({ userId, greeting, renderProposal, renderTodoDeletion, input
         prependAnchorRef.current = threadRef.current.scrollHeight
       }
       setMessages((current) => prependOlder(current, toChatItems(page.messages)))
+      if (before == null) setHasNoHistory(page.messages.length === 0)
       const cursor = nextCursor(page)
       setHistory({ status: 'idle', hasMore: cursor !== null, nextBefore: cursor })
     } catch {
@@ -158,6 +165,13 @@ function BuddyChat({ userId, greeting, renderProposal, renderTodoDeletion, input
         onLoadOlder={loadOlder}
         renderProposal={renderProposal}
         renderTodoDeletion={renderTodoDeletion}
+        footer={
+          suggestion && hasNoHistory && messages.length === greeting.length ? (
+            <button type="button" className={styles.suggestion} onClick={() => void send(suggestion)}>
+              {suggestion}
+            </button>
+          ) : null
+        }
       />
       <ChatComposer value={prompt} onChange={setPrompt} onSend={(message) => void send(message)} isSending={isSendingChat} inputRef={inputRef} />
     </div>

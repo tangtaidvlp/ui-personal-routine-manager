@@ -68,6 +68,11 @@
   --color-alpha-ink-12: rgba(17, 24, 39, 0.12);
   --color-alpha-black-32: rgba(0, 0, 0, 0.32);
 
+  /* Setup steps (F045) */
+  --color-peach-300: #FFB25E;
+  --color-yellow-300: #FFD84D;
+  --color-mint-300: #8FE3BD;
+
   /* Status, priority and clock hues */
   --color-azure-600: #1A6FD4;
   --color-red-50: #FCEDED;
@@ -205,6 +210,13 @@
   --color-clock-day-tone: #75603F;
   --color-clock-hand: #FF3B30;
   --color-clock-done-bg: #0C7D53;
+
+  /* Setup steps (F045): one colour per step with dark ink, and the layer over the parts not in use. */
+  --color-step-1: var(--color-peach-300);
+  --color-step-2: var(--color-yellow-300);
+  --color-step-3: var(--color-mint-300);
+  --color-step-ink: var(--color-slate-800);
+  --color-dim: var(--color-alpha-black-50);
 
   /* Focus */
   --focus-ring: 0 0 0 2px var(--color-bg-surface), 0 0 0 4px var(--color-accent-text);

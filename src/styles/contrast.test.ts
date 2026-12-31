@@ -73,6 +73,8 @@ const AA_PAIRS: [string, string][] = [
   ['--color-text-primary', '--color-bg-subtle'],
   // Reflection's "unplanned" chip.
   ['--color-text-primary', '--color-task-current-bg'],
+  // Setup steps (F045): the step number on its colour. The blue panel is text-on-accent on accent, above.
+  ...[1, 2, 3].map((step): [string, string] => ['--color-step-ink', `--color-step-${step}`]),
   // Task-card backgrounds come from the backend palette (specs/F005); their contrast is checked by
   // TaskPaletteContrastTest in ms-personal-routine-manager.
 ]

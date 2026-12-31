@@ -93,7 +93,8 @@ function DefaultRoutineEditor({
         <section className="ob-canvas-card">
           <p className={styles.note}>
             Every new day starts as a copy of this
-            {isEmpty ? ' · No tasks yet – tap an empty time, or use the … menu' : null}
+            {/* The timeline shows the "Add your first task" card instead. */}
+            {isEmpty && view === 'radial' ? ' · No tasks yet – tap an empty time, or use the … menu' : null}
           </p>
 
           <Board
@@ -101,6 +102,7 @@ function DefaultRoutineEditor({
             routine={routine}
             categories={categories}
             liveClock={false}
+            firstTaskCard={isEmpty}
             pushMode={pushMode}
             onTogglePushMode={() => setPushMode(!pushMode)}
             onRequestCreateTask={openCreateTaskModal}
