@@ -120,7 +120,6 @@ export function useDefaultRoutine(userId: string | undefined) {
     routine,
     routineError,
     refreshRoutine,
-    handleSaveError,
     handleDeleteTask,
     submitTask,
     persistTaskChange,
