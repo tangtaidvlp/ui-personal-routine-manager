@@ -12,9 +12,9 @@
   flex: 1 1 50%;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   min-width: 0;
-  padding: 32px 40px 40px;
+  /* 40% of the room left by the tallest form (790px) goes above, so the logo sits high and stays put between forms. */
+  padding: max(32px, (100dvh - 790px) * 0.4) 40px 40px;
   background: var(--color-bg-surface);
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-medium);
@@ -127,7 +127,6 @@
 /* Phones: a blue bar with the brand, the form under it; no card. */
 @media (max-width: 760px) {
   .column {
-    justify-content: flex-start;
     padding: 0;
   }
 
