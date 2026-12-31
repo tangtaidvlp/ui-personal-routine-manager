@@ -278,14 +278,6 @@ export function ChecklistIcon(props: IconProps) {
   )
 }
 
-export function ChevronsUpDownIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <path d="M8 9.5L12 5.5l4 4M8 14.5l4 4 4-4" />
-    </Icon>
-  )
-}
-
 export function UserIcon(props: IconProps) {
   return (
     <Icon {...props}>

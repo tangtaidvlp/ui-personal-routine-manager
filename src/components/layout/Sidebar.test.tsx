@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import type { AuthUser } from '../../context/AuthContext.ts'
@@ -19,17 +18,15 @@ function renderSidebar(props: Partial<Parameters<typeof Sidebar>[0]> = {}, path 
       />
     </MemoryRouter>,
   )
-  return { account: screen.getByRole('button', { name: /^Account:/ }) }
+  return { account: screen.getByRole('link', { name: /^Profile:/ }) }
 }
 
 describe.each([false, true])('Sidebar (folded: %s)', (isCollapsed) => {
-  it('offers every page, the theme switch and the account menu', async () => {
+  it('offers every page, the theme switch and the account, which opens Profile', () => {
     const { account } = renderSidebar({ isCollapsed })
     for (const name of PAGES) expect(screen.getByRole('link', { name })).toBeInTheDocument()
     expect(screen.getByRole('radiogroup', { name: 'Theme' })).toBeInTheDocument()
-
-    await userEvent.click(account)
-    expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('href', '/profile')
+    expect(account).toHaveAttribute('href', '/profile')
   })
 
   it('marks the current page for screen readers', () => {
@@ -40,11 +37,9 @@ describe.each([false, true])('Sidebar (folded: %s)', (isCollapsed) => {
 })
 
 describe('Sidebar account (F006 FR-001, FR-003)', () => {
-  it('marks the account and its Profile item on the Profile page', async () => {
+  it('marks the account on the Profile page', () => {
     const { account } = renderSidebar({}, '/profile')
-    expect(account).toHaveAttribute('aria-current', 'true')
-    await userEvent.click(account)
-    expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('aria-current', 'page')
+    expect(account).toHaveAttribute('aria-current', 'page')
   })
 
   it('shows the username, else the email', () => {

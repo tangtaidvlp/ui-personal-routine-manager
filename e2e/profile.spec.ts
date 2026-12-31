@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { openProfile, registerAndOnboard } from './helpers.ts'
 
-/** F006 US2: Profile page from the account menu (quickstart scenario 5). */
+/** F006 US2: Profile page from the account (quickstart scenario 5). */
 test('profile shows the account, keeps preferences in sync and signs out', async ({ page }) => {
   const user = await registerAndOnboard(page)
 

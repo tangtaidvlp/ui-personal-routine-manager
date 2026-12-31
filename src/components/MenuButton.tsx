@@ -7,9 +7,6 @@ type MenuButtonProps = {
   /** What the button shows. */
   content: ReactNode
   className?: string
-  /** Marks the button when the current page is one of the menu's items. */
-  isCurrent?: boolean
-  placement?: 'up' | 'down'
   /** Which edge of the button the panel lines up with. */
   align?: 'start' | 'end'
   /** Default 200px; `wide` for a panel holding a control, `fit` for one as wide as its items. */
@@ -22,7 +19,7 @@ type MenuButtonProps = {
  * A button that discloses a small floating panel of actions. Closes on Escape (focus returns to the button),
  * a pointer down outside, or picking an item (focus returns to the button).
  */
-function MenuButton({ label, content, className, isCurrent, placement = 'down', align = 'start', panelWidth, children }: MenuButtonProps) {
+function MenuButton({ label, content, className, align = 'start', panelWidth, children }: MenuButtonProps) {
   const [isOpen, setIsOpen] = useState(false)
   const panelId = useId()
   const wrapperRef = useRef<HTMLDivElement>(null)
@@ -59,7 +56,6 @@ function MenuButton({ label, content, className, isCurrent, placement = 'down', 
         type="button"
         className={className}
         aria-label={label}
-        aria-current={isCurrent || undefined}
         aria-expanded={isOpen}
         aria-controls={isOpen ? panelId : undefined}
         onClick={(event) => {
@@ -71,7 +67,7 @@ function MenuButton({ label, content, className, isCurrent, placement = 'down', 
         {content}
       </button>
       {isOpen ? (
-        <div id={panelId} className={styles.panel} data-placement={placement} data-align={align} data-width={panelWidth} onClick={handlePanelClick}>
+        <div id={panelId} className={styles.panel} data-align={align} data-width={panelWidth} onClick={handlePanelClick}>
           {children}
         </div>
       ) : null}

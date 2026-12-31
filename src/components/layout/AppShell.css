@@ -147,13 +147,9 @@
   width: 100%;
   min-height: 52px;
   padding: 0 var(--space-2);
-  border: none;
   border-radius: var(--radius-task);
-  background: transparent;
   color: var(--color-text-primary);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
+  text-decoration: none;
 }
 
 .app-sidebar.is-rail .app-account {
@@ -161,8 +157,7 @@
   padding: 0;
 }
 
-.app-account[aria-current],
-.app-account[aria-expanded='true'] {
+.app-account[aria-current] {
   background: var(--color-accent-soft);
 }
 
