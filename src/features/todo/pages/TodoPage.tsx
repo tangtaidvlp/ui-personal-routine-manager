@@ -233,6 +233,9 @@ function TodoPage() {
         }
       >
         <h1>To-do</h1>
+        <p className={styles.subtitle}>
+          Keep your to-dos here. {isMobile ? 'Schedule them onto your day' : 'On Today, drag them onto your day'}, do them, then mark them done.
+        </p>
       </PageHeader>
       <section className={styles.page} aria-label="Your to-dos">
         {isFilterOpen && status === 'ready' ? (

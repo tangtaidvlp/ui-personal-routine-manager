@@ -1,34 +1,67 @@
+.card {
+  flex-shrink: 0;
+  margin-top: var(--space-4);
+  border-radius: var(--radius-task);
+  background: var(--color-bg-subtle);
+}
+
 .toggle {
   display: flex;
-  flex-shrink: 0;
-  align-self: flex-start;
   align-items: center;
-  gap: 6px;
-  height: 40px;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 48px;
   padding: 0 14px;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-task);
   background: transparent;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-base);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
+}
+
+.tick {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-success);
+  color: var(--color-bg-surface);
+}
+
+.count {
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-regular);
+  font-variant-numeric: tabular-nums;
+}
+
+.chevron {
+  margin-left: auto;
+  color: var(--color-text-secondary);
 }
 
 .toggle[aria-expanded='true'] .chevron {
   transform: rotate(180deg);
 }
 
-.list {
+.content {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  padding-bottom: var(--space-2);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .more {
-  flex-shrink: 0;
   align-self: center;
 }
 
@@ -43,6 +76,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
+  padding: 0 14px;
   color: var(--color-danger);
   font-size: var(--font-size-sm);
 }
