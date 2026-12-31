@@ -1,6 +1,6 @@
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import type { AuthUser } from '../../context/AuthContext.ts'
-import { ChevronsUpDownIcon, DefaultAvatar, MilosLogo, PanelLeftIcon, PlayCircleIcon, UserIcon } from '../icons/index.ts'
+import { ChevronsUpDownIcon, DefaultAvatar, MilosLogo, PanelLeftIcon, UserIcon } from '../icons/index.ts'
 import MenuButton from '../MenuButton.tsx'
 import ThemeControl from '../ThemeControl.tsx'
 import { NAV_ENTRIES } from './navEntries.ts'
@@ -9,13 +9,12 @@ type SidebarProps = {
   user: AuthUser
   isCollapsed: boolean
   onToggleCollapsed: () => void
-  onReplayTour: () => void
 }
 
 const SIDEBAR_ID = 'app-sidebar'
 
 /** Wide-screen sidebar; folded, it keeps every entry as an icon with a name tip. */
-function Sidebar({ user, isCollapsed, onToggleCollapsed, onReplayTour }: SidebarProps) {
+function Sidebar({ user, isCollapsed, onToggleCollapsed }: SidebarProps) {
   const { pathname } = useLocation()
   // Display name = username, else email (specs/F006 FR-003).
   const displayName = user?.name || user?.email || 'You'
@@ -75,10 +74,6 @@ function Sidebar({ user, isCollapsed, onToggleCollapsed, onReplayTour }: Sidebar
             <UserIcon />
             Profile
           </Link>
-          <button type="button" onClick={onReplayTour}>
-            <PlayCircleIcon />
-            Replay tour
-          </button>
         </MenuButton>
       </div>
     </aside>

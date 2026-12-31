@@ -8,7 +8,7 @@ import styles from './MorePage.module.css'
 
 /** Phone "More" tab: the account and everything that isn't on the tab bar. */
 function MorePage() {
-  const { user, isMobile, onReplayTour } = useShellContext()
+  const { user, isMobile } = useShellContext()
   // Wide screens have all of this in the sidebar.
   if (!isMobile) return <Navigate to="/today" replace />
 
@@ -42,9 +42,6 @@ function MorePage() {
               <ThemeControl variant="sidebar" />
             </div>
           </div>
-          <button type="button" className={styles.row} onClick={onReplayTour}>
-            Replay tour
-          </button>
         </div>
       </div>
     </>

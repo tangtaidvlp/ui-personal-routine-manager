@@ -6,7 +6,6 @@ import type { AuthUser } from '../../context/AuthContext.ts'
 export type ShellOutletContext = {
   user: AuthUser
   onLogout: () => void
-  onReplayTour: () => void
   isMobile: boolean
   isBuddyOpen: boolean
   openBuddy: () => void

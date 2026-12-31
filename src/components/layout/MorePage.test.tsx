@@ -1,12 +1,11 @@
 // @vitest-environment jsdom
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import MorePage from './MorePage.tsx'
 
-function renderMore(isMobile: boolean, onReplayTour = vi.fn()) {
-  const context = { user: { id: 'u1', name: 'Tommy' }, isMobile, isBuddyOpen: false, onReplayTour }
+function renderMore(isMobile: boolean) {
+  const context = { user: { id: 'u1', name: 'Tommy' }, isMobile, isBuddyOpen: false }
   render(
     <MemoryRouter initialEntries={['/more']}>
       <Routes>
@@ -17,18 +16,15 @@ function renderMore(isMobile: boolean, onReplayTour = vi.fn()) {
       </Routes>
     </MemoryRouter>,
   )
-  return { onReplayTour }
 }
 
 describe('MorePage', () => {
-  it('offers the account, the pages that are not tabs, the theme and the tour', async () => {
-    const { onReplayTour } = renderMore(true)
+  it('offers the account, the pages that are not tabs and the theme', () => {
+    renderMore(true)
     expect(screen.getByRole('link', { name: /Tommy/ })).toHaveAttribute('href', '/profile')
     const pages = screen.getByRole('navigation', { name: 'More pages' })
     expect([...pages.querySelectorAll('a')].map((link) => link.textContent)).toEqual(['Default routine', 'Personal setting', 'Analytics'])
     expect(screen.getByRole('radiogroup', { name: 'Theme' })).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Replay tour' }))
-    expect(onReplayTour).toHaveBeenCalledOnce()
   })
 
   it('shows Today on a wide screen', () => {

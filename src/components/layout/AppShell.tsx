@@ -2,11 +2,9 @@ import { recordAppEvent } from '../../features/app-events/api/appEvents.ts'
 import { useContext, useEffect, useRef, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import AuthContext from '../../context/AuthContext.ts'
-import { useWalkthrough } from '../../features/walkthrough/hooks/useWalkthrough.ts'
 import { useMorningCheckIn } from '../../features/buddy-chat/hooks/useMorningCheckIn.ts'
 import { publishBuddyMessage } from '../../features/buddy-chat/utils/buddyMessages.ts'
 import BuddyPanel from '../../features/buddy-chat/components/BuddyPanel.tsx'
-import IntroSlides from '../../features/walkthrough/components/IntroSlides.tsx'
 import Sidebar from './Sidebar.tsx'
 import TabBar from './TabBar.tsx'
 import type { ShellOutletContext } from './shellContext.ts'
@@ -23,8 +21,6 @@ type AppShellProps = {
 function AppShell({ onLogout }: AppShellProps) {
   const { user } = useContext(AuthContext)
   const { isMobile, isCollapsed, toggleCollapsed } = useSidebar()
-  // After onboarding, the instructions only open on request ("Replay tour", FR-009).
-  const walkthrough = useWalkthrough()
   const buddyLauncherRef = useRef<HTMLButtonElement>(null)
   // Wide screens open Buddy by default and remember the choice; phones start closed. The state lives here so the
   // panel keeps it across pages.
@@ -56,12 +52,9 @@ function AppShell({ onLogout }: AppShellProps) {
     setBuddyAuto(true)
     setBuddyOpen(true)
   })
-  const replayTour = () => walkthrough.open('app')
-
   const outletContext: ShellOutletContext = {
     user,
     onLogout,
-    onReplayTour: replayTour,
     isMobile,
     isBuddyOpen: buddyOpen,
     openBuddy: () => setBuddyOpenByUser(true),
@@ -71,7 +64,7 @@ function AppShell({ onLogout }: AppShellProps) {
   return (
     <div className="app-shell" data-sidebar={isCollapsed ? 'collapsed' : 'expanded'} data-buddy={buddyOpen ? 'open' : 'closed'}>
       {isMobile ? null : (
-        <Sidebar user={user} isCollapsed={isCollapsed} onToggleCollapsed={toggleCollapsed} onReplayTour={replayTour} />
+        <Sidebar user={user} isCollapsed={isCollapsed} onToggleCollapsed={toggleCollapsed} />
       )}
       <main className="app-shell-main">
         <Outlet context={outletContext} />
@@ -90,7 +83,6 @@ function AppShell({ onLogout }: AppShellProps) {
       {isMobile ? (
         <TabBar isBuddyOpen={buddyOpen} onOpenBuddy={() => setBuddyOpenByUser(true)} buddyRef={buddyLauncherRef} />
       ) : null}
-      <IntroSlides state={walkthrough.state} dispatch={walkthrough.dispatch} />
     </div>
   )
 }

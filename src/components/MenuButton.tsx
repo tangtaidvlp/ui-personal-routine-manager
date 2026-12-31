@@ -14,8 +14,6 @@ type MenuButtonProps = {
   align?: 'start' | 'end'
   /** Default 200px; `wide` for a panel holding a control, `fit` for one as wide as its items. */
   panelWidth?: 'wide' | 'fit'
-  /** `data-tour` anchor for the guided tour, on the button. */
-  tourId?: string
   /** The items: plain buttons and links. Those inside `[data-keep-open]` leave the panel open. */
   children: ReactNode
 }
@@ -24,7 +22,7 @@ type MenuButtonProps = {
  * A button that discloses a small floating panel of actions. Closes on Escape (focus returns to the button),
  * a pointer down outside, or picking an item (focus returns to the button).
  */
-function MenuButton({ label, content, className, isCurrent, placement = 'down', align = 'start', panelWidth, tourId, children }: MenuButtonProps) {
+function MenuButton({ label, content, className, isCurrent, placement = 'down', align = 'start', panelWidth, children }: MenuButtonProps) {
   const [isOpen, setIsOpen] = useState(false)
   const panelId = useId()
   const wrapperRef = useRef<HTMLDivElement>(null)
@@ -61,7 +59,6 @@ function MenuButton({ label, content, className, isCurrent, placement = 'down', 
         type="button"
         className={className}
         aria-label={label}
-        data-tour={tourId}
         aria-current={isCurrent || undefined}
         aria-expanded={isOpen}
         aria-controls={isOpen ? panelId : undefined}

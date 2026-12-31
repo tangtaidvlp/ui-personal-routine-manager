@@ -34,7 +34,6 @@ export {
   UndoIcon,
   UserIcon,
   ChevronsUpDownIcon,
-  PlayCircleIcon,
   XIcon,
   FlagIcon,
   TrashIcon,

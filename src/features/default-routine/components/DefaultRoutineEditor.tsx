@@ -32,7 +32,7 @@ type DefaultRoutineEditorProps = {
   isToolbarDimmed?: boolean
   /** Left end of the board's tools row. */
   toolbarStart?: ReactNode
-  /** Anything else rendered inside the page root (footers, tour, slides). */
+  /** Anything else rendered inside the page root (onboarding's dark layer). */
   children?: ReactNode
 }
 

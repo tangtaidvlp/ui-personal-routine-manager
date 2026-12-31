@@ -49,10 +49,6 @@
   text-decoration: none;
 }
 
-button.row {
-  cursor: pointer;
-}
-
 .rowIcon {
   flex-shrink: 0;
   color: var(--color-accent-text);

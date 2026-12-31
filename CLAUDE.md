@@ -60,7 +60,6 @@ Visual polish is checked by hand with the feature's `quickstart.md`.
 - Every plan or routine change in `useDailyPlan` / `useDefaultRoutine` goes through the `change()` helper so undo records it (`features/undo/CLAUDE.md`).
 - Pages register with `useBuddyPage(page)` and react to Buddy edits with `useBuddyChanges` (`features/buddy-chat/CLAUDE.md`).
 - Always use `durationMinutes`, never `endTime − startTime` (overnight tasks end "earlier"). Never send `endTime` in requests; the server computes it.
-- Search for `data-tour=` before renaming or restructuring setup-screen elements: the walkthrough finds its targets by them.
 - `BoardProps` (`features/board/types/board.ts`) is the one contract `EditingBoard` and `RadialBoard` both implement; a prop a board ignores is still declared there.
 
 ## Mirrors the backend repo (`../ms-personal-routine-manager`): change both
