@@ -62,6 +62,22 @@ test('one conversation follows the user across pages; the panel keeps its state'
   await expect(page.getByText(/Mock Buddy .*hello/)).toHaveCount(0)
 })
 
+for (const width of [1440, 390]) {
+  test(`a long conversation scrolls in its panel, never the page (${width}px, B022)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 600 })
+    await registerAndOnboard(page)
+    await openBuddy(page).click()
+    await send(page, 'long message '.repeat(140))
+    const thread = page.getByRole('log', { name: 'Buddy conversation' })
+    await expect(thread.getByText(/Mock Buddy .*long message/)).toBeVisible()
+
+    const hiddenHeight = (element: Element) => element.scrollHeight - element.clientHeight
+    expect(await thread.evaluate(hiddenHeight)).toBeGreaterThan(600)
+    expect(await page.locator('html').evaluate(hiddenHeight)).toBe(0)
+    expect(await page.locator('#buddy-panel').evaluate(hiddenHeight)).toBe(0)
+  })
+}
+
 test('a Buddy change shows on the board without a reload and undoes in one step', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await registerAndOnboard(page)
