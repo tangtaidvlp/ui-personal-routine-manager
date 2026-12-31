@@ -14,6 +14,7 @@ describe('resolveTaskColor', () => {
       '--task-bg-light': '#E8F1FC',
       '--task-accent-dark': '#5B9DF0',
       '--task-bg-dark': '#213145',
+      '--task-solid': 'var(--color-category-picked-blue)',
     })
   })
 
@@ -21,6 +22,7 @@ describe('resolveTaskColor', () => {
     expect(resolveTaskColor('#FF0000', palette)).toEqual({
       '--task-accent-light': '#FF0000',
       '--task-accent-dark': '#FF0000',
+      '--task-solid': 'oklch(from #FF0000 min(l, 0.51) c h)',
     })
   })
 

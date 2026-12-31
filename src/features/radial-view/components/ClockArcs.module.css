@@ -10,10 +10,10 @@
   --task-accent: var(--task-accent-dark, var(--color-border-strong));
 }
 
-/* The current task is solid blue whatever its own colour, as on the Timeline. */
+/* The current task: the solid shade of its own colour, as on the Timeline. */
 .arc[data-current] {
-  fill: var(--color-accent);
-  stroke: var(--color-accent);
+  fill: var(--task-solid, var(--color-category-picked-none));
+  stroke: var(--task-solid, var(--color-category-picked-none));
 }
 
 .arc[data-clickable] {

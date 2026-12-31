@@ -50,7 +50,7 @@ type TaskLabelsProps<T> = {
   onTaskClick?: (task: T) => void
 }
 
-/** Name, times, length and category of each task; the current one is solid blue. */
+/** Name, times, length and category of each task; the current one is solid in its own colour. */
 function TaskLabels<T extends RadialTask>({ items, placement, categories, currentId, showCompletion, onTaskClick }: TaskLabelsProps<T>) {
   const { palette } = usePalette()
   return (

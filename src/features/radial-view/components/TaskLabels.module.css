@@ -15,7 +15,7 @@
 }
 
 .leader[data-current] {
-  stroke: var(--color-accent);
+  stroke: var(--task-solid, var(--color-category-picked-none));
 }
 
 .ring,
@@ -149,9 +149,9 @@ button.row:focus-visible {
   line-height: 18px;
 }
 
-/* Current task: solid blue with white text, like its arc and the middle's pill. */
+/* Current task: solid in its own colour with white text, like its arc and the middle's pill. */
 .item[data-current] .row {
-  background: var(--color-accent);
+  background: var(--task-solid, var(--color-category-picked-none));
   color: var(--color-text-on-accent);
 }
 

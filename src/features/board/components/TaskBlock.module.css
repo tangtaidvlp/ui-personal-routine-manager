@@ -6,9 +6,9 @@
   display: flex;
   align-items: center;
   border-radius: var(--radius-task);
-  /* Colours from the task's stored colour (specs/F005). Unresolved → neutral. */
+  /* Colours from the task's stored colour (specs/F005). Unresolved → neutral. 22% keeps grey text at 4.5:1 (F046). */
   --task-accent: var(--task-accent-light, var(--color-border-strong));
-  --task-bg: var(--task-bg-light, color-mix(in srgb, var(--task-accent) 17%, var(--color-bg-surface)));
+  --task-bg: color-mix(in srgb, var(--task-accent) 22%, var(--color-bg-surface));
   background: var(--task-bg);
   color: var(--color-text-primary);
   overflow: hidden;
@@ -27,17 +27,33 @@
 /* Dark theme: palette colours switch to their dark pair; exact colours stay (specs/F005 FR-011). */
 :root[data-theme='dark'] .card {
   --task-accent: var(--task-accent-dark, var(--color-border-strong));
-  --task-bg: var(--task-bg-dark, color-mix(in srgb, var(--task-accent) 17%, var(--color-bg-surface)));
+}
+
+/* Accent bar */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5px;
+  background: var(--task-accent);
 }
 
 .card[data-layout='two'] {
   align-items: flex-start;
 }
 
-/* Now: always blue, whatever the task's colour (rules §8). */
+/* Now: solid in the task's own colour (F046). */
 .card[data-state='now'] {
-  background: var(--color-accent);
+  background: var(--task-solid, var(--color-category-picked-none));
   color: var(--color-text-on-accent);
+}
+
+.card[data-state='now']::before {
+  content: none;
+}
+
+.card[data-state='done']::before {
+  opacity: 0.5;
 }
 
 /* Overnight task (F011): the part after midnight continues the task. */
@@ -128,6 +144,15 @@
   font-weight: var(--font-weight-medium);
   line-height: 18px;
   font-variant-numeric: tabular-nums;
+}
+
+/* A deep (dark theme: light) shade of the task's colour, readable on its tint. */
+.card[data-state='coming'] .name {
+  color: oklch(from var(--task-accent) min(l, 0.42) c h);
+}
+
+:root[data-theme='dark'] .card[data-state='coming'] .name {
+  color: oklch(from var(--task-accent) max(l, 0.82) c h);
 }
 
 .card[data-state='done'] .name,

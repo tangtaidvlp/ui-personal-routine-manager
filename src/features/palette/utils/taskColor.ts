@@ -14,7 +14,8 @@ function findPaletteEntry(color: string | null | undefined, palette: PaletteEntr
 
 /**
  * Inline CSS variables for a task card (contracts/theme-ui.md "Task card variables").
- * The stylesheet picks the light or dark pair from `data-theme`; an empty result
+ * The stylesheet picks the light or dark pair from `data-theme`; `--task-solid` is the
+ * same colour deep enough for white text, in both themes (F046). An empty result
  * leaves the card on its default neutral style.
  */
 export function resolveTaskColor(color: string | null | undefined, palette: PaletteEntry[] | null): Record<string, string> {
@@ -25,10 +26,11 @@ export function resolveTaskColor(color: string | null | undefined, palette: Pale
       '--task-bg-light': entry.light.bg,
       '--task-accent-dark': entry.dark.accent,
       '--task-bg-dark': entry.dark.bg,
+      '--task-solid': `var(--color-category-picked-${entry.id})`,
     }
   }
   if (isCustomColor(color)) {
-    return { '--task-accent-light': color, '--task-accent-dark': color }
+    return { '--task-accent-light': color, '--task-accent-dark': color, '--task-solid': `oklch(from ${color} min(l, 0.51) c h)` }
   }
   return {}
 }

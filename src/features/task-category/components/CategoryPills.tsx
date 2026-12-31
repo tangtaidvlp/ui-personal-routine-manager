@@ -16,9 +16,9 @@ function CategoryPills({ categories, value, onChange }: CategoryPillsProps) {
   const group = useId()
   const { palette } = usePalette()
   const options = [
-    ...categories.map(({ id, name, color }) => ({ id, name, color, shade: color })),
+    ...categories.map(({ id, name, color }) => ({ id, name, colors: resolveTaskColor(color, palette) })),
     // Pale like the grey entry; its picked shade is its own.
-    { id: '', name: 'No category', color: 'grey', shade: 'none' },
+    { id: '', name: 'No category', colors: { ...resolveTaskColor('grey', palette), '--task-solid': 'var(--color-category-picked-none)' } },
   ]
 
   return (
@@ -26,7 +26,7 @@ function CategoryPills({ categories, value, onChange }: CategoryPillsProps) {
       <legend className={styles.legend}>Category</legend>
       <div className={styles.pills}>
         {options.map((category) => (
-          <label key={category.id} className={styles.pill} style={resolveTaskColor(category.color, palette) as CSSProperties} data-shade={category.shade ?? undefined}>
+          <label key={category.id} className={styles.pill} style={category.colors as CSSProperties}>
             <input type="radio" name={group} className={styles.pillInput} checked={value === category.id} onChange={() => onChange(category.id)} />
             <span>{category.name}</span>
           </label>

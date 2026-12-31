@@ -21,9 +21,7 @@
 
 .pill {
   --accent: var(--task-accent-light, var(--color-border-strong));
-  --pale: var(--task-bg-light, color-mix(in srgb, var(--accent) 17%, var(--color-bg-surface)));
-  /* A user's own colour: darkened until white reads on it. */
-  --picked: color-mix(in srgb, var(--accent) 40%, var(--color-tick-ink));
+  --pale: var(--task-bg-light, color-mix(in srgb, var(--accent) 22%, var(--color-bg-surface)));
   position: relative;
   display: flex;
   align-items: center;
@@ -46,44 +44,8 @@
   --pale: var(--task-bg-dark, color-mix(in srgb, var(--accent) 29%, var(--color-bg-surface)));
 }
 
-.pill[data-shade='green'] {
-  --picked: var(--color-category-picked-green);
-}
-
-.pill[data-shade='orange'] {
-  --picked: var(--color-category-picked-orange);
-}
-
-.pill[data-shade='blue'] {
-  --picked: var(--color-category-picked-blue);
-}
-
-.pill[data-shade='purple'] {
-  --picked: var(--color-category-picked-purple);
-}
-
-.pill[data-shade='slate'] {
-  --picked: var(--color-category-picked-slate);
-}
-
-.pill[data-shade='grey'] {
-  --picked: var(--color-category-picked-grey);
-}
-
-.pill[data-shade='peach'] {
-  --picked: var(--color-category-picked-peach);
-}
-
-.pill[data-shade='pink'] {
-  --picked: var(--color-category-picked-pink);
-}
-
-.pill[data-shade='none'] {
-  --picked: var(--color-category-picked-none);
-}
-
 .pill:has(input:checked) {
-  background: var(--picked);
+  background: var(--task-solid, var(--color-category-picked-none));
   color: var(--color-text-on-accent);
   font-weight: var(--font-weight-semibold);
 }
