@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import type { AuthMode } from '../types/auth.ts'
 import type { RegisterResponse } from '../api/auth.ts'
+import AboutPanel from '../components/AboutPanel.tsx'
 import AuthField from '../components/AuthField.tsx'
 import Spinner from '../components/Spinner.tsx'
 import VerifyEmailForm from '../components/VerifyEmailForm.tsx'
@@ -230,6 +231,8 @@ function AuthPage({ onSignIn, onSignUp, onVerifyEmail, onSendCode }: AuthPagePro
           </div>
         </main>
       </div>
+
+      <AboutPanel />
     </div>
   )
 }
