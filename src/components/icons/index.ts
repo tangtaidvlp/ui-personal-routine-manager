@@ -33,7 +33,6 @@ export {
   SlidersIcon,
   UndoIcon,
   UserIcon,
-  ChevronsUpDownIcon,
   XIcon,
   FlagIcon,
   TrashIcon,

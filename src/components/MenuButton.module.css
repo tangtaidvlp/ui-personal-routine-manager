@@ -4,6 +4,7 @@
 
 .panel {
   position: absolute;
+  top: calc(100% + var(--space-2));
   z-index: var(--z-sidebar);
   display: flex;
   flex-direction: column;
@@ -21,14 +22,6 @@
 
 .panel[data-width='fit'] {
   width: max-content;
-}
-
-.panel[data-placement='down'] {
-  top: calc(100% + var(--space-2));
-}
-
-.panel[data-placement='up'] {
-  bottom: calc(100% + var(--space-2));
 }
 
 .panel[data-align='start'] {

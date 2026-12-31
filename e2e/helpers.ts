@@ -88,11 +88,10 @@ export const isWide = (page: Page) => (page.viewportSize()?.width ?? 1280) > 760
 
 export const openBuddyButton = (page: Page) => page.getByRole('button', { name: isWide(page) ? 'Open Buddy' : 'Buddy', exact: true })
 
-/** Profile opens from the account: the sidebar's account menu, or More on a phone. */
+/** Profile opens from the account: the account at the sidebar's bottom, or More on a phone. */
 export async function openProfile(page: Page) {
   if (isWide(page)) {
-    await page.getByRole('button', { name: 'Account' }).click()
-    await page.getByRole('link', { name: 'Profile' }).click()
+    await page.getByRole('link', { name: /^Profile:/ }).click()
   } else {
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'More' }).click()
     await page.locator('main a[href$="/profile"]').click()

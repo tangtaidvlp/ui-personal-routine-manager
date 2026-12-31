@@ -1,7 +1,6 @@
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import { NavLink } from 'react-router-dom'
 import type { AuthUser } from '../../context/AuthContext.ts'
-import { ChevronsUpDownIcon, DefaultAvatar, MilosLogo, PanelLeftIcon, UserIcon } from '../icons/index.ts'
-import MenuButton from '../MenuButton.tsx'
+import { DefaultAvatar, MilosLogo, PanelLeftIcon } from '../icons/index.ts'
 import ThemeControl from '../ThemeControl.tsx'
 import { NAV_ENTRIES } from './navEntries.ts'
 
@@ -15,7 +14,6 @@ const SIDEBAR_ID = 'app-sidebar'
 
 /** Wide-screen sidebar; folded, it keeps every entry as an icon with a name tip. */
 function Sidebar({ user, isCollapsed, onToggleCollapsed }: SidebarProps) {
-  const { pathname } = useLocation()
   // Display name = username, else email (specs/F006 FR-003).
   const displayName = user?.name || user?.email || 'You'
   const toggleLabel = isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'
@@ -53,28 +51,10 @@ function Sidebar({ user, isCollapsed, onToggleCollapsed }: SidebarProps) {
 
       <div className="app-sidebar-bottom">
         <ThemeControl variant="sidebar" isVertical={isCollapsed} />
-        <MenuButton
-          label={`Account: ${displayName}`}
-          className="app-account"
-          placement="up"
-          isCurrent={pathname === '/profile'}
-          content={
-            <>
-              <DefaultAvatar size={34} />
-              {isCollapsed ? null : (
-                <>
-                  <span className="app-account-name" title={displayName}>{displayName}</span>
-                  <ChevronsUpDownIcon size={18} />
-                </>
-              )}
-            </>
-          }
-        >
-          <Link to="/profile" aria-current={pathname === '/profile' ? 'page' : undefined}>
-            <UserIcon />
-            Profile
-          </Link>
-        </MenuButton>
+        <NavLink to="/profile" className="app-account" aria-label={`Profile: ${displayName}`}>
+          <DefaultAvatar size={34} />
+          {isCollapsed ? null : <span className="app-account-name" title={displayName}>{displayName}</span>}
+        </NavLink>
       </div>
     </aside>
   )
