@@ -25,6 +25,11 @@ type DefaultRoutineEditorProps = {
   mobileView?: 'board' | 'chat'
   /** F016: 'radial' shows the 24-hour circle instead of the timeline. Onboarding never passes it. */
   view?: BoardView
+  /** In place of the line above the usage bar (onboarding: the card's title and "Let's go"). */
+  cardHeader?: ReactNode
+  /** Onboarding's setup steps: the board out of reach, or only its tools row. */
+  isBoardInert?: boolean
+  isToolbarDimmed?: boolean
   /** Left end of the board's tools row. */
   toolbarStart?: ReactNode
   /** Anything else rendered inside the page root (footers, tour, slides). */
@@ -41,6 +46,9 @@ function DefaultRoutineEditor({
   mobileView = 'board',
   view = 'vertical',
   toolbarStart,
+  cardHeader,
+  isBoardInert = false,
+  isToolbarDimmed = false,
   children,
 }: DefaultRoutineEditorProps) {
   const {
@@ -90,12 +98,14 @@ function DefaultRoutineEditor({
       {banner}
 
       <main className="ob-main">
-        <section className="ob-canvas-card">
-          <p className={styles.note}>
-            Every new day starts as a copy of this
-            {/* The timeline shows the "Add your first task" card instead. */}
-            {isEmpty && view === 'radial' ? ' · No tasks yet – tap an empty time, or use the … menu' : null}
-          </p>
+        <section className="ob-canvas-card" inert={isBoardInert}>
+          {cardHeader ?? (
+            <p className={styles.note}>
+              Every new day starts as a copy of this
+              {/* The timeline shows the "Add your first task" card instead. */}
+              {isEmpty && view === 'radial' ? ' · No tasks yet – tap an empty time, or use the … menu' : null}
+            </p>
+          )}
 
           <Board
             label="Daily routine"
@@ -103,6 +113,7 @@ function DefaultRoutineEditor({
             categories={categories}
             liveClock={false}
             firstTaskCard={isEmpty}
+            isToolbarDimmed={isToolbarDimmed}
             pushMode={pushMode}
             onTogglePushMode={() => setPushMode(!pushMode)}
             onRequestCreateTask={openCreateTaskModal}

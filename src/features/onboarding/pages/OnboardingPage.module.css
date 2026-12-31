@@ -1,5 +1,6 @@
-/* The setup screen: header, board and Buddy as panels like the app shell (F041). No sidebar yet. */
+/* The setup screen (F045): the steps, the board and Buddy as panels like the app shell. No sidebar yet. */
 .page {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100dvh;
@@ -8,36 +9,31 @@
   color: var(--color-text-primary);
 }
 
-.header {
+.steps {
   display: flex;
   flex-shrink: 0;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-6);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-xl);
-  background: var(--color-bg-surface);
+  min-height: 0;
 }
 
-.brand,
-.help,
-.actions {
+.cardHeader {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 2px var(--space-gutter) 14px;
 }
 
-.brand {
-  margin-right: auto;
-}
-
-.name {
-  font-size: var(--font-size-lg);
+.cardTitle {
+  margin: 0;
+  font-size: var(--font-size-xl);
   font-weight: var(--font-weight-bold);
+  line-height: 1.25;
 }
 
-.actions {
-  gap: var(--space-6);
+.cardNote {
+  margin: 2px 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
 }
 
 .buddy {
@@ -49,48 +45,76 @@
   background: var(--color-bg-surface);
 }
 
-.account {
-  margin-top: var(--space-2);
-  padding: 0 var(--space-2);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-  text-align: right;
-}
-
-/* Board ⇄ Buddy: phones only, where they can't sit side by side. */
-.views {
-  display: none;
-}
-
-.viewBuddy {
+.view {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-2);
+}
+
+/* ── Steps 1 and 2: a dark layer under the bright part; the current step raises itself (SetupSteps). ── */
+
+.dim {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--color-dim);
+}
+
+/* Each panel is its own layer, so nothing inside a dimmed one shows through. */
+.guiding :global(.ob-canvas-card),
+.guiding .buddy {
+  position: relative;
+  z-index: 1;
+}
+
+.onBoard :global(.ob-canvas-card),
+.onBuddy .buddy {
+  z-index: 4;
+}
+
+.guiding :global(.ob-banner-wrap) {
+  position: relative;
+  z-index: 4;
+}
+
+@media (min-width: 1200px) {
+  .page {
+    display: grid;
+    grid-template-columns: 348px minmax(0, 1fr) 340px;
+    /* Two rows for the error banners, then the panels. */
+    grid-template-rows: auto auto minmax(0, 1fr);
+    column-gap: var(--space-3);
+  }
+
+  .steps {
+    grid-column: 1;
+    grid-row: 1 / -1;
+  }
+
+  .page :global(.ob-banner-wrap) {
+    grid-column: 2 / -1;
+    margin: 0 0 var(--space-3);
+  }
+
+  .page :global(.ob-main) {
+    display: contents;
+  }
+
+  .page :global(.ob-canvas-card) {
+    grid-column: 2;
+    grid-row: 3;
+  }
+
+  .buddy {
+    grid-column: 3;
+    grid-row: 3;
+  }
 }
 
 @media (max-width: 760px) {
   .page {
-    padding: 0;
-    padding-top: env(safe-area-inset-top);
-    padding-bottom: env(safe-area-inset-bottom);
+    padding: 0 0 env(safe-area-inset-bottom);
     background: var(--color-bg-surface);
-  }
-
-  .header {
-    gap: var(--space-2);
-    border-bottom: 1px solid var(--color-line);
-    border-radius: 0;
-  }
-
-  .actions {
-    flex-wrap: wrap;
-    width: 100%;
-    gap: var(--space-2);
-  }
-
-  /* "Ready to roll" stays at the right. */
-  .ready {
-    margin-left: auto;
   }
 
   .page :global(.ob-main) {
@@ -99,6 +123,10 @@
 
   .page :global(.ob-canvas-card) {
     border-radius: 0;
+  }
+
+  .cardTitle {
+    font-size: 20px;
   }
 
   .buddy {
@@ -111,31 +139,26 @@
     display: none;
   }
 
-  .account {
-    margin: 0;
-    padding: var(--space-2) var(--space-4) 0;
+  /* The chat view's bottom row, where the board has its tools row. */
+  .viewRow {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    padding: 10px var(--space-gutter);
     border-top: 1px solid var(--color-line);
-    text-align: center;
   }
 
-  .views {
-    display: flex;
-    justify-content: center;
-    padding: var(--space-2) var(--space-4) var(--space-3);
+  .viewRow[data-dimmed]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--color-dim);
   }
 }
 
+/* The narrowest phones: the switch and the tools box must share one row. */
 @media (max-width: 359px) {
-  .header {
-    padding-inline: var(--space-2);
-  }
-
-  /* Logo only; the name stays for screen readers. */
-  .name {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+  .view svg {
+    display: none;
   }
 }
