@@ -103,15 +103,10 @@
   border: 0;
   border-radius: var(--radius-xs);
   background: transparent;
-  color: var(--color-accent-text);
+  color: var(--color-secondary-text);
   font: inherit;
   font-weight: var(--font-weight-semibold);
   cursor: pointer;
-}
-
-.link[data-variant='quiet'] {
-  color: var(--color-text-secondary);
-  font-weight: var(--font-weight-medium);
 }
 
 .link:disabled {
