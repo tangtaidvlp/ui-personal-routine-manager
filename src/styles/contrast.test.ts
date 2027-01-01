@@ -28,6 +28,7 @@ const AA_PAIRS: [string, string][] = [
   ['--color-text-primary', '--color-bg-surface'],
   ['--color-text-secondary', '--color-bg-surface'],
   ['--color-text-on-accent', '--color-accent'],
+  ['--color-text-on-accent', '--color-brand-bar'],
   ['--color-accent-text', '--color-accent-soft'],
   ['--color-danger', '--color-bg-surface'],
   // Sign-in: "new code" message and the sample day rows.
