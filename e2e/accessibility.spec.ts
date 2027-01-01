@@ -77,7 +77,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await expectAccessible(page, 'to-do options')
       await page.keyboard.press('Escape')
 
-      await openPage(page, 'default-routine', 'Default routine')
+      await openPage(page, 'default-routine', 'Daily Routine')
       await expectAccessible(page, 'default routine')
       await openPage(page, 'personal-setting', /Personal setting/i)
       await expectAccessible(page, 'personal setting')

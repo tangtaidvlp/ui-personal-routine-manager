@@ -35,7 +35,7 @@
   font-weight: var(--font-weight-semibold);
 }
 
-/* The narrowest phones: the filled tab keeps room around "To-do list". */
+/* The narrowest phones: the filled tab keeps room around "To-do List". */
 @media (max-width: 340px) {
   .tab {
     font-size: var(--font-size-2xs);

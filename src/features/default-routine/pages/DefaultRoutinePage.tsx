@@ -24,7 +24,7 @@ function DefaultRoutinePage() {
       toolbarStart={<BoardViewSwitch value={boardView} onChange={setBoardView} />}
       header={
         <PageHeader>
-          <h1>Default routine</h1>
+          <h1>Daily Routine</h1>
         </PageHeader>
       }
     />

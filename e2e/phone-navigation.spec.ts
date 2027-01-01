@@ -18,13 +18,13 @@ for (const width of [390, 320]) {
     await registerAndOnboard(page)
     await expectPage(page, 'today')
 
-    for (const [name, path] of [['To-do list', 'todos'], ['Lessons', 'lessons'], ['Today', 'today'], ['More', 'more']]) {
+    for (const [name, path] of [['To-do List', 'todos'], ['Lessons', 'lessons'], ['Today', 'today'], ['More', 'more']]) {
       await tab(page, name).click()
       await expectPage(page, path)
       await expect(tab(page, name)).toHaveAttribute('aria-current', 'page')
     }
 
-    for (const [name, path] of [['Default routine', 'default-routine'], ['Personal setting', 'personal-setting'], ['Analytics', 'analytics']]) {
+    for (const [name, path] of [['Daily Routine', 'default-routine'], ['Personal Settings', 'personal-setting'], ['Analytics', 'analytics']]) {
       await page.getByRole('navigation', { name: 'More pages' }).getByRole('link', { name }).click()
       await expectPage(page, path)
       await expect(tab(page, 'More')).toHaveAttribute('aria-current', 'true')

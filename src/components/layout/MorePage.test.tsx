@@ -23,7 +23,7 @@ describe('MorePage', () => {
     renderMore(true)
     expect(screen.getByRole('link', { name: /Tommy/ })).toHaveAttribute('href', '/profile')
     const pages = screen.getByRole('navigation', { name: 'More pages' })
-    expect([...pages.querySelectorAll('a')].map((link) => link.textContent)).toEqual(['Default routine', 'Personal setting', 'Analytics'])
+    expect([...pages.querySelectorAll('a')].map((link) => link.textContent)).toEqual(['Daily Routine', 'Analytics', 'Personal Settings'])
     expect(screen.getByRole('radiogroup', { name: 'Theme' })).toBeInTheDocument()
   })
 

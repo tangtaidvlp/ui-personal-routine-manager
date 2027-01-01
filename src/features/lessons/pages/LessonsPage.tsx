@@ -117,7 +117,7 @@ function LessonsPage() {
     <>
       <PageHeader>
         <h1>Lessons</h1>
-        <p className={styles.subtitle}>Notes to yourself.</p>
+        <p className={styles.subtitle}>Note your lessons</p>
       </PageHeader>
       <section className={styles.frame} aria-label="Your lessons">
         <div ref={scrollRef} className={styles.page}>

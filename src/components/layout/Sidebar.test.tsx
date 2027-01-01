@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { AuthUser } from '../../context/AuthContext.ts'
 import Sidebar from './Sidebar.tsx'
 
-const PAGES = ['Today', 'To-do list', 'Default routine', 'Personal setting', 'Lessons', 'Analytics']
+const PAGES = ['Today', 'To-do List', 'Daily Routine', 'Lessons', 'Analytics', 'Personal Settings']
 
 function renderSidebar(props: Partial<Parameters<typeof Sidebar>[0]> = {}, path = '/today') {
   render(
