@@ -141,8 +141,8 @@
 
   /* Accent */
   --color-accent: var(--color-blue-600);
-  /* The phone sign-in's brand bar */
-  --color-brand-bar: var(--color-accent);
+  /* The phone sign-in's brand bar: the same in both themes */
+  --color-brand-bar: var(--color-blue-600);
   --color-accent-hover: var(--color-blue-800);
   --color-accent-soft: var(--color-blue-50);
   /* Blue text and icons, and text on --color-accent-soft */
@@ -321,7 +321,6 @@
 
   /* Accent (stays deep so white button text keeps 4.5:1) */
   --color-accent: var(--color-blue-dark-500);
-  --color-brand-bar: var(--color-blue-800);
   --color-accent-hover: var(--color-blue-dark-600);
   --color-accent-soft: var(--color-blue-dark-soft);
   --color-accent-text: var(--color-blue-dark-text);
