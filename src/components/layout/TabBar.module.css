@@ -17,7 +17,7 @@
   height: 56px;
   padding: 0;
   border: none;
-  border-radius: var(--radius-lg);
+  border-radius: 10px;
   background: transparent;
   color: var(--color-text-secondary);
   font: inherit;
@@ -28,7 +28,16 @@
   cursor: pointer;
 }
 
+/* Like the sidebar's current page. */
 .tab[aria-current] {
-  color: var(--color-accent-text);
-  font-weight: var(--font-weight-bold);
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* The narrowest phones: the filled tab keeps room around "To-do list". */
+@media (max-width: 340px) {
+  .tab {
+    font-size: var(--font-size-2xs);
+  }
 }

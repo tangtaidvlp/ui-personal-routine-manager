@@ -16,7 +16,7 @@ Plain CSS, no framework. System font, no web font. Token contract: `specs/.done.
 
 ## Shared controls
 - "Pick one" switch: `.ui-segmented` + `.ui-segmented-btn`; the picked part is `.active` or `aria-selected` / `aria-pressed` / `aria-checked="true"`.
-- Buttons: `.ui-btn` (`.is-active` and `.ui-btn-primary` are solid blue), flat. Height is `--control-height` (36px, 40px at ≤ 760px).
+- Buttons: `.ui-btn` (`.is-active` and `.ui-btn-primary` are solid blue, `.ui-btn-black` is black with white text in both themes), flat. Height is `--control-height` (36px, 40px at ≤ 760px).
 - A hint (`::placeholder`) differs from the typed text only in colour (F046); no weight or size of its own.
 - Fields get their look from a low-specificity default in `base.css`: don't restate border or radius, never add a focus border, outline or ring to a text field or textarea (the blue caret shows focus). Every other control keeps a visible focus ring. At ≤ 760px field text is forced to 16px (iOS zoom).
 - Setup steps (F045): `--color-step-1..3` with `--color-step-ink`, `--color-dim` for parts not in use.

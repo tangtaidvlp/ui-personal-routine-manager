@@ -147,6 +147,8 @@
   --color-accent-text: var(--color-blue-800);
   /* The phone sign-in's brand bar: the same in both themes */
   --color-brand-bar: var(--color-blue-600);
+  /* Solid black fill, both themes: `.ui-btn-black` */
+  --color-black-fill: var(--color-black);
   /* Solid fill in the secondary colour, both themes: the picked board view */
   --color-secondary: var(--color-orange-600);
   /* Text in the secondary colour (rules §2): the links under the sign-in forms */
