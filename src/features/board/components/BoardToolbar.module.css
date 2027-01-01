@@ -130,7 +130,18 @@
   }
 }
 
-/* With page controls at the left (To-do, Timeline/Circle) every step comes earlier. Labels stay as `title`. */
+/* Timeline/Circle alone sits beside the tools box; on phones it stays at the left. */
+@media (min-width: 761px) {
+  .row > :global(.bvs) {
+    margin-left: auto;
+  }
+
+  .row > :global(.bvs) + .end {
+    margin-left: 0;
+  }
+}
+
+/* With page controls (To-do, Timeline/Circle) every step comes earlier. Labels stay as `title`. */
 @container board-toolbar (max-width: 690px) {
   .row[data-has-start] :global(.bvs-label) {
     display: none;
