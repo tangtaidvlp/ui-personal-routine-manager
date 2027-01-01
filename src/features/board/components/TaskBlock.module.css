@@ -144,7 +144,7 @@
 
 .name {
   font-size: var(--font-size-md);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
   line-height: 20px;
 }
 
