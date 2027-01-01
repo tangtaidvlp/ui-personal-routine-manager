@@ -129,3 +129,14 @@ export async function setLength(dialog: Locator, minutes: number) {
   await field.fill(String(minutes))
   await field.press('Enter')
 }
+
+/** Picks `HH:MM` in the hour and minute columns of a time field (F046). */
+export async function setTime(dialog: Locator, name: 'Start' | 'Starts' | 'Ends', time: string) {
+  const [hour, minute] = time.split(':')
+  const field = dialog.getByRole('button', { name: new RegExp(`^${name} `) })
+  await field.click()
+  const picker = dialog.getByRole('group', { name })
+  await picker.getByRole('group', { name: 'Hour' }).getByRole('radio', { name: hour }).check()
+  await picker.getByRole('group', { name: 'Minute' }).getByRole('radio', { name: minute }).check()
+  await field.click()
+}

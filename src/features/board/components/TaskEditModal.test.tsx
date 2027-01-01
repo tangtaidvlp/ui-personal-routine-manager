@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
@@ -39,38 +39,53 @@ async function retype(user: ReturnType<typeof userEvent.setup>, name: string, te
   await user.type(field(name), text)
 }
 
+const timeButton = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name} `) })
+const option = (column: 'Hour' | 'Minute', name: string) => within(screen.getByRole('group', { name: column })).getByRole('radio', { name })
+
+async function pickTime(user: ReturnType<typeof userEvent.setup>, name: string, hour: string, minute: string) {
+  await user.click(timeButton(name))
+  await user.click(option('Hour', hour))
+  await user.click(option('Minute', minute))
+}
+
 describe('TaskEditModal', () => {
   it('opens on a slot with the name focused and saves on Enter', async () => {
     const { user, onSubmitTask } = renderForm()
     expect(field('Task name')).toHaveFocus()
-    expect(field('Start time')).toHaveValue('16:05')
-    expect(field('End time')).toHaveValue('16:35')
+    expect(timeButton('Starts')).toHaveAccessibleName('Starts 16:05')
+    expect(timeButton('Ends')).toHaveAccessibleName('Ends 16:35')
     expect(screen.getByRole('button', { name: '30m' })).toHaveAttribute('aria-pressed', 'true')
     await user.keyboard('Walk{Enter}')
     expect(onSubmitTask).toHaveBeenCalledWith('create', expect.objectContaining({ name: 'Walk', startTime: '16:05', durationMinutes: 30 }))
   })
 
-  it('keeps the length when Starts changes and moves on after four digits', async () => {
+  it('keeps the length when Starts changes; opening Ends closes Starts', async () => {
     const { user } = renderForm()
-    await retype(user, 'Start time', '1305')
-    expect(field('End time')).toHaveFocus()
-    expect(field('End time')).toHaveValue('13:35')
+    await pickTime(user, 'Starts', '13', '05')
+    expect(timeButton('Ends')).toHaveAccessibleName('Ends 13:35')
+    await user.click(timeButton('Ends'))
+    expect(timeButton('Starts')).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getAllByRole('group', { name: 'Hour' })).toHaveLength(1)
   })
 
-  it('shows a length outside the quick picks on Custom, and brings back a bad end', async () => {
+  it('shows a length outside the quick picks on Custom, and offers no end before the start', async () => {
     const { user } = renderForm()
-    await retype(user, 'End time', '1735')
+    await pickTime(user, 'Ends', '17', '35')
     expect(screen.getByRole('button', { name: 'Custom length, 1h 30m' })).toHaveAttribute('aria-pressed', 'true')
-    await retype(user, 'End time', '1500')
-    await user.tab()
-    expect(field('End time')).toHaveValue('17:35')
+    expect(option('Hour', '15')).toBeDisabled()
+    await pickTime(user, 'Starts', '16', '50')
+    await user.click(timeButton('Ends'))
+    await user.click(option('Minute', '20'))
+    await user.click(option('Hour', '16'))
+    expect(timeButton('Ends')).toHaveAccessibleName('Ends 16:51')
+    expect(option('Minute', '50')).toBeDisabled()
   })
 
   it('takes minutes under Custom; Enter only closes that field', async () => {
     const { user, onSubmitTask } = renderForm()
     await user.click(screen.getByRole('button', { name: 'Custom length' }))
     await user.type(field('Length in minutes'), '75')
-    expect(field('End time')).toHaveValue('17:20')
+    expect(timeButton('Ends')).toHaveAccessibleName('Ends 17:20')
     await user.keyboard('{Enter}')
     expect(screen.getByRole('button', { name: 'Custom length, 1h 15m' })).toHaveFocus()
     expect(onSubmitTask).not.toHaveBeenCalled()
@@ -78,7 +93,10 @@ describe('TaskEditModal', () => {
 
   it('ends at 24:00 but not later', async () => {
     const { user, onSubmitTask } = renderForm({ ...emptySlot, name: 'Late', startTime: '23:30' })
-    expect(field('End time')).toHaveValue('24:00')
+    expect(timeButton('Ends')).toHaveAccessibleName('Ends 24:00')
+    await user.click(timeButton('Ends'))
+    expect(option('Hour', '24')).toBeChecked()
+    expect(option('Minute', '01')).toBeDisabled()
     await user.click(screen.getByRole('button', { name: '45m' }))
     expect(screen.getByRole('status')).toHaveTextContent('The task must end by 24:00.')
     await user.click(save())
@@ -87,9 +105,9 @@ describe('TaskEditModal', () => {
 
   it('leaves an overnight task overnight', async () => {
     const { user, onSubmitTask } = renderForm({ id: 't9', name: 'Sleep', startTime: '22:00', durationMinutes: 480 })
-    expect(field('End time')).toHaveValue('06:00')
+    expect(timeButton('Ends')).toHaveAccessibleName('Ends 06:00')
     expect(screen.getByText('Ends 06:00 (next day)')).toBeInTheDocument()
-    await retype(user, 'End time', '0700')
+    await pickTime(user, 'Ends', '07', '00')
     await user.click(save())
     expect(onSubmitTask).toHaveBeenCalledWith('edit', expect.objectContaining({ durationMinutes: 540 }))
   })
@@ -100,7 +118,7 @@ describe('TaskEditModal', () => {
     expect(save()).toHaveAttribute('aria-disabled', 'true')
     await user.click(save())
     expect(onSubmitTask).not.toHaveBeenCalled()
-    expect(field('Start time')).toHaveFocus()
+    expect(timeButton('Starts')).toHaveFocus()
     await user.click(screen.getByRole('switch', { name: 'Can overlap other tasks' }))
     await user.click(save())
     expect(onSubmitTask).toHaveBeenCalledWith('create', expect.objectContaining({ overlay: true }))

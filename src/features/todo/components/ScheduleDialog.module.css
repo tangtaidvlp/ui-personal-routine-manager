@@ -2,3 +2,8 @@
 .unschedule {
   margin-right: auto;
 }
+
+.time {
+  display: grid;
+  gap: var(--space-2);
+}

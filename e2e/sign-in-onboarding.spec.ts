@@ -92,7 +92,7 @@ for (const scheme of ['light', 'dark'] as const) {
       }
       await firstTask.click()
       const dialog = page.getByRole('dialog')
-      await expect(dialog.getByRole('textbox', { name: 'Start time' })).toHaveValue('07:00')
+      await expect(dialog.getByRole('button', { name: 'Starts 07:00' })).toBeVisible()
       await page.keyboard.press('Escape')
       await expect(dialog).toBeHidden()
 

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { registerAndOnboard } from './helpers.ts'
+import { registerAndOnboard, setTime } from './helpers.ts'
 
 /** F030: keep to-dos, put them on the timeline, and keep both sides in step. */
 test('to-do: add, drag to the timeline, tick, untick, undo, schedule from the panel', async ({ page }) => {
@@ -52,7 +52,7 @@ test('to-do: add, drag to the timeline, tick, untick, undo, schedule from the pa
   await panel.getByRole('button', { name: 'Options: Write report' }).click()
   await panel.getByRole('button', { name: 'Schedule', exact: true }).click()
   const dialog = page.getByRole('dialog')
-  await dialog.getByLabel('Start time').fill('16:00')
+  await setTime(dialog, 'Start', '16:00')
   await dialog.getByRole('button', { name: 'Schedule', exact: true }).click()
   await expect(dialog).toBeHidden()
   await expect(block.locator('.ob-board-task-time')).toContainText('16:00')

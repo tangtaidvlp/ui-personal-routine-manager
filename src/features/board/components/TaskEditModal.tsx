@@ -66,12 +66,12 @@ function TaskForm({ mode, draftTask, tasks = [], onClose, onSubmitTask, onSaved,
   const [color, setColor] = useState(draftTask.color ?? null)
   const [overlay, setOverlay] = useState(draftTask.overlay ?? false)
   const [categoryId, setCategoryId] = useState(draftTask.categoryId ?? '')
+  const [openTime, setOpenTime] = useState<'start' | 'end' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const nameRef = useRef<HTMLInputElement>(null)
-  const startRef = useRef<HTMLInputElement>(null)
-  const endRef = useRef<HTMLInputElement>(null)
+  const startRef = useRef<HTMLButtonElement>(null)
   const problemRef = useRef<HTMLParagraphElement>(null)
   const overlayId = useId()
   const { palette } = usePalette()
@@ -91,6 +91,8 @@ function TaskForm({ mode, draftTask, tasks = [], onClose, onSubmitTask, onSaved,
       : null
   const hasValidLength = duration >= 1 && duration <= MINUTES_PER_DAY
   const canSave = Boolean(name.trim()) && hasValidLength && !timeProblem
+
+  const toggleTime = (time: 'start' | 'end') => setOpenTime(openTime === time ? null : time)
 
   const changeEnd = (minutes: number) => {
     if (minutes > start) setDuration(minutes - start)
@@ -172,8 +174,16 @@ function TaskForm({ mode, draftTask, tasks = [], onClose, onSubmitTask, onSaved,
             }}
           />
           <div className={styles.times}>
-            <TimeField label="Starts" accessibleName="Start time" value={start} onChange={setStart} onFilled={() => endRef.current?.focus()} inputRef={startRef} />
-            <TimeField label="Ends" accessibleName="End time" value={end} allowsMidnightEnd onChange={changeEnd} inputRef={endRef} />
+            <TimeField label="Starts" value={start} isOpen={openTime === 'start'} onToggle={() => toggleTime('start')} onChange={setStart} buttonRef={startRef} />
+            <TimeField
+              label="Ends"
+              value={end}
+              min={canCross ? undefined : start + 1}
+              allowsMidnightEnd
+              isOpen={openTime === 'end'}
+              onToggle={() => toggleTime('end')}
+              onChange={changeEnd}
+            />
           </div>
           <LengthPicker value={duration} onChange={setDuration} />
           {canCross && end > MINUTES_PER_DAY ? <p className={styles.nextDay}>{endsLabel(formatClock(start), duration)}</p> : null}
