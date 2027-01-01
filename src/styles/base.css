@@ -368,6 +368,12 @@ a {
   background: color-mix(in srgb, currentColor 20%, transparent);
 }
 
+/* Always in view, so its picked part is as quiet as the menu's current page. */
+.theme-control-option[aria-checked='true'] {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
 /* Stacked parts, for narrow columns. */
 .ui-segmented.theme-control--vertical {
   flex-direction: column;

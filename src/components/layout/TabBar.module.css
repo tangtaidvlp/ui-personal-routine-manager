@@ -30,8 +30,8 @@
 
 /* Like the sidebar's current page. */
 .tab[aria-current] {
-  background: var(--color-accent);
-  color: var(--color-text-on-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
   font-weight: var(--font-weight-semibold);
 }
 
