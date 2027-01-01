@@ -8,10 +8,11 @@
   border-radius: var(--radius-task);
   /* Colours from the task's stored colour (specs/F005). Unresolved → neutral. At most 22% keeps grey text at 4.5:1 (F046). */
   --task-tint: 15%;
+  --task-ink: color-mix(in srgb, var(--color-text-primary) 70%, black);
   --task-accent: var(--task-accent-light, var(--color-border-strong));
   --task-bg: color-mix(in srgb, var(--task-accent) var(--task-tint), var(--color-bg-surface));
   background: var(--task-bg);
-  color: var(--color-text-primary);
+  color: var(--task-ink);
   overflow: hidden;
   container-type: inline-size;
   cursor: grab;
@@ -28,6 +29,7 @@
 /* Dark theme: palette colours switch to their dark pair; exact colours stay (specs/F005 FR-011). */
 :root[data-theme='dark'] .card {
   --task-tint: 22%;
+  --task-ink: var(--color-text-primary);
   --task-accent: var(--task-accent-dark, var(--color-border-strong));
 }
 
