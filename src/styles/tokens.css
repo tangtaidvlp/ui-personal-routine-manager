@@ -42,6 +42,7 @@
   --color-brown-dark-300: #B7A58C;
 
   --color-red-700: #A32A1C;
+  --color-red-800: #8F2216;
   --color-orange-100: #FFE4D3;
   --color-orange-600: #D2420C;
   --color-green-600: #2FA66A;
@@ -49,10 +50,12 @@
   --color-green-800: #0A6240;
   --color-orange-400: #FF7D29;
   --color-pink-50: #FCECEF;
+  --color-pink-200: #FFB7C9;
+  --color-amber-200: #FFD584;
+  --color-azure-200: #9ED8FF;
   --color-pink-500: #D6456B;
   --color-pink-700: #B52F50;
   --color-orange-50: #FDF0E7;
-  --color-azure-50: #E9F1FD;
 
   /* Solid fill of each backend palette colour (application.yml `task-palette`): the accent, or a deeper shade where white needs it. */
   --color-category-picked-green: #0C855B;
@@ -105,7 +108,6 @@
   --color-orange-dark-300: #F5954E;
   --color-orange-dark-pale: #362E2C;
   --color-azure-dark-400: #60A5FA;
-  --color-azure-dark-soft: #1F3046;
   --color-red-dark-400: #F0686C;
   --color-red-dark-soft: #392830;
   --color-green-dark-400: #36D399;
@@ -172,8 +174,14 @@
   --color-priority-high: var(--color-pink-500);
   --color-priority-medium-bg: var(--color-orange-50);
   --color-priority-medium: var(--color-orange-500);
-  --color-priority-low-bg: var(--color-azure-50);
   --color-priority-low: var(--color-azure-600);
+  /* To-do cards by priority, and what is written on them: the same in both themes. */
+  --color-todo-high: var(--color-pink-200);
+  --color-todo-medium: var(--color-amber-200);
+  --color-todo-low: var(--color-azure-200);
+  --color-todo-ink: var(--color-black);
+  --color-todo-overdue: var(--color-red-800);
+  --color-todo-tick: var(--color-white);
   /* The picked part of a priority switch (white text), and the priority's name as text. */
   --color-priority-high-picked: var(--color-pink-700);
   --color-priority-medium-picked: var(--color-category-picked-orange);
@@ -337,7 +345,6 @@
   --color-priority-high: var(--color-pink-dark-400);
   --color-priority-medium-bg: var(--color-orange-dark-pale);
   --color-priority-medium: var(--color-orange-dark-300);
-  --color-priority-low-bg: var(--color-azure-dark-soft);
   --color-priority-low: var(--color-azure-dark-400);
   --color-priority-high-text: var(--color-priority-high);
   --color-priority-medium-text: var(--color-priority-medium);

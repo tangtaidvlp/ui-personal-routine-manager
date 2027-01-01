@@ -9,16 +9,23 @@
   background: var(--color-accent-soft);
 }
 
+/* The cards are light in both themes, so everything on them is dark. */
+.row[data-priority] {
+  --todo-ink: var(--color-todo-ink);
+  --todo-overdue: var(--color-todo-overdue);
+  --todo-tick: var(--color-todo-tick);
+}
+
 .row[data-priority='HIGH'] {
-  background: var(--color-priority-high-bg);
+  background: var(--color-todo-high);
 }
 
 .row[data-priority='MEDIUM'] {
-  background: var(--color-priority-medium-bg);
+  background: var(--color-todo-medium);
 }
 
 .row[data-priority='LOW'] {
-  background: var(--color-priority-low-bg);
+  background: var(--color-todo-low);
 }
 
 /* A round tick in a 44px target. */
@@ -38,9 +45,8 @@
   content: '';
   width: 22px;
   height: 22px;
-  border: 1.2px solid var(--color-border-strong);
   border-radius: 50%;
-  background: var(--color-bg-surface);
+  background: var(--todo-tick, var(--color-bg-surface));
 }
 
 /* The quiet texts drop under the title when there is no room beside it. */
@@ -61,7 +67,7 @@
   border: 0;
   border-radius: var(--radius-xs);
   background: transparent;
-  color: var(--color-task-ink);
+  color: var(--todo-ink, var(--color-task-ink));
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
   line-height: 20px;
@@ -75,7 +81,7 @@
   flex-wrap: wrap;
   column-gap: var(--space-3);
   min-width: 0;
-  color: var(--color-text-secondary);
+  color: var(--todo-ink, var(--color-text-secondary));
   font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
@@ -86,24 +92,13 @@
 }
 
 .overdue {
-  color: var(--color-danger);
+  color: var(--todo-overdue, var(--color-danger));
 }
 
 .flag {
   display: grid;
   flex-shrink: 0;
-}
-
-.row[data-priority='HIGH'] .flag {
-  color: var(--color-priority-high);
-}
-
-.row[data-priority='MEDIUM'] .flag {
-  color: var(--color-priority-medium);
-}
-
-.row[data-priority='LOW'] .flag {
-  color: var(--color-priority-low);
+  color: var(--todo-ink);
 }
 
 .menu {
