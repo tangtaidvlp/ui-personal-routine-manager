@@ -1,4 +1,4 @@
-import { parseDateInputValue } from '../../daily/utils/dateInput.ts'
+import { parseDateInputValue, toDateInputValue } from '../../daily/utils/dateInput.ts'
 import { formatDuration } from '../../../utils/formatDuration.ts'
 import type { Analytics, AnalyticsDay, AnalyticsRange, CategoryMinutes, WeekdayRate } from '../types/analytics.ts'
 
@@ -22,15 +22,26 @@ const DROPPED_DAYS_WORTH_NOTING = 2
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 const weekday = (date: string) => parseDateInputValue(date).toLocaleDateString('en-GB', { weekday: 'short' })
+/** "Thu 03/12": day/month. */
+const dayLabel = (date: string) => `${weekday(date)} ${date.slice(8)}/${date.slice(5, 7)}`
 const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`
 const sum = <T>(items: T[], pick: (item: T) => number) => items.reduce((total, item) => total + pick(item), 0)
 const weekdayPlural = ({ day }: WeekdayRate) => `${day.charAt(0)}${day.slice(1).toLowerCase()}s`
 
 type Period = { key: string; label: string; days: AnalyticsDay[] }
 
-/** A week is shown day by day, a month added up per weekday. */
-function periods(days: AnalyticsDay[], range: AnalyticsRange): Period[] {
-  if (range === 7) return days.map((day) => ({ key: day.date, label: weekday(day.date), days: [day] }))
+/** The seven dates ending on `last`, oldest first. */
+function weekUntil(last: string): string[] {
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = parseDateInputValue(last)
+    date.setDate(date.getDate() - 6 + index)
+    return toDateInputValue(date)
+  })
+}
+
+/** A week is shown day by day, also the days before the account existed, which the API leaves out; a month is added up per weekday. */
+function periods({ days, to }: Analytics, range: AnalyticsRange): Period[] {
+  if (range === 7) return weekUntil(to).map((date) => ({ key: date, label: dayLabel(date), days: days.filter((day) => day.date === date) }))
   return WEEKDAYS.map((label) => ({ key: label, label, days: days.filter((day) => weekday(day.date) === label) }))
 }
 
@@ -107,7 +118,7 @@ export function analyticsStory(data: Analytics, range: AnalyticsRange): Analytic
   const { finishedDays, appUseDays, noPlanDays, categoryTotals = [] } = data
   const plannedDays = finishedDays - noPlanDays
   const isEnough = appUseDays * 100 >= finishedDays * ENOUGH_USE_PERCENT
-  const shown = periods(data.days, range)
+  const shown = periods(data, range)
   const categories: TimeCategory[] = categoryTotals.map((total) => ({
     id: total.categoryId,
     name: total.categoryId === null ? 'No category' : total.name,

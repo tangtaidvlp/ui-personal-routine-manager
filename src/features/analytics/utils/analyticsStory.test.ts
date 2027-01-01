@@ -49,10 +49,16 @@ describe('analyticsStory', () => {
     expect(story.issues.map((row) => row.title)).toEqual(['Workout', '1 day without a plan'])
     expect(story.week.note).toBe('25 of 32 tasks done. That’s 78%, up from 70%.')
     expect(story.week.columns.map((column) => column.text)).toEqual(['5 of 6', '4 of 6', '6 of 6', '2 of 5', '3 of 3', '–', '5 of 6'])
-    expect(story.week.columns[5].summary).toBe('Sun: no plan')
+    expect(story.week.columns[5].summary).toBe('Sun 06/12: no plan')
     expect(story.time?.note).toBe('26h 30m of finished tasks.')
-    expect(story.time?.columns[0].summary).toBe('Tue: Work & Study 5h, No category 15m')
-    expect(story.time?.columns[5]).toMatchObject({ text: '–', summary: 'Sun: nothing' })
+    expect(story.time?.columns[0].summary).toBe('Tue 01/12: Work & Study 5h, No category 15m')
+    expect(story.time?.columns[5]).toMatchObject({ text: '–', summary: 'Sun 06/12: nothing' })
+  })
+
+  it('shows seven labelled days for a newer account too', () => {
+    const { columns } = analyticsStory(answer([dayAt(2, 11, 2)]), 7).week
+    expect(columns.map((column) => column.label)).toEqual(['Fri 27/11', 'Sat 28/11', 'Sun 29/11', 'Mon 30/11', 'Tue 01/12', 'Wed 02/12', 'Thu 03/12'])
+    expect(columns.map((column) => column.text)).toEqual(['–', '–', '–', '–', '–', '–', '11 of 13'])
   })
 
   it('adds 30 days up per weekday and names the best and hardest ones', () => {
