@@ -1,11 +1,16 @@
-import { useRef, useState, type ClipboardEvent, type FormEvent, type SyntheticEvent } from 'react'
+import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type SyntheticEvent } from 'react'
 import Spinner from './Spinner.tsx'
 import authStyles from '../pages/AuthPage.module.css'
 import styles from './VerifyEmailForm.module.css'
 
 type VerifyEmailFormProps = {
+  /** Names the form and its button. */
+  name: 'Verify email' | 'Verify code'
   email: string
-  /** True right after sign-up; after a refused sign-in no email was just sent. */
+  textBefore: string
+  textAfter?: string
+  sentMessage: string
+  /** True when a code went out just before this step opened: a new one must wait. */
   isCodeJustSent: boolean
   onVerify: (code: string) => Promise<void>
   onSendCode: () => Promise<void>
@@ -13,16 +18,30 @@ type VerifyEmailFormProps = {
 }
 
 const CODE_LENGTH = 6
+/** The server sends one code a minute (`EmailedCodeRules`). */
+const RESEND_WAIT_MS = 60_000
 
 const toCode = (text: string) => text.replace(/\D/g, '').slice(0, CODE_LENGTH)
 
-function VerifyEmailForm({ email, isCodeJustSent, onVerify, onSendCode, onBack }: VerifyEmailFormProps) {
+/** The emailed-code step of email verification (F043) and password reset (F047). */
+function VerifyEmailForm({ name, email, textBefore, textAfter, sentMessage, isCodeJustSent, onVerify, onSendCode, onBack }: VerifyEmailFormProps) {
   const [code, setCode] = useState('')
   const [pendingAction, setPendingAction] = useState<'verify' | 'send' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [hasSentNewCode, setHasSentNewCode] = useState(false)
+  const [resendAt, setResendAt] = useState(() => (isCodeJustSent ? Date.now() + RESEND_WAIT_MS : 0))
+  const [now, setNow] = useState(() => Date.now())
+  const resendSeconds = Math.max(0, Math.ceil((resendAt - now) / 1000))
+  const isWaiting = resendSeconds > 0
   const codeInput = useRef<HTMLInputElement>(null)
   const isBusy = pendingAction !== null
+
+  // Reads the clock instead of counting ticks: a phone pauses timers while the user is in the mail app.
+  useEffect(() => {
+    if (!isWaiting) return
+    const timer = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [isWaiting])
 
   const run = async (action: 'verify' | 'send', request: () => Promise<void>) => {
     setPendingAction(action)
@@ -60,6 +79,8 @@ function VerifyEmailForm({ email, isCodeJustSent, onVerify, onSendCode, onBack }
       await onSendCode()
       setCode('')
       setHasSentNewCode(true)
+      setNow(Date.now())
+      setResendAt(Date.now() + RESEND_WAIT_MS)
     })
 
   // A paste is the whole code: it replaces what is there instead of adding to it.
@@ -76,12 +97,12 @@ function VerifyEmailForm({ email, isCodeJustSent, onVerify, onSendCode, onBack }
   }
 
   return (
-    <form aria-label="Verify email" noValidate onSubmit={handleSubmit}>
+    <form aria-label={name} noValidate onSubmit={handleSubmit}>
       <h1 className={authStyles.title}>Check your email</h1>
       <p className={authStyles.subtitle}>
-        {isCodeJustSent ? 'We sent a 6-digit code to ' : 'Enter the 6-digit code we sent to '}
+        {textBefore}
         <span className={styles.email}>{email}</span>
-        {!isCodeJustSent && ', or ask for a new one.'}
+        {textAfter}
       </p>
       <div className={styles.code}>
         {Array.from({ length: CODE_LENGTH }, (_, index) => (
@@ -111,7 +132,7 @@ function VerifyEmailForm({ email, isCodeJustSent, onVerify, onSendCode, onBack }
         </p>
       )}
       {/* Always mounted, so screen readers announce the message when it arrives. */}
-      <div role="status">{hasSentNewCode && <p className={styles.sent}>We sent a new code.</p>}</div>
+      <div role="status">{hasSentNewCode && <p className={styles.sent}>{sentMessage}</p>}</div>
       <button type="submit" className={`ui-btn ui-btn-primary ${authStyles.submit}`} disabled={isBusy}>
         {pendingAction === 'verify' ? (
           <>
@@ -119,17 +140,19 @@ function VerifyEmailForm({ email, isCodeJustSent, onVerify, onSendCode, onBack }
             Verifying...
           </>
         ) : (
-          'Verify email'
+          name
         )}
       </button>
       <p className={authStyles.line}>
         Didn't get it?{' '}
-        <button type="button" className={authStyles.link} onClick={handleSendCode} disabled={isBusy}>
+        <button type="button" className={authStyles.link} onClick={handleSendCode} disabled={isBusy || isWaiting}>
           {pendingAction === 'send' ? (
             <>
               <Spinner />
               Sending...
             </>
+          ) : isWaiting ? (
+            `Send a new code (${resendSeconds}s)`
           ) : (
             'Send a new code'
           )}

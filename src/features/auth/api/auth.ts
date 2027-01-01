@@ -30,6 +30,20 @@ export async function sendVerificationCode(email: string, password: string): Pro
   await apiRequest('/api/v1/auth/verification-code', { method: 'POST', json: { email, password } })
 }
 
+/** Emails a reset code; the answer never tells whether the account exists. */
+export async function requestPasswordReset(email: string): Promise<void> {
+  await apiRequest('/api/v1/auth/password-reset', { method: 'POST', json: { email } })
+}
+
+/** Swaps the emailed code for the key that allows one new password. */
+export function checkPasswordResetCode(email: string, code: string): Promise<{ resetKey: string }> {
+  return apiRequest<{ resetKey: string }>('/api/v1/auth/password-reset/code', { method: 'POST', json: { email, code } })
+}
+
+export async function changeForgottenPassword(email: string, resetKey: string, newPassword: string): Promise<void> {
+  await apiRequest('/api/v1/auth/password-reset/password', { method: 'POST', json: { email, resetKey, newPassword } })
+}
+
 export function register(email: string, password: string, username: string): Promise<RegisterResponse> {
   return apiRequest<RegisterResponse>('/api/v1/auth/register', { method: 'POST', json: { email, password, username } })
 }

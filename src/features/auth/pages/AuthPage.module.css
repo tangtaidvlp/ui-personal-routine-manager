@@ -1,4 +1,4 @@
-/* Also holds the text, button and link looks that VerifyEmailForm shares. */
+/* Also holds the text, button and link looks that VerifyEmailForm and PasswordResetSteps share. */
 
 /* Reversed: the blue panel sits on the left, while the form stays first for screen readers. */
 .page {
