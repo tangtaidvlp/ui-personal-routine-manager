@@ -8,7 +8,7 @@
   border-radius: var(--radius-task);
   /* Colours from the task's stored colour (specs/F005). Unresolved → neutral. At most 22% keeps grey text at 4.5:1 (F046). */
   --task-tint: 15%;
-  --task-ink: color-mix(in srgb, var(--color-text-primary) 70%, black);
+  --task-ink: black;
   --task-accent: var(--task-accent-light, var(--color-border-strong));
   --task-bg: color-mix(in srgb, var(--task-accent) var(--task-tint), var(--color-bg-surface));
   background: var(--task-bg);
