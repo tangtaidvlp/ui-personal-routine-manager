@@ -39,12 +39,12 @@
   }
 }
 
-/* Large screens: half the screen wide. Padding, not max-width, keeps the scroll bar at the page's edge. */
+/* Large screens: half the page panel wide, but at least 480px. Padding, not max-width, keeps the scroll bar at the page's edge. */
 @media (min-width: 1200px) {
   .filter,
   .add,
   .scroll {
-    padding-right: max(var(--space-gutter), calc(100% - 50vw - var(--space-gutter)));
+    padding-right: max(var(--space-gutter), min(50%, 100% - 480px) - var(--space-gutter));
   }
 }
 
