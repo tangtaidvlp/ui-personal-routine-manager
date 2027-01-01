@@ -1,4 +1,4 @@
-/* The format shortens with the page's width (container `day` on the Today page). */
+/* The weekday shortens on the narrowest pages (container `day` on the Today page). */
 .row {
   display: flex;
   flex-wrap: wrap;
@@ -28,8 +28,7 @@
   cursor: pointer;
 }
 
-.short,
-.tiny {
+.short {
   display: none;
 }
 
@@ -80,22 +79,12 @@
   font-weight: var(--font-weight-semibold);
 }
 
-@container day (max-width: 600px) {
+@container day (max-width: 340px) {
   .long {
     display: none;
   }
 
   .short {
-    display: inline;
-  }
-}
-
-@container day (max-width: 340px) {
-  .short {
-    display: none;
-  }
-
-  .tiny {
     display: inline;
   }
 
@@ -119,22 +108,14 @@
   .heading h1 {
     font-size: 20px;
   }
+}
 
+@media (max-width: 340px) {
   .long {
     display: none;
   }
 
   .short {
-    display: inline;
-  }
-}
-
-@media (max-width: 340px) {
-  .short {
-    display: none;
-  }
-
-  .tiny {
     display: inline;
   }
 }

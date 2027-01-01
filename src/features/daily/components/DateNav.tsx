@@ -3,11 +3,9 @@ import { ChevronLeftIcon, ChevronRightIcon } from '../../../components/icons/ind
 import { parseDateInputValue } from '../utils/dateInput.ts'
 import styles from './DateNav.module.css'
 
-type Length = 'long' | 'short'
-
-/** "Thursday, 31 December"; the weekday, month and year as asked. */
-const headingDate = (day: Date, weekday: Length, month: Length, year?: 'numeric') =>
-  `${day.toLocaleDateString('en-GB', { weekday })}, ${day.toLocaleDateString('en-GB', { day: 'numeric', month, year })}`
+/** "Friday, 01/01/27": day/month/year. */
+const headingDate = (day: Date, weekday: 'long' | 'short') =>
+  `${day.toLocaleDateString('en-GB', { weekday })}, ${day.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' })}`
 
 type DateNavProps = {
   /** `yyyy-MM-dd` */
@@ -45,9 +43,8 @@ function DateNav({ date, isToday, onShift, onPick, onToday, children }: DateNavP
       <div className={styles.heading}>
         <h1>
           <button type="button" className={styles.trigger} onClick={openDatePicker} title="Pick a date">
-            <span className={styles.long}>{headingDate(day, 'long', 'long')}</span>
-            <span className={styles.short}>{headingDate(day, 'long', 'short')}</span>
-            <span className={styles.tiny}>{headingDate(day, 'short', 'short')}</span>
+            <span className={styles.long}>{headingDate(day, 'long')}</span>
+            <span className={styles.short}>{headingDate(day, 'short')}</span>
           </button>
         </h1>
         <input
