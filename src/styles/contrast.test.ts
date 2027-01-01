@@ -39,6 +39,8 @@ const AA_PAIRS: [string, string][] = [
   ['--color-text-secondary', '--color-bg-app'],
   ['--color-text-secondary', '--color-bg-subtle'],
   ['--color-text-primary', '--color-buddy-bg'],
+  // The "Need me?" button.
+  ['--color-buddy-text', '--color-buddy-bg'],
   // Buddy's error bubble.
   ['--color-danger', '--color-buddy-bg'],
   ['--color-text-on-accent', '--color-now'],

@@ -235,7 +235,7 @@
   border: none;
   border-radius: var(--radius-task);
   background: var(--color-buddy-bg);
-  color: var(--color-text-primary);
+  color: var(--color-buddy-text);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
   white-space: nowrap;

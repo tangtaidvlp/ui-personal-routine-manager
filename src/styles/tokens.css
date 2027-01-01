@@ -44,6 +44,7 @@
   --color-red-700: #A32A1C;
   --color-orange-100: #FFE4D3;
   --color-orange-600: #D2420C;
+  --color-orange-700: #B83809;
   --color-green-600: #2FA66A;
   --color-green-100: #BEEFDA;
   --color-green-800: #0A6240;
@@ -168,6 +169,8 @@
 
   /* Buddy, presence and to-do priority */
   --color-buddy-bg: var(--color-orange-100);
+  /* The secondary colour, deep enough to read on --color-buddy-bg. */
+  --color-buddy-text: var(--color-orange-700);
   --color-active: var(--color-green-600);
   --color-todo-bg: var(--color-azure-100);
   --color-priority-high-bg: var(--color-pink-100);
@@ -335,6 +338,7 @@
 
   /* Buddy and to-do priority */
   --color-buddy-bg: var(--color-orange-dark-soft);
+  --color-buddy-text: var(--color-orange-dark-300);
   --color-todo-bg: var(--color-accent-soft);
   --color-priority-high-bg: var(--color-pink-dark-soft);
   --color-priority-high: var(--color-pink-dark-400);
