@@ -143,7 +143,7 @@
   --color-accent-soft: var(--color-blue-50);
   /* Blue text and icons, and text on --color-accent-soft */
   --color-accent-text: var(--color-blue-800);
-  /* Solid fill in the secondary colour, both themes: the picked board view, the open To-do button */
+  /* Solid fill in the secondary colour, both themes: the picked board view */
   --color-secondary: var(--color-orange-600);
   /* Text in the secondary colour (rules §2): the links under the sign-in forms */
   --color-secondary-text: var(--color-orange-600);

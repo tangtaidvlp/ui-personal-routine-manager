@@ -277,8 +277,7 @@ a {
   font-weight: var(--font-weight-semibold);
 }
 
-/* The picked board view, and the To-do button while its panel is open. */
-.bvs-btn.active {
+.bvs-btn[aria-pressed='true'] {
   background: var(--color-secondary);
 }
 
