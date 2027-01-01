@@ -23,9 +23,7 @@ export function resolveTaskColor(color: string | null | undefined, palette: Pale
   if (entry) {
     return {
       '--task-accent-light': entry.light.accent,
-      '--task-bg-light': entry.light.bg,
       '--task-accent-dark': entry.dark.accent,
-      '--task-bg-dark': entry.dark.bg,
       '--task-solid': `var(--color-category-picked-${entry.id})`,
     }
   }

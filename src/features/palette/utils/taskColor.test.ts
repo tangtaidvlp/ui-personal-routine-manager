@@ -11,9 +11,7 @@ describe('resolveTaskColor', () => {
   it('maps a palette id to both theme pairs', () => {
     expect(resolveTaskColor('blue', palette)).toEqual({
       '--task-accent-light': '#1A6FD4',
-      '--task-bg-light': '#E8F1FC',
       '--task-accent-dark': '#5B9DF0',
-      '--task-bg-dark': '#213145',
       '--task-solid': 'var(--color-category-picked-blue)',
     })
   })
