@@ -151,8 +151,8 @@
   --color-brand-bar: var(--color-blue-600);
   /* Solid black fill, both themes: `.ui-btn-black` */
   --color-black-fill: var(--color-black);
-  /* Solid fill in the secondary colour, both themes: the picked board view */
-  --color-secondary: var(--color-orange-600);
+  /* Solid fill in a lighter secondary colour, both themes: on/off switches. Too light for white text. */
+  --color-secondary: var(--color-orange-500);
   /* Text in the secondary colour (rules §2): the links under the sign-in forms */
   --color-secondary-text: var(--color-orange-600);
 
@@ -175,7 +175,7 @@
 
   /* Buddy, presence and to-do priority */
   --color-buddy-bg: var(--color-orange-100);
-  /* The secondary colour, deep enough to read on --color-buddy-bg. */
+  /* The secondary colour, deep enough to read on --color-buddy-bg. Together: Buddy, and the picked part of every switch. */
   --color-buddy-text: var(--color-orange-700);
   --color-active: var(--color-green-600);
   --color-todo-bg: var(--color-azure-100);

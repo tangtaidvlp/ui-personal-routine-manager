@@ -40,12 +40,11 @@ const AA_PAIRS: [string, string][] = [
   ['--color-text-secondary', '--color-bg-app'],
   ['--color-text-secondary', '--color-bg-subtle'],
   ['--color-text-primary', '--color-buddy-bg'],
-  // The "Need me?" button.
+  // The "Need me?" button and the picked part of every switch.
   ['--color-buddy-text', '--color-buddy-bg'],
   // Buddy's error bubble.
   ['--color-danger', '--color-buddy-bg'],
   ['--color-text-on-accent', '--color-now'],
-  ['--color-text-on-accent', '--color-secondary'],
   ['--color-accent-text', '--color-bg-surface'],
   // Today's to-do panel.
   ['--color-text-primary', '--color-todo-panel-bg'],

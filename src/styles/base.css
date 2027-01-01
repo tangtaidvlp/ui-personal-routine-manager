@@ -271,13 +271,9 @@ a {
 .ui-segmented-btn[aria-selected='true'],
 .ui-segmented-btn[aria-pressed='true'],
 .ui-segmented-btn[aria-checked='true'] {
-  background: var(--color-accent);
-  color: var(--color-text-on-accent);
+  background: var(--color-buddy-bg);
+  color: var(--color-buddy-text);
   font-weight: var(--font-weight-semibold);
-}
-
-.bvs-btn[aria-pressed='true'] {
-  background: var(--color-secondary);
 }
 
 .bvs-btn[aria-pressed='false'] {
@@ -366,12 +362,6 @@ a {
 
 .ui-notice[data-variant='strong'] .ui-icon-btn.is-plain:hover:not(:disabled) {
   background: color-mix(in srgb, currentColor 20%, transparent);
-}
-
-/* Always in view, so its picked part is as quiet as the menu's current page. */
-.theme-control-option[aria-checked='true'] {
-  background: var(--color-accent-soft);
-  color: var(--color-accent-text);
 }
 
 /* Stacked parts, for narrow columns. */
