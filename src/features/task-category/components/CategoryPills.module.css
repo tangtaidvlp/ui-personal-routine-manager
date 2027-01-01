@@ -28,7 +28,7 @@
   min-height: 32px;
   padding: var(--space-1) var(--space-3);
   /* Border and text in the category's colour, deep enough to read (F046). */
-  border: 1px solid;
+  border: 1.5px solid;
   border-radius: var(--radius-pill);
   background: var(--color-bg-surface);
   color: var(--task-solid, var(--color-category-picked-none));
