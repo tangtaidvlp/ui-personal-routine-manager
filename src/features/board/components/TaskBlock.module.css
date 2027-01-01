@@ -195,40 +195,41 @@
   cursor: wait;
 }
 
-.circle {
+.tickBox {
   box-sizing: border-box;
   width: 22px;
   height: 22px;
-  border-radius: 50%;
+  border-radius: 6px;
   border: 1.2px solid var(--color-border-strong);
   background: var(--color-bg-surface);
   display: grid;
   place-items: center;
 }
 
-.card[data-layout='small'] .circle {
+.card[data-layout='small'] .tickBox {
   width: 14px;
   height: 14px;
+  border-radius: 4px;
 }
 
-.card[data-layout='small'] .circle svg {
+.card[data-layout='small'] .tickBox svg {
   width: 10px;
   height: 10px;
 }
 
-.card[data-state='now'] .circle {
+.card[data-state='now'] .tickBox {
   border-color: var(--color-text-on-accent);
   background: transparent;
 }
 
-.card[data-state='done'] .circle {
+.card[data-state='done'] .tickBox {
   border: 0;
   background: var(--color-success);
   color: var(--color-text-on-accent);
 }
 
 /* The dark theme's green is too light for a white tick. */
-:root[data-theme='dark'] .card[data-state='done'] .circle {
+:root[data-theme='dark'] .card[data-state='done'] .tickBox {
   color: var(--color-tick-ink);
 }
 
