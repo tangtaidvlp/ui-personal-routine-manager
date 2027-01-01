@@ -33,7 +33,7 @@ Timeline board, toolbar and task dialog, shared by Today, Default routine, Onboa
 - One row: `start` at the left (Today: To-do at the left, Timeline/Circle beside the box; phones: Timeline/Circle at the left), `actions` (Reflection) beside one bordered box at the right: Undo, Redo | zoom | Push mode | "More". No clock, "Add task" or Reset day button.
 - Above the timeline on wide screens, under it on phones (≤ 760px), where the box holds only Push mode and "More".
 - "More": Add a task (`onAddTask`), page items (`toolbarMenuActions`: plain buttons), Reset day (only with `onResetDay`). Wide: `MenuButton`; phones: `PhoneCard` that also holds Undo, Redo and zoom (zoom keeps it open).
-- Narrow wide-screen row (container query `board-toolbar`; each step comes earlier with `start`, and earlier still with `actions`): the Timeline/Circle labels hide first, then the Push label, then Undo/Redo and zoom move into "More" (same widths in both module files); under 300px the box wraps below.
+- Narrow wide-screen row (container query `board-toolbar`; each step comes earlier with `start`, and earlier still with `actions`): the Push label hides first, then Undo/Redo and zoom move into "More" (same widths in both module files); under 300px the box wraps below.
 - `showZoom={false}` hides zoom (Circle view).
 - The container query traps fixed elements: render notices outside the toolbar.
 - `.ob-board-scroll` uses `isolation: isolate` so board layers stay under an open menu.

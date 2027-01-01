@@ -141,19 +141,7 @@
   }
 }
 
-/* With page controls (To-do, Timeline/Circle) every step comes earlier. Labels stay as `title`. */
-@container board-toolbar (max-width: 690px) {
-  .row[data-has-start] :global(.bvs-label) {
-    display: none;
-  }
-}
-
-@container board-toolbar (max-width: 820px) {
-  .row[data-has-start][data-has-actions] :global(.bvs-label) {
-    display: none;
-  }
-}
-
+/* With page controls (To-do, Timeline/Circle) every step comes earlier. */
 @container board-toolbar (max-width: 590px) {
   .row[data-has-start] .pushLabel {
     display: none;

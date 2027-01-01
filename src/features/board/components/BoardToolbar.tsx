@@ -31,7 +31,7 @@ type BoardToolbarProps = {
 /**
  * The tools row (also shared between the two boards of F007 R11): a page control at the left, one box of tools
  * at the right. Phones keep only Push mode and "More" in the box. When the row is narrow on wide screens, the
- * labels of Timeline/Circle hide first, then Push mode's, then undo/redo and zoom move into "More" (container query).
+ * Push mode label hides first, then undo/redo and zoom move into "More" (container query).
  */
 function BoardToolbar({
   pushMode,

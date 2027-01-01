@@ -9,7 +9,7 @@ const OPTIONS: { view: BoardView; label: string; icon: ReactNode }[] = [
   { view: 'radial', label: 'Circle', icon: <CircleViewIcon size={16} aria-hidden="true" /> },
 ]
 
-/** Timeline | Circle switch for the day board (specs/F016). Label hides on phones; the name stays. */
+/** Timeline | Circle switch for the day board (specs/F016): icons only, with the name as a tip (F046). */
 function BoardViewSwitch({ value, onChange }: BoardViewSwitchProps) {
   return (
     <div className="ui-segmented bvs" role="group" aria-label="Board view">
@@ -18,12 +18,12 @@ function BoardViewSwitch({ value, onChange }: BoardViewSwitchProps) {
           key={option.view}
           type="button"
           title={option.label}
+          aria-label={option.label}
           aria-pressed={value === option.view}
           className={`ui-segmented-btn bvs-btn ${value === option.view ? 'active' : ''}`}
           onClick={() => onChange(option.view)}
         >
           {option.icon}
-          <span className="bvs-label">{option.label}</span>
         </button>
       ))}
     </div>
