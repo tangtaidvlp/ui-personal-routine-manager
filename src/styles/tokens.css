@@ -50,12 +50,12 @@
   --color-green-100: #BEEFDA;
   --color-green-800: #0A6240;
   --color-orange-400: #FF7D29;
-  --color-pink-100: #FFD0DB;
+  --color-pink-100: #FFDEE6;
   --color-pink-500: #D6456B;
   --color-pink-700: #B52F50;
-  --color-orange-200: #FFD3A8;
-  --color-azure-100: #D0E1FC;
-  --color-azure-200: #C2DDFF;
+  --color-orange-200: #FFE0C2;
+  --color-azure-100: #DEEAFD;
+  --color-azure-200: #D4E7FF;
 
   /* Solid fill of each backend palette colour (application.yml `task-palette`): the accent, or a deeper shade where white needs it. */
   --color-category-picked-green: #0C855B;
