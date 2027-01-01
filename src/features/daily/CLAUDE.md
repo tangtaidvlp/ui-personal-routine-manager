@@ -2,7 +2,7 @@
 
 Rationale: F010, F012 under `specs/.done.*`.
 
-- Header (F033): date (click to pick), arrows, "Today" only on another day; Timeline/Circle at the right on wide screens. Phones: date and arrows only, with a floating "Back to today" above the tools row. No routine name.
+- Header (F033): date (click to pick), arrows, "Today" only on another day. Timeline/Circle is in the tools row, so an unplanned day has none. Phones: date and arrows only, with a floating "Back to today" above the tools row. No routine name.
 - "Add a task" is in the tools row's "More" menu (`onAddTask`).
 - `ensureDailyRoutine` lazily creates a date's routine on first access, cloned from the user's default routine.
 - Follows local midnight (F020): `useSelectedDate` re-reads today at the next midnight and on tab visible; `followToday` moves the selection only if it was on the old today.

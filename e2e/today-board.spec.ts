@@ -25,7 +25,7 @@ test('today board: one box of tools, add a task from "More" by keyboard', async 
   await expect(page.locator('.page-header').getByRole('button', { name: 'Today' })).toHaveCount(0)
   await expect(page.getByRole('button', { name: /Add task|Reset day/ })).toHaveCount(0)
 
-  for (const name of ['To-do', 'Undo', 'Redo', 'Zoom out', 'Zoom in', 'Push mode', 'More']) {
+  for (const name of ['To-do', 'Timeline', 'Circle', 'Undo', 'Redo', 'Zoom out', 'Zoom in', 'Push mode', 'More']) {
     await expect(tools.getByRole('button', { name, exact: true })).toBeVisible()
   }
   const reflectionSwitch = tools.getByRole('button', { name: 'Reflection', exact: true })
@@ -78,7 +78,7 @@ test('today board: the tools row never overflows as the middle panel narrows', a
 
   for (const isBuddyOpen of [false, true]) {
     if (isBuddyOpen) await page.getByRole('button', { name: 'Open Buddy' }).click()
-    for (const width of [1600, 1280, 1100, 800]) {
+    for (const width of [1600, 1440, 1280, 1180, 1100, 1000, 900, 800]) {
       await page.setViewportSize({ width, height: 900 })
       await expectFits(`${width}px, Buddy ${isBuddyOpen ? 'open' : 'closed'}`)
     }

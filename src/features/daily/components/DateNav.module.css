@@ -110,7 +110,7 @@
   }
 }
 
-@media (max-width: 340px) {
+@media (max-width: 380px) {
   .long {
     display: none;
   }

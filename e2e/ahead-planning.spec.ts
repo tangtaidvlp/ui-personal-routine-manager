@@ -11,13 +11,10 @@ test('plan a future day, and the limit past aheadPlanDays', async ({ page }) => 
   const tools = page.getByRole('group', { name: 'Timeline controls' })
   const nextDay = page.getByRole('button', { name: 'Next day' })
 
-  // Tomorrow has no plan: blank board with the button, no tools, in both views.
+  // Tomorrow has no plan: blank board with the button, no tools.
   await nextDay.click()
   await expect(planButton).toBeVisible()
   await expect(tools).toHaveCount(0)
-  await page.getByRole('button', { name: 'Circle', exact: true }).click()
-  await expect(planButton).toBeVisible()
-  await page.getByRole('button', { name: 'Timeline', exact: true }).click()
 
   // Planning creates the day; it is stored, so it is still planned after leaving and coming back.
   await planButton.click()

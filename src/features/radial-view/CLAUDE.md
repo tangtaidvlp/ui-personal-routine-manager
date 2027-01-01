@@ -23,5 +23,5 @@ Rationale: `specs/.done.F016-radial-24h-view/`, F019 and T004 under `specs/.done
 - Colours are `--color-clock-*` tokens; icons in `DayNightIcons.tsx`. e2e finds the arcs and middle by `data-radial-arc` / `data-radial-middle`.
 
 ## View choice
-- `BoardViewSwitch` (Timeline | Circle) in the page header, the picked view in `--color-secondary` (orange); on phones, icons only at the left of the tools row. Stored per device in `localStorage["milos.boardView"]` (`vertical` | `radial`) via `src/lib/devicePreference.ts` + `src/hooks/useDevicePreference.ts`.
+- `BoardViewSwitch` (Timeline | Circle) at the left of the tools row (F046; after To-do on Today), the picked view in `--color-secondary` (orange); on phones and narrow rows, icons only. Stored per device in `localStorage["milos.boardView"]` (`vertical` | `radial`) via `src/lib/devicePreference.ts` + `src/hooks/useDevicePreference.ts`.
 - Used by Today (incl. Reflection compare, `CompareBoards` `view` prop) and Default routine. Onboarding always shows the timeline (`DefaultRoutineEditor` `view` prop).

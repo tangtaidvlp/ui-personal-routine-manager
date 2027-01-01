@@ -8,4 +8,4 @@ Rationale: `../specs/F045-remake-onboarding/`.
 - The editor tells Buddy the routine (`useBuddyPage`).
 - No Reset day and no "Mark as done" circles here: it is a template.
 - Board title "Daily routine". The caller passes `header`, `aside` and `toolbarStart` as nodes.
-- `pages/DefaultRoutinePage.tsx` is laid out like Today (Timeline/Circle in the header on wide screens, in the tools row on phones), shows "Every new day starts as a copy of this" above the usage bar, and has no chat of its own (Buddy is the shell panel) and no finish step.
+- `pages/DefaultRoutinePage.tsx` is laid out like Today (Timeline/Circle in the tools row), shows "Every new day starts as a copy of this" above the usage bar, and has no chat of its own (Buddy is the shell panel) and no finish step.

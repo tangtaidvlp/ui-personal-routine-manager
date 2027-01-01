@@ -31,6 +31,7 @@ import styles from './CompareBoards.module.css'
  *   onResetDay?: () => void,
  *   resetDisabled?: boolean,
  *   onAddReality: () => void,
+ *   toolbarStart?: import('react').ReactNode,
  *   toolbarActions?: import('react').ReactNode,
  *   view?: 'vertical' | 'radial',
  * }} props
@@ -44,6 +45,7 @@ function CompareBoards({
   onAddReality,
   onResetDay,
   resetDisabled = false,
+  toolbarStart = null,
   toolbarActions = null,
   view = 'vertical',
 }) {
@@ -60,6 +62,7 @@ function CompareBoards({
           onTogglePushMode={() => setPushMode((current) => !current)}
           onResetDay={onResetDay}
           resetDisabled={resetDisabled}
+          start={toolbarStart}
           actions={toolbarActions}
           showZoom={view !== 'radial'}
         />
