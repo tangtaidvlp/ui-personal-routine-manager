@@ -86,7 +86,7 @@ export async function signUpAndOnboard(page: Page, user: TestUser, options: { ke
 /** Sidebar and Buddy face in the page header (wide) or tab bar (phone). */
 export const isWide = (page: Page) => (page.viewportSize()?.width ?? 1280) > 760
 
-export const openBuddyButton = (page: Page) => page.getByRole('button', { name: isWide(page) ? 'Open Buddy' : 'Buddy', exact: true })
+export const openBuddyButton = (page: Page) => page.getByRole('button', { name: isWide(page) ? 'Need my help? Open Buddy' : 'Buddy', exact: true })
 
 /** Profile opens from the account: the account at the sidebar's bottom, or More on a phone. */
 export async function openProfile(page: Page) {

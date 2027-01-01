@@ -214,7 +214,7 @@
 }
 
 .page-header-back,
-.page-header-buddy {
+.page-header-buddy-face {
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -230,10 +230,28 @@
 }
 
 .page-header-buddy {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-task);
+  background: none;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.page-header-buddy-face {
   width: 44px;
   height: 44px;
   background: var(--color-buddy-bg);
-  cursor: pointer;
+}
+
+/* Mirrored, so Buddy looks at the label and the page. */
+.page-header-buddy-face svg {
+  transform: scaleX(-1);
 }
 
 /* ── Phones: edge to edge, tab bar at the bottom ── */

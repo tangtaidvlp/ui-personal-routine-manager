@@ -50,7 +50,7 @@ describe('Buddy panel default and memory (F024)', () => {
     renderShell()
     expect(screen.getByRole('complementary', { name: 'Buddy' })).toBeVisible()
     expect(screen.getByRole('button', { name: 'Hide Buddy' })).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.queryByRole('button', { name: 'Open Buddy' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Need my help? Open Buddy' })).not.toBeInTheDocument()
     expect(document.body).toHaveFocus()
   })
 
@@ -63,7 +63,7 @@ describe('Buddy panel default and memory (F024)', () => {
 
     renderShell()
     expect(screen.queryByRole('complementary', { name: 'Buddy' })).not.toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Open Buddy' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Need my help? Open Buddy' }))
     expect(screen.getByRole('complementary', { name: 'Buddy' })).toBeVisible()
     expect(window.localStorage.getItem(BUDDY_OPEN_KEY)).toBe('true')
   })
@@ -77,7 +77,7 @@ describe('Buddy panel default and memory (F024)', () => {
   })
 
   it.each([
-    [false, 'Open Buddy', 'Hide Buddy'],
+    [false, 'Need my help? Open Buddy', 'Hide Buddy'],
     [true, 'Buddy', 'Close Buddy'],
   ])('returns focus to the control that opens Buddy (phone: %s)', async (mobile, opener, closer) => {
     setViewport(mobile)
