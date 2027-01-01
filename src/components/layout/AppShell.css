@@ -237,8 +237,9 @@
   border: none;
   border-radius: var(--radius-task);
   background: none;
-  color: var(--color-text-secondary);
+  color: var(--color-text-primary);
   font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
   white-space: nowrap;
   cursor: pointer;
 }
