@@ -1,5 +1,7 @@
 import { useId, useState, useTransition, type KeyboardEvent } from 'react'
 import EditDialog from '../../../components/EditDialog.tsx'
+import { MOBILE_QUERY } from '../../../components/layout/useSidebar.ts'
+import { useMediaQuery } from '../../../hooks/useMediaQuery.ts'
 import { ApiError } from '../../../lib/api.ts'
 import { LESSON_TEXT_MAX, validateLessonText } from '../utils/lessonRules.ts'
 import styles from './LessonForm.module.css'
@@ -20,6 +22,7 @@ type LessonFormProps = {
 /** Add/edit dialog for one lesson. A refused save keeps what the user typed and shows the message. */
 function LessonForm({ initialText, onSave, onClose, onDelete }: LessonFormProps) {
   const countId = useId()
+  const isPhone = useMediaQuery(MOBILE_QUERY)
   const [text, setText] = useState(initialText ?? '')
   const [error, setError] = useState<string | null>(null)
   const [isSaving, startSaving] = useTransition()
@@ -42,9 +45,12 @@ function LessonForm({ initialText, onSave, onClose, onDelete }: LessonFormProps)
   }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key !== 'Enter' || !(event.metaKey || event.ctrlKey) || isSaving) return
+    if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+    // Phone keyboards have no Shift+Enter, so Enter stays a new line there.
+    const isNewLine = event.shiftKey || (isPhone && !event.metaKey && !event.ctrlKey)
+    if (isNewLine) return
     event.preventDefault()
-    event.currentTarget.form?.requestSubmit()
+    if (!isSaving) event.currentTarget.form?.requestSubmit()
   }
 
   return (

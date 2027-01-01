@@ -4,6 +4,6 @@ Rationale: `specs/F029-self-lessons/`. Page `/lessons` (nav "Lessons"): plain-te
 - `LessonsPage` is a lined-paper notebook (tokens `--color-paper*`, serif system font), newest first; a line is the button "Change lesson: …". The subtitle must not claim Buddy sees the notes (F038 FR-003). Text renders as plain text (`white-space: pre-wrap`), never HTML, never clamped.
 - Web lines are 48px and every row is a whole number of them; phones put the date over the text with a rule between lessons.
 - "Write" floats on the paper and goes at the limit, with a line saying why; with no lessons the first line opens the form.
-- `LessonForm` is an `EditDialog` (≤ 1000, characters left from 900, Cmd/Ctrl+Enter saves).
+- `LessonForm` is an `EditDialog` (≤ 1000, characters left from 900, Enter saves on web and Shift+Enter adds a line; on phones Enter adds a line).
 - `utils/lessonRules.ts` mirrors the backend `LessonRules` (same messages). The limit is a backend app setting; the page only reads `limit` from the list. `api/lessons.ts`: `GET/POST /api/v1/users/{id}/lessons`, `PUT/DELETE …/{lessonId}`.
 - 404 on edit/delete shows a message and reloads the list; 409 (cap) shows the server message in the dialog.
