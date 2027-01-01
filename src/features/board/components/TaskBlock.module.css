@@ -151,15 +151,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* A deep (dark theme: light) shade of the task's colour, readable on its tint. */
-.card[data-state='coming'] .name {
-  color: oklch(from var(--task-accent) min(l, 0.42) c h);
-}
-
-:root[data-theme='dark'] .card[data-state='coming'] .name {
-  color: oklch(from var(--task-accent) max(l, 0.82) c h);
-}
-
 .card[data-state='done'] .name,
 .card[data-state='done'] .time {
   color: var(--color-text-secondary);
