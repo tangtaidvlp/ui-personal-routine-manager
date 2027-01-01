@@ -98,7 +98,7 @@
   border: 0;
   border-radius: var(--radius-md);
   background: transparent;
-  color: var(--color-text-primary);
+  color: var(--color-task-ink);
   font-size: var(--font-size-md);
   line-height: 20px;
   text-align: left;

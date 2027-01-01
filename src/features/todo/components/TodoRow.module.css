@@ -84,7 +84,7 @@
   border: 0;
   border-radius: var(--radius-xs);
   background: transparent;
-  color: var(--color-text-primary);
+  color: var(--color-task-ink);
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
   line-height: 20px;

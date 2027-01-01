@@ -7,5 +7,5 @@ Rationale: `specs/F030-todo-list/`, look: `specs/.done.F037-todo/`. Page `/todos
 - A row's title opens `TodoEditDialog`; "…" (`TodoRowMenu`) holds `TodoActions` in a `MenuButton`, or on phones in `TodoOptionsCard`, which the page renders (a modal inside a row that moves would close).
 - `TodoEditDialog` and `ScheduleDialog` use `FormDialog`. PUT replaces every field, so both a save and a priority change (`toTodoRequest`) send them all. To-do text renders as plain text only.
 - `ScheduleDialog` (page and panel) schedules without dragging and offers Unschedule.
-- `TodoPanel` is the Today page's list (wide screens), passed to the board as `beside`; "Manage" beside its title opens `/todos`. A click finishes; what was finished stays, crossed out, until the panel closes, and a click reopens. Blocks drag onto the Timeline.
+- `TodoPanel` is the Today page's list (wide screens), passed to the board as `beside`; "Manage" beside its title opens `/todos`. A click finishes; what was finished stays, crossed out, until the panel closes, and a click reopens. Blocks drag onto the Timeline. Open to-do names use `--color-task-ink`, also on the page.
 - `TodoDeletionCard` confirms Buddy's proposed deletions.

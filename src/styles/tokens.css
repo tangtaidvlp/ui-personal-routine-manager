@@ -17,6 +17,7 @@
 
   /* ── Tier 1: primitives ─────────────────────────────────────────────── */
   --color-white: #FFFFFF;
+  --color-black: #000000;
 
   --color-blue-50: #DFEAFB;
   --color-blue-75: #EBF2FC;
@@ -160,6 +161,8 @@
   --color-task-current-bg: var(--color-purple-50);
 
   --color-now: var(--color-orange-600);
+  /* Task and to-do names on a light tint (F046) */
+  --color-task-ink: var(--color-black);
   /* The tick on a light task accent; dark in both themes. */
   --color-tick-ink: var(--color-slate-800);
 
@@ -322,6 +325,7 @@
   /* Board */
   --color-now-line: var(--color-orange-dark-400);
   --color-task-current-bg: var(--color-purple-dark-soft);
+  --color-task-ink: var(--color-text-primary);
 
   /* Buddy and to-do priority */
   --color-buddy-bg: var(--color-orange-dark-soft);

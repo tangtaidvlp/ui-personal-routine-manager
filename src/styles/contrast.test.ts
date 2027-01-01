@@ -62,9 +62,10 @@ const AA_PAIRS: [string, string][] = [
     (id): [string, string] => ['--color-text-on-accent', `--color-category-picked-${id}`],
   ),
   // To-do blocks and the priority switch (F037).
+  ['--color-task-ink', '--color-accent-soft'],
   ['--color-danger', '--color-accent-soft'],
   ...['high', 'medium', 'low'].flatMap((id): [string, string][] => [
-    ['--color-text-primary', `--color-priority-${id}-bg`],
+    ['--color-task-ink', `--color-priority-${id}-bg`],
     ['--color-text-secondary', `--color-priority-${id}-bg`],
     ['--color-danger', `--color-priority-${id}-bg`],
     ['--color-text-on-accent', `--color-priority-${id}-picked`],
