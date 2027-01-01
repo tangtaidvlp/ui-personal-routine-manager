@@ -47,9 +47,7 @@ function PageHeader({ children, actions }: PageHeaderProps) {
               onClick={openBuddy}
             >
               <span>Need my help?</span>
-              <span className="page-header-buddy-face">
-                <BuddyFace size={28} isAsleep={isBuddyAsleep()} />
-              </span>
+              <BuddyFace size={28} isAsleep={isBuddyAsleep()} />
             </button>
           ) : null}
         </div>
