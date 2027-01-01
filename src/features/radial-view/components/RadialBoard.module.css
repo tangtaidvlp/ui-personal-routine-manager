@@ -18,4 +18,12 @@
   overflow-x: hidden;
   overflow-y: auto;
   background: var(--color-bg-surface);
+  scrollbar-width: none;
+}
+
+/* Phones: usage bar, clock and tasks are one scroll (F046). */
+@media (max-width: 760px) {
+  .body {
+    flex-direction: column;
+  }
 }

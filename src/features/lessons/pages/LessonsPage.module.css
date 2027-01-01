@@ -41,6 +41,12 @@
   color: var(--color-paper-ink);
 }
 
+/* Takes the focus after a save; it is not a control, so no ring. */
+.paper:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
 /* One line every 48px; every row is a whole number of lines. The bottom space is for the Write button. */
 .sheet {
   flex: 1 0 auto;
@@ -85,9 +91,10 @@
 
 .date {
   flex-shrink: 0;
-  min-width: 48px;
-  color: var(--color-paper-muted);
+  margin-right: 10px;
+  color: var(--color-paper-date);
   font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
   line-height: 48px;
 }
 
@@ -105,8 +112,14 @@
   white-space: pre-wrap;
 }
 
+/* The next empty line of the notebook. 0.96 is as faint as its text can be at 4.5:1. */
 .invitation {
   color: var(--color-paper-muted);
+  opacity: 0.96;
+}
+
+.hint .dot {
+  opacity: 0.9;
 }
 
 .message {
@@ -132,19 +145,6 @@
   position: absolute;
   right: calc(var(--space-gutter) + var(--space-4));
   bottom: calc(var(--space-gutter) + var(--space-4));
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 44px;
-  padding: 0 18px 0 14px;
-  border: 0;
-  border-radius: var(--radius-md);
-  background: var(--color-text-primary);
-  box-shadow: var(--shadow-lg);
-  color: var(--color-bg-surface);
-  font: inherit;
-  font-size: var(--font-size-base);
-  cursor: pointer;
 }
 
 /* Phones: the date over the text, a rule between lessons, empty lines below. */

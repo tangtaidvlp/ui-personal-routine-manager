@@ -1,16 +1,28 @@
-.toggle {
+.section {
   display: flex;
   flex-shrink: 0;
-  align-self: flex-start;
+  flex-direction: column;
+  margin-top: var(--space-5);
+}
+
+.heading {
+  margin: 0;
+  font-size: 20px;
+  line-height: 24px;
+}
+
+.toggle {
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 40px;
-  padding: 0 14px;
+  gap: var(--space-3);
+  min-height: 32px;
+  padding: 0;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs);
   background: transparent;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-base);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-weight: var(--font-weight-bold);
   cursor: pointer;
 }
 
@@ -18,24 +30,26 @@
   transform: rotate(180deg);
 }
 
+/* Keeps its line while the count loads. */
+.count {
+  min-height: 20px;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+  line-height: 20px;
+}
+
 .list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  margin: 0;
+  margin: var(--space-2) 0 0;
   padding: 0;
   list-style: none;
 }
 
 .more {
-  flex-shrink: 0;
   align-self: center;
-}
-
-.note {
-  margin: 0;
-  padding: 0 14px;
-  color: var(--color-text-secondary);
+  margin-top: var(--space-2);
 }
 
 .error {

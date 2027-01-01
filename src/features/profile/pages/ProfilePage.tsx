@@ -69,7 +69,7 @@ function ProfilePage() {
           </PageSection>
 
           <PageSection title="Preferences">
-            <div>
+            <div className={styles.rows}>
               <div className={styles.row}>
                 <span>Theme</span>
                 <ThemeControl variant="full" />
@@ -77,11 +77,11 @@ function ProfilePage() {
               <div className={styles.row}>
                 <span id="profile-zoom-label">Board zoom</span>
                 <div className={styles.zoom} role="group" aria-labelledby="profile-zoom-label">
-                  <button type="button" className="ui-icon-btn" onClick={zoom.zoomOut} disabled={!zoom.canZoomOut} aria-label="Zoom out" title="Zoom out">
+                  <button type="button" className={`ui-icon-btn is-plain ${styles.zoomButton}`} onClick={zoom.zoomOut} disabled={!zoom.canZoomOut} aria-label="Zoom out" title="Zoom out">
                     <MinusIcon size={16} />
                   </button>
                   <span className={styles.zoomValue}>{Math.round(zoom.zoom * 100)}%</span>
-                  <button type="button" className="ui-icon-btn" onClick={zoom.zoomIn} disabled={!zoom.canZoomIn} aria-label="Zoom in" title="Zoom in">
+                  <button type="button" className={`ui-icon-btn is-plain ${styles.zoomButton}`} onClick={zoom.zoomIn} disabled={!zoom.canZoomIn} aria-label="Zoom in" title="Zoom in">
                     <PlusIcon size={16} />
                   </button>
                 </div>

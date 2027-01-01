@@ -49,22 +49,29 @@ describe('analyticsStory', () => {
     expect(story.issues.map((row) => row.title)).toEqual(['Workout', '1 day without a plan'])
     expect(story.week.note).toBe('25 of 32 tasks done. That’s 78%, up from 70%.')
     expect(story.week.columns.map((column) => column.text)).toEqual(['5 of 6', '4 of 6', '6 of 6', '2 of 5', '3 of 3', '–', '5 of 6'])
-    expect(story.week.columns[5].summary).toBe('Sun: no plan')
+    expect(story.week.columns[5].summary).toBe('Sun 06/12: no plan')
     expect(story.time?.note).toBe('26h 30m of finished tasks.')
-    expect(story.time?.columns[0].summary).toBe('Tue: Work & Study 5h, No category 15m')
-    expect(story.time?.columns[5]).toMatchObject({ text: '–', summary: 'Sun: nothing' })
+    expect(story.time?.columns[0].summary).toBe('Tue 01/12: Work & Study 5h, No category 15m')
+    expect(story.time?.columns[5]).toMatchObject({ text: '–', summary: 'Sun 06/12: nothing' })
   })
 
-  it('adds 30 days up per weekday and names the best and hardest ones', () => {
+  it('shows seven labelled days for a newer account too', () => {
+    const { columns } = analyticsStory(answer([dayAt(2, 11, 2)]), 7).week
+    expect(columns.map((column) => column.label)).toEqual(['Fri 27/11', 'Sat 28/11', 'Sun 29/11', 'Mon 30/11', 'Tue 01/12', 'Wed 02/12', 'Thu 03/12'])
+    expect(columns.map((column) => column.text)).toEqual(['–', '–', '–', '–', '–', '–', '11 of 13'])
+  })
+
+  it('shows 30 days one by one, with a date a week, and names the best and hardest weekdays', () => {
     const story = analyticsStory(
       answer(month, { bestWeekday: { day: 'MONDAY', completionRate: 90 }, hardestWeekday: { day: 'FRIDAY', completionRate: 45 } }),
       30,
     )
-    expect(story.week.title).toBe('Your usual week')
-    expect(story.week.columns.map((column) => column.label)).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'])
-    // 1 to 30 December 2026 holds five Tuesdays.
-    expect(story.week.columns[1]).toMatchObject({ size: 20, text: '75%', summary: 'Tue: 75% done, 15 of 20' })
-    expect(story.time?.columns[1].text).toBe('16h 15m')
+    expect(story.week.title).toBe('Your last 30 days')
+    expect(story.week.note).toContain('Each bar is one day')
+    expect(story.week.columns).toHaveLength(30)
+    expect(story.week.columns.map((column) => column.label).filter(Boolean)).toEqual(['02/12', '09/12', '16/12', '23/12', '30/12'])
+    expect(story.week.columns[0]).toMatchObject({ size: 4, label: '', summary: 'Tue 01/12: 3 of 4 done' })
+    expect(story.time?.columns[29].summary).toBe('Wed 30/12: Work & Study 3h, No category 15m')
     expect(story.praise.rows.at(-1)).toEqual({ title: 'Mondays go best', detail: '90% of tasks done.' })
     expect(story.issues.at(-1)).toEqual({ title: 'Fridays are your hardest day', detail: '45% of tasks done. Try planning fewer.' })
   })

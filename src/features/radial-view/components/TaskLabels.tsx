@@ -1,10 +1,9 @@
 import type { CSSProperties } from 'react'
-import { formatDuration } from '../../../utils/formatDuration.ts'
 import { usePalette } from '../../palette/hooks/usePalette.ts'
 import { resolveTaskColor } from '../../palette/utils/taskColor.ts'
 import type { TaskCategory } from '../../task-category/types/taskCategory.ts'
 import { categoryName } from '../../task-category/utils/categoryName.ts'
-import { formatTime } from '../../board/utils/dragSession.ts'
+import { formatInterval } from '../../board/utils/taskCard.ts'
 import type { LabelSide } from '../utils/radialLabels.ts'
 import type { RadialTask } from './RadialDayChart.tsx'
 import styles from './TaskLabels.module.css'
@@ -41,7 +40,7 @@ export function LeaderLines<T extends RadialTask>({ items, currentId }: LeaderLi
 
 type TaskLabelsProps<T> = {
   items: LabelledTask<T>[]
-  /** Beside the clock (items carry a `box`), or a scrolling list under it. */
+  /** Beside the clock (items carry a `box`), or a list under it. */
   placement: 'ring' | 'list'
   categories?: TaskCategory[]
   currentId?: string
@@ -50,7 +49,7 @@ type TaskLabelsProps<T> = {
   onTaskClick?: (task: T) => void
 }
 
-/** Name, times, length and category of each task; the current one is solid blue. */
+/** Name, times, length and category of each task; the current one is solid in its own colour. */
 function TaskLabels<T extends RadialTask>({ items, placement, categories, currentId, showCompletion, onTaskClick }: TaskLabelsProps<T>) {
   const { palette } = usePalette()
   return (
@@ -58,12 +57,10 @@ function TaskLabels<T extends RadialTask>({ items, placement, categories, curren
       {items.map(({ id, task, start, duration, box }) => {
         const done = showCompletion && Boolean(task.completed)
         const isNow = currentId === id
-        const from = formatTime(start)
-        const end = formatTime(start + duration)
-        const length = formatDuration(duration)
+        const interval = formatInterval(start, duration)
         const category = categoryName(categories, task.categoryId)
         // The name follows what is shown, so "Done" sits beside the task's name (WCAG 2.5.3).
-        const speech = [task.name, done && !isNow && 'done', `${from} to ${end}`, length, category, isNow && 'now'].filter(Boolean).join(', ')
+        const speech = [task.name, done && !isNow && 'done', interval, category, isNow && 'now'].filter(Boolean).join(', ')
         const content = (
           <>
             <span className={styles.nameLine}>
@@ -72,7 +69,7 @@ function TaskLabels<T extends RadialTask>({ items, placement, categories, curren
               {' '}
               {done && !isNow ? <span className={styles.done}>Done</span> : null}
             </span>{' '}
-            <span className={styles.time}>{[`${from} to ${end}`, length, category].filter(Boolean).join(' · ')}</span>
+            <span className={styles.time}>{[interval, category].filter(Boolean).join(' · ')}</span>
           </>
         )
         return (

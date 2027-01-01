@@ -6,11 +6,12 @@
   display: flex;
   align-items: center;
   border-radius: var(--radius-task);
-  /* Colours from the task's stored colour (specs/F005). Unresolved → neutral. */
+  /* Colours from the task's stored colour (specs/F005). Unresolved → neutral. At most 22% keeps grey text at 4.5:1 (F046). */
+  --task-tint: 15%;
   --task-accent: var(--task-accent-light, var(--color-border-strong));
-  --task-bg: var(--task-bg-light, color-mix(in srgb, var(--task-accent) 17%, var(--color-bg-surface)));
+  --task-bg: color-mix(in srgb, var(--task-accent) var(--task-tint), var(--color-bg-surface));
   background: var(--task-bg);
-  color: var(--color-text-primary);
+  color: var(--color-task-ink);
   overflow: hidden;
   container-type: inline-size;
   cursor: grab;
@@ -26,18 +27,44 @@
 
 /* Dark theme: palette colours switch to their dark pair; exact colours stay (specs/F005 FR-011). */
 :root[data-theme='dark'] .card {
+  --task-tint: 22%;
   --task-accent: var(--task-accent-dark, var(--color-border-strong));
-  --task-bg: var(--task-bg-dark, color-mix(in srgb, var(--task-accent) 17%, var(--color-bg-surface)));
+}
+
+/* Accent bar */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3.75px;
+  background: var(--task-accent);
 }
 
 .card[data-layout='two'] {
   align-items: flex-start;
 }
 
-/* Now: always blue, whatever the task's colour (rules §8). */
+/* Now: solid in the task's own colour (F046). */
 .card[data-state='now'] {
-  background: var(--color-accent);
+  background: var(--task-solid, var(--color-category-picked-none));
   color: var(--color-text-on-accent);
+}
+
+.card[data-state='now']::before {
+  content: none;
+}
+
+/* Done: the colour fades, not the whole card, so the text still reads and no hour line shows through (F046). */
+.card[data-state='done'] {
+  --task-tint: 6%;
+}
+
+:root[data-theme='dark'] .card[data-state='done'] {
+  --task-tint: 9%;
+}
+
+.card[data-state='done']::before {
+  opacity: 0.35;
 }
 
 /* Overnight task (F011): the part after midnight continues the task. */
@@ -166,40 +193,38 @@
   cursor: wait;
 }
 
-.circle {
+.tickBox {
   box-sizing: border-box;
   width: 22px;
   height: 22px;
-  border-radius: 50%;
-  border: 1.2px solid var(--color-border-strong);
+  border-radius: 6px;
   background: var(--color-bg-surface);
   display: grid;
   place-items: center;
 }
 
-.card[data-layout='small'] .circle {
+.card[data-layout='small'] .tickBox {
   width: 14px;
   height: 14px;
+  border-radius: 4px;
 }
 
-.card[data-layout='small'] .circle svg {
+.card[data-layout='small'] .tickBox svg {
   width: 10px;
   height: 10px;
 }
 
-.card[data-state='now'] .circle {
-  border-color: var(--color-text-on-accent);
-  background: transparent;
+.card[data-state='now'] .tickBox {
+  background: var(--color-text-on-accent);
 }
 
-.card[data-state='done'] .circle {
-  border: 0;
+.card[data-state='done'] .tickBox {
   background: var(--color-success);
   color: var(--color-text-on-accent);
 }
 
 /* The dark theme's green is too light for a white tick. */
-:root[data-theme='dark'] .card[data-state='done'] .circle {
+:root[data-theme='dark'] .card[data-state='done'] .tickBox {
   color: var(--color-tick-ink);
 }
 

@@ -15,7 +15,7 @@
 }
 
 .leader[data-current] {
-  stroke: var(--color-accent);
+  stroke: var(--task-solid, var(--color-category-picked-none));
 }
 
 .ring,
@@ -31,16 +31,12 @@
   pointer-events: none;
 }
 
-/* Only the list scrolls, so the clock above it stays in view. */
 .list {
-  flex: 0 1 auto;
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
   width: 100%;
   max-width: 440px;
-  min-height: 96px;
-  overflow-y: auto;
 }
 
 .ring .item {
@@ -149,9 +145,9 @@ button.row:focus-visible {
   line-height: 18px;
 }
 
-/* Current task: solid blue with white text, like its arc and the middle's pill. */
+/* Current task: solid in its own colour with white text, like its arc and the middle's pill. */
 .item[data-current] .row {
-  background: var(--color-accent);
+  background: var(--task-solid, var(--color-category-picked-none));
   color: var(--color-text-on-accent);
 }
 

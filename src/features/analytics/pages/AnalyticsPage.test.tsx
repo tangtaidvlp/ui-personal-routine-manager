@@ -61,7 +61,7 @@ describe('AnalyticsPage', () => {
     expect(screen.getByRole('region', { name: 'A look at your time with me, buddy' })).toHaveTextContent('Opened Milos6 of 7 days')
     expect(screen.getByText('Skipped 4 of 6 days.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Plan today' })).toHaveAttribute('href', '/today')
-    expect(screen.getByRole('img', { name: 'Fri: 4 of 5 done' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Fri 04/12: 4 of 5 done' })).toBeInTheDocument()
   })
 
   it('says each bar of the time chart and lists the totals', async () => {
@@ -72,7 +72,7 @@ describe('AnalyticsPage', () => {
     })
     renderPage()
     const time = await screen.findByRole('region', { name: 'Where your time went' })
-    expect(within(time).getByRole('img', { name: 'Fri: No category 1h 30m' })).toBeInTheDocument()
+    expect(within(time).getByRole('img', { name: 'Fri 04/12: No category 1h 30m' })).toBeInTheDocument()
     expect(within(time).getByRole('listitem')).toHaveTextContent('No category1h 30m')
   })
 
@@ -94,7 +94,8 @@ describe('AnalyticsPage', () => {
     await user.click(screen.getByRole('button', { name: '30 days' }))
     expect(fetchAnalytics).toHaveBeenLastCalledWith('u1', 30)
     expect(screen.getByRole('button', { name: '30 days' })).toHaveAttribute('aria-pressed', 'true')
-    expect(await screen.findByRole('region', { name: 'Your usual week' })).toBeInTheDocument()
+    const month = await screen.findByRole('region', { name: 'Your last 30 days' })
+    expect(within(month).getAllByRole('img')).toHaveLength(30)
   })
 
   it('shows the empty state without figures', async () => {

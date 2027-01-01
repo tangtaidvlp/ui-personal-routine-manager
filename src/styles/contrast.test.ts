@@ -39,9 +39,12 @@ const AA_PAIRS: [string, string][] = [
   ['--color-text-secondary', '--color-bg-app'],
   ['--color-text-secondary', '--color-bg-subtle'],
   ['--color-text-primary', '--color-buddy-bg'],
+  // The "Need me?" button.
+  ['--color-buddy-text', '--color-buddy-bg'],
   // Buddy's error bubble.
   ['--color-danger', '--color-buddy-bg'],
   ['--color-text-on-accent', '--color-now'],
+  ['--color-text-on-accent', '--color-secondary'],
   ['--color-accent-text', '--color-bg-surface'],
   // Circle: the Done pill.
   ['--color-text-on-accent', '--color-clock-done-bg'],
@@ -53,17 +56,18 @@ const AA_PAIRS: [string, string][] = [
   // Lessons paper.
   ['--color-paper-ink', '--color-paper'],
   ['--color-paper-muted', '--color-paper'],
+  ['--color-paper-date', '--color-paper'],
   ['--color-danger', '--color-paper'],
-  // The Write button.
-  ['--color-bg-surface', '--color-text-primary'],
   // Picked category buttons.
-  ...['green', 'orange', 'blue', 'purple', 'slate', 'grey', 'peach', 'pink', 'none'].map(
+  ...['green', 'teal', 'blue', 'purple', 'pink', 'orange', 'slate', 'none'].map(
     (id): [string, string] => ['--color-text-on-accent', `--color-category-picked-${id}`],
   ),
   // To-do blocks and the priority switch (F037).
-  ['--color-danger', '--color-accent-soft'],
+  ['--color-task-ink', '--color-todo-bg'],
+  ['--color-text-secondary', '--color-todo-bg'],
+  ['--color-danger', '--color-todo-bg'],
   ...['high', 'medium', 'low'].flatMap((id): [string, string][] => [
-    ['--color-text-primary', `--color-priority-${id}-bg`],
+    ['--color-task-ink', `--color-priority-${id}-bg`],
     ['--color-text-secondary', `--color-priority-${id}-bg`],
     ['--color-danger', `--color-priority-${id}-bg`],
     ['--color-text-on-accent', `--color-priority-${id}-picked`],

@@ -3,17 +3,16 @@ import type { PaletteEntry } from '../types/palette.ts'
 import { isCustomColor, needsInkTick, resolveTaskColor } from './taskColor.ts'
 
 const palette: PaletteEntry[] = [
-  { id: 'green', label: 'Green', light: { accent: '#10A36B', bg: '#E3F5EE' }, dark: { accent: '#34C98E', bg: '#1B3836' } },
-  { id: 'blue', label: 'Blue', light: { accent: '#1A6FD4', bg: '#E8F1FC' }, dark: { accent: '#5B9DF0', bg: '#213145' } },
+  { id: 'green', label: 'Green', light: { accent: '#0D9465', bg: '#E7F6F0' }, dark: { accent: '#36D399', bg: '#183635' } },
+  { id: 'blue', label: 'Blue', light: { accent: '#1D6FE2', bg: '#E9F1FD' }, dark: { accent: '#60A5FA', bg: '#1F3046' } },
 ]
 
 describe('resolveTaskColor', () => {
   it('maps a palette id to both theme pairs', () => {
     expect(resolveTaskColor('blue', palette)).toEqual({
-      '--task-accent-light': '#1A6FD4',
-      '--task-bg-light': '#E8F1FC',
-      '--task-accent-dark': '#5B9DF0',
-      '--task-bg-dark': '#213145',
+      '--task-accent-light': '#1D6FE2',
+      '--task-accent-dark': '#60A5FA',
+      '--task-solid': 'var(--color-category-picked-blue)',
     })
   })
 
@@ -21,6 +20,7 @@ describe('resolveTaskColor', () => {
     expect(resolveTaskColor('#FF0000', palette)).toEqual({
       '--task-accent-light': '#FF0000',
       '--task-accent-dark': '#FF0000',
+      '--task-solid': 'oklch(from #FF0000 min(l, 0.51) c h)',
     })
   })
 
@@ -45,7 +45,7 @@ describe('needsInkTick', () => {
     expect(needsInkTick(accent)).toBe(true)
   })
 
-  it.each(['#10A36B', '#1A6FD4', '#6F7E94', '#D94A6A', '#7C5CD6', '#000000'])('is white on %s', (accent) => {
+  it.each(['#0D9465', '#0D8A9C', '#1D6FE2', '#7652D8', '#D6456B', '#D46622', '#5D6B82', '#000000'])('is white on %s', (accent) => {
     expect(needsInkTick(accent)).toBe(false)
   })
 })

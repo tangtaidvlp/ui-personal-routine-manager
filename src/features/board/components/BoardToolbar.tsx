@@ -58,7 +58,7 @@ function BoardToolbar({
   return (
     <>
       <div className={styles.toolbar} role="group" aria-label="Timeline controls" data-dimmed={isDimmed || undefined}>
-        <div className={styles.row} data-has-actions={actions ? '' : undefined}>
+        <div className={styles.row} data-has-start={start ? '' : undefined} data-has-actions={actions ? '' : undefined}>
           {start}
           <div className={styles.end}>
             {actions}

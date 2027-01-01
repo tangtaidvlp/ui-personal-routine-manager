@@ -17,9 +17,10 @@ Plain CSS, no framework. System font, no web font. Token contract: `specs/.done.
 ## Shared controls
 - "Pick one" switch: `.ui-segmented` + `.ui-segmented-btn`; the picked part is `.active` or `aria-selected` / `aria-pressed` / `aria-checked="true"`.
 - Buttons: `.ui-btn` (`.is-active` and `.ui-btn-primary` are solid blue), flat. Height is `--control-height` (36px, 40px at ≤ 760px).
+- A hint (`::placeholder`) differs from the typed text only in colour (F046); no weight or size of its own.
 - Fields get their look from a low-specificity default in `base.css`: don't restate border or radius, never add a focus border, outline or ring to a text field or textarea (the blue caret shows focus). Every other control keeps a visible focus ring. At ≤ 760px field text is forced to 16px (iOS zoom).
 - Setup steps (F045): `--color-step-1..3` with `--color-step-ink`, `--color-dim` for parts not in use.
-- Blue text and icons use `--color-accent-text`; `--color-accent` is for solid fills. The links under the sign-in forms are the exception: `--color-secondary-text` (orange). Shadows: menus, notices and the sign-in card only (older screens still have some until restyled).
+- Blue text and icons use `--color-accent-text`; `--color-accent` is for solid fills. The links under the sign-in forms and the board view icon that isn't picked are the exception: `--color-secondary-text` (orange). Shadows: menus, notices and the sign-in card only (older screens still have some until restyled).
 - Brand artwork: `components/icons/brand.tsx` (`MilosLogo`, `BuddyFace`, `DefaultAvatar`), colours `--color-art-*`; `public/favicon.svg` repeats the logo with literal colours.
 
 ## Rules
@@ -40,5 +41,5 @@ Plain CSS, no framework. System font, no web font. Token contract: `specs/.done.
 - `components/ThemeControl.tsx` (Light / Dark / System radiogroup; variants `sidebar` and `compact` icons only, `full` labelled) sits in the sidebar footer (stacked when folded), More, the sign-in top bar, the onboarding steps (panel or bar) and Profile.
 
 ## Task colours
-- `resolveTaskColor()` (`features/palette/utils/taskColor.ts`) turns a task's `color` into inline `--task-accent-light/-dark` and `--task-bg-light/-dark`; the timeline card (`TaskBlock.module.css`), the swatches and the category buttons pick the pair for the current theme.
+- `resolveTaskColor()` (`features/palette/utils/taskColor.ts`) turns a task's `color` into inline `--task-accent-light/-dark`; the timeline card (`TaskBlock.module.css`), the swatches and the category buttons pick the pair for the current theme. `--task-solid` is the same colour deep enough for white text in both themes (`--color-category-picked-<id>`; custom colours get their lightness capped): current task, category buttons (F046).
 - No `--color-task-N-*` tokens exist; an unresolved colour falls back to the neutral card style.

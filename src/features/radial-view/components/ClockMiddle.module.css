@@ -35,7 +35,7 @@
 }
 
 .pill[data-current] {
-  background: var(--color-accent);
+  background: var(--task-solid, var(--color-category-picked-none));
   color: var(--color-text-on-accent);
 }
 

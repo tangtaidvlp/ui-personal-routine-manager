@@ -21,7 +21,7 @@
   flex-basis: 0;
   min-width: min(42px, (100% - (var(--parts) - 1) * 2px) / var(--parts));
   overflow: hidden;
-  font-size: var(--font-size-2xs);
+  font-size: 10px;
   line-height: 18px;
   font-weight: var(--font-weight-semibold);
   font-variant-numeric: tabular-nums;
@@ -56,11 +56,10 @@
   background: var(--task-accent-dark, var(--color-text-muted));
 }
 
-/* The narrowest phones: smaller lengths and no "free" word, so a crowded day still fits. */
+/* The narrowest phones: narrower parts and no "free" word, so a crowded day still fits. */
 @container (max-width: 330px) {
   .seg {
     min-width: min(39px, (100% - (var(--parts) - 1) * 2px) / var(--parts));
-    font-size: 10px;
   }
 
   .free {

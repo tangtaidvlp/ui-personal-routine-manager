@@ -10,26 +10,21 @@
   gap: var(--space-2);
 }
 
-/* Pale palette colour with ink text, like CategoryPills (rules §2). */
+/* Solid in the category's colour, deep enough for white text (F046). */
 .category {
-  --accent: var(--task-accent-light, var(--color-border-strong));
   min-width: 0;
   max-width: 100%;
   min-height: 40px;
   padding: var(--space-1) var(--space-4);
   border: 0;
   border-radius: var(--radius-md);
-  background: var(--task-bg-light, color-mix(in srgb, var(--accent) 17%, var(--color-bg-surface)));
-  color: var(--color-text-primary);
+  background: var(--task-solid, var(--color-category-picked-none));
+  color: var(--color-text-on-accent);
   font: inherit;
   font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
   overflow-wrap: anywhere;
   cursor: pointer;
-}
-
-:root[data-theme='dark'] .category {
-  --accent: var(--task-accent-dark, var(--color-border-strong));
-  background: var(--task-bg-dark, color-mix(in srgb, var(--accent) 29%, var(--color-bg-surface)));
 }
 
 button.add {
@@ -41,8 +36,4 @@ button.add {
 
 .name {
   font-weight: var(--font-weight-semibold);
-}
-
-.name::placeholder {
-  font-weight: var(--font-weight-regular);
 }

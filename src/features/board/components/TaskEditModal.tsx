@@ -70,8 +70,7 @@ function TaskForm({ mode, draftTask, tasks = [], onClose, onSubmitTask, onSaved,
   const [isSaving, setIsSaving] = useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const nameRef = useRef<HTMLInputElement>(null)
-  const startRef = useRef<HTMLInputElement>(null)
-  const endRef = useRef<HTMLInputElement>(null)
+  const timesRef = useRef<HTMLDivElement>(null)
   const problemRef = useRef<HTMLParagraphElement>(null)
   const overlayId = useId()
   const { palette } = usePalette()
@@ -105,7 +104,7 @@ function TaskForm({ mode, draftTask, tasks = [], onClose, onSubmitTask, onSaved,
       return
     }
     if (!canSave) {
-      startRef.current?.focus()
+      timesRef.current?.querySelector<HTMLElement>('button, input')?.focus()
       problemRef.current?.scrollIntoView?.({ block: 'nearest' })
       return
     }
@@ -171,9 +170,9 @@ function TaskForm({ mode, draftTask, tasks = [], onClose, onSubmitTask, onSaved,
               setError(null)
             }}
           />
-          <div className={styles.times}>
-            <TimeField label="Starts" accessibleName="Start time" value={start} onChange={setStart} onFilled={() => endRef.current?.focus()} inputRef={startRef} />
-            <TimeField label="Ends" accessibleName="End time" value={end} allowsMidnightEnd onChange={changeEnd} inputRef={endRef} />
+          <div ref={timesRef} className={styles.times}>
+            <TimeField label="Starts" value={start} onChange={setStart} />
+            <TimeField label="Ends" value={end} min={canCross ? undefined : start + 1} allowsMidnightEnd onChange={changeEnd} />
           </div>
           <LengthPicker value={duration} onChange={setDuration} />
           {canCross && end > MINUTES_PER_DAY ? <p className={styles.nextDay}>{endsLabel(formatClock(start), duration)}</p> : null}

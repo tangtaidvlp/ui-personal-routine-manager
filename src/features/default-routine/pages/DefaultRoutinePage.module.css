@@ -30,5 +30,8 @@
     padding-bottom: 0;
     /* Room for 8px between the line and the bar without moving the title or the bar. */
     margin-bottom: calc(-1 * var(--space-2));
+    /* The board's background must not cover Buddy's button there. */
+    position: relative;
+    z-index: 1;
   }
 }

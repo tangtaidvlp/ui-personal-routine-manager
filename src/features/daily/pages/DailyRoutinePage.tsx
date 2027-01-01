@@ -139,21 +139,29 @@ function DailyRoutinePage() {
   ) : null
   const addTarget = reflectionReady ? 'reality' : 'plan'
   const viewSwitch = <BoardViewSwitch value={boardView} onChange={setBoardView} />
-  // Phones have the To-do tab, so the tools row holds Timeline/Circle there instead.
+  // Wide screens only: phones have the To-do list tab.
   const todoButton = canShowTodos ? (
-    <button
-      type="button"
-      className={showTodoPanel ? 'ui-btn is-active' : 'ui-btn'}
-      title="To-do list"
-      aria-label="To-do list"
-      aria-expanded={showTodoPanel}
-      aria-controls={showTodoPanel ? TODO_PANEL_ID : undefined}
-      onClick={() => setTodoPanelState(showTodoPanel ? 'closed' : 'open')}
-    >
-      <ChecklistIcon size={18} />
-      <span className={styles.todoLabel}>To-do list</span>
-    </button>
+    <div className="ui-segmented">
+      <button
+        type="button"
+        className={`ui-segmented-btn bvs-btn ${showTodoPanel ? 'active' : ''}`}
+        title="To-do"
+        aria-label="To-do"
+        aria-expanded={showTodoPanel}
+        aria-controls={showTodoPanel ? TODO_PANEL_ID : undefined}
+        onClick={() => setTodoPanelState(showTodoPanel ? 'closed' : 'open')}
+      >
+        <ChecklistIcon size={16} />
+        <span className={styles.todoLabel}>To-do</span>
+      </button>
+    </div>
   ) : null
+  const toolbarStart = isMobile ? viewSwitch : (
+    <div className={styles.toolbarStart}>
+      {todoButton}
+      {viewSwitch}
+    </div>
+  )
 
   return (
     <div
@@ -162,7 +170,7 @@ function DailyRoutinePage() {
       data-layout={layout}
       data-board-view={boardView}
     >
-      <PageHeader actions={isMobile ? undefined : viewSwitch}>
+      <PageHeader>
         <DateNav date={selectedDate} isToday={isToday} onShift={shift} onPick={setDate} onToday={isMobile ? undefined : goToday}>
           {inReflection ? <span className={styles.badge}>Reality</span> : null}
         </DateNav>
@@ -208,6 +216,7 @@ function DailyRoutinePage() {
               realityHandlers={realityHandlers}
               onAddPlan={() => openCreateTaskModal('plan', nextDefaultDraftTask())}
               onAddReality={() => openCreateTaskModal('reality', nextDefaultDraftTask())}
+              toolbarStart={viewSwitch}
               toolbarActions={reflectionToggle}
               onResetDay={openResetConfirm}
               resetDisabled={isPast}
@@ -229,7 +238,7 @@ function DailyRoutinePage() {
               // Reset day acts on the plan, so it isn't offered while the single board shows Reality.
               onResetDay={inReflection ? undefined : openResetConfirm}
               resetDisabled={isPast}
-              toolbarStart={isMobile ? viewSwitch : todoButton}
+              toolbarStart={toolbarStart}
               toolbarActions={reflectionToggle}
               history={inReflection ? undefined : plan.history}
               onAddTask={inReflection && !reflectionReady ? undefined : () => openCreateTaskModal(addTarget, nextDefaultDraftTask())}

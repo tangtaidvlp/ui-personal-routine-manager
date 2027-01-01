@@ -28,7 +28,7 @@ type TaskBlockProps = {
   onPointerMove: (event: PointerEvent) => void
   onPointerUp: (event: PointerEvent) => void
   onPointerCancel: (event: PointerEvent) => void
-  /** Absent = no "Mark as done" circle. */
+  /** Absent = no "Mark as done" box. */
   onToggleDone?: (event: MouseEvent) => void
   hasResizeHandle: boolean
 }
@@ -107,7 +107,7 @@ function TaskBlock({
           aria-label={isDone ? 'Mark as incomplete' : 'Mark as done'}
           disabled={isToggling}
         >
-          <span className={styles.circle}>{isDone ? <CheckIcon size={14} strokeWidth={3.2} /> : null}</span>
+          <span className={styles.tickBox}>{isDone ? <CheckIcon size={14} strokeWidth={3.2} /> : null}</span>
         </button>
       )}
 

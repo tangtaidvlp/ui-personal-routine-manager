@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { registerAndOnboard, trackAppConfig, openAddTask, setLength } from './helpers.ts'
+import { registerAndOnboard, trackAppConfig, openAddTask, setLength, setTime } from './helpers.ts'
 import { OVERNIGHT_TASKS_ENABLED } from '../src/config/featureFlags.ts'
 
 /**
@@ -25,7 +25,7 @@ test('today board: one box of tools, add a task from "More" by keyboard', async 
   await expect(page.locator('.page-header').getByRole('button', { name: 'Today' })).toHaveCount(0)
   await expect(page.getByRole('button', { name: /Add task|Reset day/ })).toHaveCount(0)
 
-  for (const name of ['To-do list', 'Undo', 'Redo', 'Zoom out', 'Zoom in', 'Push mode', 'More']) {
+  for (const name of ['To-do', 'Timeline', 'Circle', 'Undo', 'Redo', 'Zoom out', 'Zoom in', 'Push mode', 'More']) {
     await expect(tools.getByRole('button', { name, exact: true })).toBeVisible()
   }
   const reflectionSwitch = tools.getByRole('button', { name: 'Reflection', exact: true })
@@ -44,14 +44,14 @@ test('today board: one box of tools, add a task from "More" by keyboard', async 
   // Task dialog: start, length and a colour.
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('textbox', { name: 'Task name' }).fill('Deep work')
-  await dialog.getByRole('textbox', { name: 'Start time' }).fill('09:00')
+  await setTime(dialog, 'Starts', '09:00')
   await setLength(dialog, 90)
   const firstSwatch = dialog.getByRole('radiogroup', { name: 'Colour' }).getByRole('radio').first()
   await firstSwatch.click()
   await expect(firstSwatch).toHaveAttribute('aria-checked', 'true')
   await dialog.locator('button[type="submit"]').click()
   await expect(dialog).toBeHidden()
-  await expect(board.locator('.ob-board-task').filter({ hasText: 'Deep work' }).filter({ hasText: '09:00 to 10:30' })).toBeVisible()
+  await expect(board.locator('.ob-board-task').filter({ hasText: 'Deep work' }).filter({ hasText: '09:00-10:30 (1h30m)' })).toBeVisible()
 
   // Escape closes the menu and gives focus back.
   await more.click()
@@ -78,7 +78,7 @@ test('today board: the tools row never overflows as the middle panel narrows', a
 
   for (const isBuddyOpen of [false, true]) {
     if (isBuddyOpen) await page.getByRole('button', { name: 'Open Buddy' }).click()
-    for (const width of [1600, 1280, 1100, 800]) {
+    for (const width of [1600, 1440, 1280, 1180, 1100, 1000, 900, 800]) {
       await page.setViewportSize({ width, height: 900 })
       await expectFits(`${width}px, Buddy ${isBuddyOpen ? 'open' : 'closed'}`)
     }
@@ -101,7 +101,7 @@ test('today board on a phone: tools under the timeline, add a task from the card
   const board = page.locator('.dr-canvas-card')
   const tools = toolsRow(page)
 
-  await expect(page.getByRole('button', { name: 'To-do list' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'To-do', exact: true })).toHaveCount(0)
   await expect(tools.getByRole('button', { name: 'Timeline' })).toBeVisible()
   await expect(tools.getByRole('button', { name: 'Undo', exact: true })).toHaveCount(0)
   // The timeline is above the tools row.
@@ -125,7 +125,7 @@ test('today board on a phone: tools under the timeline, add a task from the card
   await expect(card).toBeHidden()
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('textbox', { name: 'Task name' }).fill('Phone task')
-  await dialog.getByRole('textbox', { name: 'Start time' }).fill('09:00')
+  await setTime(dialog, 'Starts', '09:00')
   await dialog.locator('button[type="submit"]').click()
   await expect(dialog).toBeHidden()
   await expect(board.locator('.ob-board-task').filter({ hasText: 'Phone task' })).toBeVisible()
@@ -146,7 +146,7 @@ test.describe('touch phone', () => {
     await openAddTask(board)
     const dialog = page.getByRole('dialog')
     await dialog.getByRole('textbox', { name: 'Task name' }).fill('Pinch me')
-    await dialog.getByRole('textbox', { name: 'Start time' }).fill('09:00')
+    await setTime(dialog, 'Starts', '09:00')
     await setLength(dialog, 60)
     await dialog.locator('button[type="submit"]').click()
     await expect(dialog).toBeHidden()
@@ -177,17 +177,17 @@ test.describe('touch phone', () => {
     for (const gap of [50, 60, 70, 80]) await fingers('touchMove', gap)
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
 
-    // 64px an hour → 128px, and the time between the fingers stays where it was.
-    await expect.poll(async () => Math.round((await task.boundingBox())!.height)).toBe(130)
+    // 128px an hour → 192px (150% is the most), and the time between the fingers stays where it was.
+    await expect.poll(async () => Math.round((await task.boundingBox())!.height)).toBe(194)
     const after = (await task.boundingBox())!
     expect(Math.abs(after.y + after.height / 2 - middle.y)).toBeLessThan(4)
-    await expect(task.locator('.ob-board-task-time')).toHaveText('09:00 to 10:00')
+    await expect(task.locator('.ob-board-task-time')).toHaveText('09:00-10:00 (1h)')
     await expect(page.getByRole('dialog')).toHaveCount(0)
 
     // Remembered with the account.
     await page.waitForTimeout(800)
     await page.reload()
-    await expect.poll(async () => Math.round((await task.boundingBox())!.height)).toBe(130)
+    await expect.poll(async () => Math.round((await task.boundingBox())!.height)).toBe(194)
 
     // The keyboard still opens a task.
     await task.getByRole('button', { name: /Pinch me/ }).focus()
@@ -206,7 +206,7 @@ test('today board: with overnight tasks off, a task must end by 24:00', async ({
   await openAddTask(board)
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('textbox', { name: 'Task name' }).fill('Sleep')
-  await dialog.getByRole('textbox', { name: 'Start time' }).fill('23:30')
+  await setTime(dialog, 'Starts', '23:30')
   await dialog.getByRole('button', { name: '45m' }).click()
   await expect(dialog.getByText('The task must end by 24:00.')).toBeVisible()
   await expect(dialog.getByRole('button', { name: 'Save task' })).toHaveAttribute('aria-disabled', 'true')
@@ -222,13 +222,13 @@ test('today board: an overnight task is one task in two parts', async ({ page })
   await openAddTask(board)
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('textbox', { name: 'Task name' }).fill('Sleep')
-  await dialog.getByRole('textbox', { name: 'Start time' }).fill('22:00')
+  await setTime(dialog, 'Starts', '22:00')
   await setLength(dialog, 480)
   await expect(dialog.getByText('Ends 06:00 (next day)')).toBeVisible()
   await dialog.locator('button[type="submit"]').click()
   await expect(dialog).toBeHidden()
 
-  const sleepParts = board.getByText('22:00 to 06:00')
+  const sleepParts = board.getByText('22:00-06:00 (8h)')
   await expect(sleepParts).toHaveCount(2)
   await expect(board.getByRole('button', { name: /Mark as/ })).toHaveCount(1)
 
@@ -256,7 +256,7 @@ test('today board: Reset day replaces the day with the default routine after con
   await openAddTask(routineCard)
   let dialog = page.getByRole('dialog')
   await dialog.getByRole('textbox', { name: 'Task name' }).fill('Template walk')
-  await dialog.getByRole('textbox', { name: 'Start time' }).fill('07:00')
+  await setTime(dialog, 'Starts', '07:00')
   await dialog.locator('button[type="submit"]').click()
   await expect(dialog).toBeHidden()
 
@@ -270,7 +270,7 @@ test('today board: Reset day replaces the day with the default routine after con
   await openAddTask(board)
   dialog = page.getByRole('dialog')
   await dialog.getByRole('textbox', { name: 'Task name' }).fill('Day only')
-  await dialog.getByRole('textbox', { name: 'Start time' }).fill('12:00')
+  await setTime(dialog, 'Starts', '12:00')
   await dialog.locator('button[type="submit"]').click()
   await expect(dialog).toBeHidden()
   await expect(board.getByText('Day only', { exact: true })).toBeVisible()
@@ -312,7 +312,7 @@ test('today board: mouse drag, push mode notice, failed save reverts', async ({ 
   await openAddTask(board)
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('textbox', { name: 'Task name' }).fill('Hold me')
-  await dialog.getByRole('textbox', { name: 'Start time' }).fill('09:00')
+  await setTime(dialog, 'Starts', '09:00')
   await dialog.locator('button[type="submit"]').click()
   await expect(dialog).toBeHidden()
 
@@ -320,7 +320,7 @@ test('today board: mouse drag, push mode notice, failed save reverts', async ({ 
   const timeLabel = task.locator('.ob-board-task-time')
   await expect(timeLabel).toContainText('09:00')
 
-  // At zoom 1.0 on a wide screen an hour is 72px.
+  // At zoom 1.0 on a wide screen an hour is 144px.
   const centre = async () => {
     await task.scrollIntoViewIfNeeded()
     const box = (await task.boundingBox())!
@@ -331,7 +331,7 @@ test('today board: mouse drag, push mode notice, failed save reverts', async ({ 
     const { x, y } = await centre()
     await page.mouse.move(x, y)
     await page.mouse.down()
-    await page.mouse.move(x, y + hours * 72, { steps: 10 })
+    await page.mouse.move(x, y + hours * 144, { steps: 10 })
     await page.mouse.up()
   }
 
@@ -362,7 +362,7 @@ test('today board: Overlay switch is saved, Overlay-off tasks swap on drag', asy
   const addTask = async (name: string, start: string, minutes: number, overlay = false) => {
     await openAddTask(board)
     await dialog.getByRole('textbox', { name: 'Task name' }).fill(name)
-    await dialog.getByRole('textbox', { name: 'Start time' }).fill(start)
+    await setTime(dialog, 'Starts', start)
     await setLength(dialog, minutes)
     const overlaySwitch = dialog.getByRole('switch', { name: 'Can overlap other tasks' })
     await expect(overlaySwitch).not.toBeChecked() // off for a new task
@@ -392,7 +392,7 @@ test('today board: Overlay switch is saved, Overlay-off tasks swap on drag', asy
   const y = box.y + 20
   await page.mouse.move(x, y)
   await page.mouse.down()
-  await page.mouse.move(x, y + 72, { steps: 10 })
+  await page.mouse.move(x, y + 144, { steps: 10 })
   await page.mouse.up()
   await expect(taskA.locator('.ob-board-task-time')).toContainText('10:00')
   await expect(taskB.locator('.ob-board-task-time')).toContainText('09:00')
@@ -411,13 +411,13 @@ test('today board: Push mode squeezes the gaps before 24:00, then says there is 
     await openAddTask(board)
     const dialog = page.getByRole('dialog')
     await dialog.getByRole('textbox', { name: 'Task name' }).fill(name)
-    await dialog.getByRole('textbox', { name: 'Start time' }).fill(time)
+    await setTime(dialog, 'Starts', time)
     await dialog.locator('button[type="submit"]').click()
     await expect(dialog).toBeHidden()
   }
   await toolsRow(page).getByRole('button', { name: 'Push mode' }).click()
 
-  // Drag Late A down 2 hours (72px per hour): Late B stops at 23:30-24:00, Late A closes the gap up to it.
+  // Drag Late A down 2 hours (144px per hour): Late B stops at 23:30-24:00, Late A closes the gap up to it.
   const taskA = board.locator('.ob-board-task').filter({ hasText: 'Late A' })
   await taskA.scrollIntoViewIfNeeded()
   const box = (await taskA.boundingBox())!
@@ -425,12 +425,12 @@ test('today board: Push mode squeezes the gaps before 24:00, then says there is 
   const grabX = box.x + 60
   await page.mouse.move(grabX, box.y + 10)
   await page.mouse.down()
-  await page.mouse.move(grabX, box.y + 10 + 144, { steps: 10 })
+  await page.mouse.move(grabX, box.y + 10 + 288, { steps: 10 })
   await expect(page.getByText('No space left to push. The day ends at 24:00.')).toBeVisible()
   await page.mouse.up()
 
-  await expect(taskA.locator('.ob-board-task-time')).toContainText('23:00 to 23:30')
-  await expect(board.locator('.ob-board-task').filter({ hasText: 'Late B' }).locator('.ob-board-task-time')).toContainText('23:30 to 00:00')
+  await expect(taskA.locator('.ob-board-task-time')).toContainText('23:00-23:30 (30m)')
+  await expect(board.locator('.ob-board-task').filter({ hasText: 'Late B' }).locator('.ob-board-task-time')).toContainText('23:30-00:00 (30m)')
 })
 
 // F020 (specs/F020-activity-history): the app tells the server the device time zone, and Today uses the device-local date.
@@ -456,7 +456,7 @@ test.describe('device time zone', () => {
     await openAddTask(board)
     const dialog = page.getByRole('dialog')
     await dialog.getByRole('textbox', { name: 'Task name' }).fill('Zone walk')
-    await dialog.getByRole('textbox', { name: 'Start time' }).fill('07:00')
+    await setTime(dialog, 'Starts', '07:00')
     await dialog.locator('button[type="submit"]').click()
     await expect(dialog).toBeHidden()
     await expect(board.locator('.ob-board-task').filter({ hasText: 'Zone walk' })).toBeVisible()
@@ -480,17 +480,27 @@ test('task form: overlap refused until allowed, custom length, notes kept', asyn
 
   await openAddTask(board)
   await dialog.getByRole('textbox', { name: 'Task name' }).fill('Focus')
-  await dialog.getByRole('textbox', { name: 'Start time' }).fill('0900')
+  await setTime(dialog, 'Starts', '09:00')
   await setLength(dialog, 90)
   await expect(dialog.getByRole('button', { name: 'Custom length, 1h 30m' })).toHaveAttribute('aria-pressed', 'true')
-  await expect(dialog.getByRole('textbox', { name: 'End time' })).toHaveValue('10:30')
+  await expect(dialog.getByRole('button', { name: 'Ends 10:30' })).toBeVisible()
   await save.click()
   await expect(dialog).toBeHidden()
   await page.unroute('**/daily-routine/*/tasks')
 
   await openAddTask(board)
   await dialog.getByRole('textbox', { name: 'Task name' }).fill('Call')
-  await dialog.getByRole('textbox', { name: 'Start time' }).fill('1000')
+  // The time popup floats: the dialog keeps its size, and a click outside or Escape closes only the popup.
+  const size = await dialog.boundingBox()
+  for (const dismiss of [() => page.mouse.click(5, 5), () => page.keyboard.press('Escape')]) {
+    await dialog.getByRole('button', { name: /^Ends / }).click()
+    await expect(dialog.getByRole('group', { name: 'Hour' })).toBeInViewport({ ratio: 1 })
+    expect(await dialog.boundingBox()).toEqual(size)
+    await dismiss()
+    await expect(dialog.getByRole('group', { name: 'Hour' })).toBeHidden()
+    await expect(dialog).toBeVisible()
+  }
+  await setTime(dialog, 'Starts', '10:00')
   await expect(dialog.getByRole('status')).toContainText('This runs into Focus, 09:00 to 10:30.')
   await expect(save).toHaveAttribute('aria-disabled', 'true')
   await save.click({ force: true })
@@ -523,6 +533,9 @@ test.describe('task form on a phone', () => {
     expect(card.y + card.height).toBeLessThanOrEqual(844)
     await expect(dialog.getByRole('switch', { name: 'Can overlap other tasks' })).toBeInViewport({ ratio: 1 })
     await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeHidden()
+
+    // The phone's own time picker.
+    await expect(dialog.getByLabel('Starts')).toHaveAttribute('type', 'time')
 
     await page.mouse.click(5, 5)
     await expect(name).not.toBeFocused()

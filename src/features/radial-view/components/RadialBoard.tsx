@@ -69,15 +69,18 @@ function RadialBoard<T extends BoardTask>({
     />
   ) : null
 
-  // The overview is a sibling above the board (every parent stacks the board in a column).
+  const overview = <DayCategoryBar tasks={tasks} categories={categories} />
+
+  // The overview is a sibling above the board (every parent stacks the board in a column); on phones it scrolls with the clock.
   return (
     <>
-      <DayCategoryBar tasks={tasks} categories={categories} />
+      {!isPhone && overview}
       <section className={`ob-timeline-board ${styles.board}`} aria-label={label} aria-busy={session.pending}>
         {!isPhone && toolbar}
         <div className={styles.split}>
           {beside}
-          <div className={styles.body} ref={bodyRef}>
+          <div className={styles.body} ref={bodyRef} data-radial-scroll>
+            {isPhone && overview}
             <RadialDayChart
               tasks={tasks}
               categories={categories}

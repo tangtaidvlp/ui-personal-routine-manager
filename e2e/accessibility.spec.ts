@@ -37,7 +37,7 @@ async function addContent(page: Page) {
   const field = page.getByLabel('Add a to-do')
   await field.fill('Pay the phone bill')
   await field.press('Enter')
-  await expect(page.getByRole('checkbox', { name: 'Done: Pay the phone bill' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Edit to-do: Pay the phone bill' })).toBeVisible()
 
   await openPage(page, 'lessons', 'Lessons')
   await page.getByRole('button', { name: 'Write a lesson' }).click()
@@ -62,6 +62,10 @@ for (const scheme of ['light', 'dark'] as const) {
       await tools.getByRole('button', { name: 'Add a task' }).click()
       await expect(page.getByRole('dialog').getByRole('textbox', { name: 'Task name' })).toBeVisible()
       await expectAccessible(page, 'task form')
+      await page.getByRole('button', { name: /^Ends / }).click()
+      await expectAccessible(page, 'task form, time picker')
+      // The first Escape closes the time picker.
+      await page.keyboard.press('Escape')
       await page.keyboard.press('Escape')
       await page.getByRole('button', { name: 'Circle', exact: true }).click()
       await expectAccessible(page, 'today circle')

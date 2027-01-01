@@ -27,7 +27,7 @@
   margin-inline: var(--space-gutter);
 }
 
-/* Today header: date row, then Timeline | Circle (wide). The usage bar follows with no extra space. */
+/* Today header: the date row. The usage bar follows with no extra space. */
 .page > :global(.page-header) {
   padding: var(--space-4) var(--space-gutter);
 }
@@ -40,11 +40,15 @@
   flex: 1;
 }
 
-@container day (max-width: 540px) {
-  /* The buttons keep their name from `title`. */
-  :global(.bvs-label) {
-    display: none;
-  }
+/* To-do at the left, Timeline/Circle beside the tools box at the right. */
+.toolbarStart {
+  display: flex;
+  flex: 1;
+  gap: var(--space-2);
+}
+
+.toolbarStart > :last-child {
+  margin-left: auto;
 }
 
 @container day (max-width: 320px) {
@@ -54,7 +58,7 @@
   }
 }
 
-@container board-toolbar (max-width: 230px) {
+@container board-toolbar (max-width: 300px) {
   .todoLabel {
     display: none;
   }

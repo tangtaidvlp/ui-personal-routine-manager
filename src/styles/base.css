@@ -251,17 +251,7 @@ a {
   gap: var(--space-1);
 }
 
-/* Phones: icon only. The label stays for screen readers. */
 @media (max-width: 760px) {
-  .bvs-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
   .bvs-btn {
     min-width: 44px;
     padding: 0;
@@ -275,6 +265,14 @@ a {
   background: var(--color-accent);
   color: var(--color-text-on-accent);
   font-weight: var(--font-weight-semibold);
+}
+
+.bvs-btn[aria-pressed='true'] {
+  background: var(--color-secondary);
+}
+
+.bvs-btn[aria-pressed='false'] {
+  color: var(--color-secondary-text);
 }
 
 @media (prefers-reduced-motion: reduce) {

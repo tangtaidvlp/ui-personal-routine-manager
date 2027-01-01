@@ -118,7 +118,7 @@
   line-height: 20px;
 }
 
-/* Under the tasks, so they cover it. */
+/* Over the tasks (F046). */
 .nowLine {
   position: absolute;
   left: var(--now-left);
@@ -126,7 +126,7 @@
   height: 2px;
   transform: translateY(-50%);
   background: var(--color-now-line);
-  z-index: 1;
+  z-index: 3;
   pointer-events: none;
 }
 

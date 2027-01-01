@@ -10,12 +10,10 @@ type TodoQuickAddProps = {
   inputId: string
   /** Saves the to-do; throws (ApiError) when the server refuses. */
   onAdd: (request: TodoRequest) => Promise<void>
-  /** The panel's field: title and Enter only. */
-  isCompact?: boolean
 }
 
 /** Title and Enter. A refused save keeps what the user typed. */
-function TodoQuickAdd({ inputId, onAdd, isCompact = false }: TodoQuickAddProps) {
+function TodoQuickAdd({ inputId, onAdd }: TodoQuickAddProps) {
   const errorId = useId()
   const [title, setTitle] = useState('')
   const [priority, setPriority] = useState<TodoPriority | null>(null)
@@ -47,7 +45,7 @@ function TodoQuickAdd({ inputId, onAdd, isCompact = false }: TodoQuickAddProps) 
   }
 
   return (
-    <form className={styles.form} data-compact={isCompact || undefined} onSubmit={handleSubmit} noValidate>
+    <form className={styles.form} onSubmit={handleSubmit} noValidate>
       <div className={styles.box}>
         <label htmlFor={inputId} className="visually-hidden">
           Add a to-do
@@ -64,19 +62,15 @@ function TodoQuickAdd({ inputId, onAdd, isCompact = false }: TodoQuickAddProps) 
           onChange={(event) => setTitle(event.target.value)}
           placeholder="Add a to-do"
         />
-        {isCompact ? null : (
-          <>
-            <button type="button" className={styles.flag} data-priority={priority ?? undefined} onClick={() => setPriority(nextPriority(priority))} aria-label={flagName} title={flagName}>
-              <FlagIcon size={18} fill={priority ? 'currentColor' : 'none'} />
-              {priority ? priorityLabel(priority) : null}
-            </button>
-            {title.trim() ? (
-              <button type="submit" className={`ui-btn ui-btn-primary ${styles.add}`} disabled={isSaving}>
-                Add
-              </button>
-            ) : null}
-          </>
-        )}
+        <button type="button" className={styles.flag} data-priority={priority ?? undefined} onClick={() => setPriority(nextPriority(priority))} aria-label={flagName} title={flagName}>
+          <FlagIcon size={18} fill={priority ? 'currentColor' : 'none'} />
+          {priority ? priorityLabel(priority) : null}
+        </button>
+        {title.trim() ? (
+          <button type="submit" className={`ui-btn ui-btn-primary ${styles.add}`} disabled={isSaving}>
+            Add
+          </button>
+        ) : null}
       </div>
       {error ? (
         <p id={errorId} className={styles.error} role="alert">

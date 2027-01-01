@@ -12,7 +12,14 @@
 .chart[data-placement='list'] {
   box-sizing: border-box;
   width: 100%;
-  max-height: 100%;
+}
+
+/* Phones: twice the visible space between the clock's numbers and the list (F046), and room for "Back to today", which floats over the end of the list. */
+@media (max-width: 760px) {
+  .chart[data-placement='list'] {
+    gap: 36px;
+    padding-bottom: calc(var(--space-8) + var(--space-4));
+  }
 }
 
 .clock {

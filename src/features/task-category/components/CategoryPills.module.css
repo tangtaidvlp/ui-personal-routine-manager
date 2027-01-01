@@ -14,27 +14,27 @@
 }
 
 .pills {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
 }
 
 .pill {
-  --accent: var(--task-accent-light, var(--color-border-strong));
-  --pale: var(--task-bg-light, color-mix(in srgb, var(--accent) 17%, var(--color-bg-surface)));
-  /* A user's own colour: darkened until white reads on it. */
-  --picked: color-mix(in srgb, var(--accent) 40%, var(--color-tick-ink));
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 0;
-  min-height: 40px;
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-md);
-  background: var(--pale);
-  color: var(--color-text-primary);
+  max-width: 100%;
+  min-height: 32px;
+  padding: var(--space-1) var(--space-3);
+  /* Border and text in the category's colour, deep enough to read (F046). */
+  border: 1px solid;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-surface);
+  color: var(--task-solid, var(--color-category-picked-none));
   font-size: var(--font-size-base);
+  /* The same when picked: a bolder name would be wider and move the others. */
+  font-weight: var(--font-weight-medium);
   line-height: 1.25;
   text-align: center;
   overflow-wrap: anywhere;
@@ -42,50 +42,14 @@
 }
 
 :root[data-theme='dark'] .pill {
-  --accent: var(--task-accent-dark, var(--color-border-strong));
-  --pale: var(--task-bg-dark, color-mix(in srgb, var(--accent) 29%, var(--color-bg-surface)));
+  color: oklch(from var(--task-accent-dark, var(--color-text-secondary)) max(l, 0.74) c h);
 }
 
-.pill[data-shade='green'] {
-  --picked: var(--color-category-picked-green);
-}
-
-.pill[data-shade='orange'] {
-  --picked: var(--color-category-picked-orange);
-}
-
-.pill[data-shade='blue'] {
-  --picked: var(--color-category-picked-blue);
-}
-
-.pill[data-shade='purple'] {
-  --picked: var(--color-category-picked-purple);
-}
-
-.pill[data-shade='slate'] {
-  --picked: var(--color-category-picked-slate);
-}
-
-.pill[data-shade='grey'] {
-  --picked: var(--color-category-picked-grey);
-}
-
-.pill[data-shade='peach'] {
-  --picked: var(--color-category-picked-peach);
-}
-
-.pill[data-shade='pink'] {
-  --picked: var(--color-category-picked-pink);
-}
-
-.pill[data-shade='none'] {
-  --picked: var(--color-category-picked-none);
-}
-
-.pill:has(input:checked) {
-  background: var(--picked);
+.pill:has(input:checked),
+:root[data-theme='dark'] .pill:has(input:checked) {
+  border-color: transparent;
+  background: var(--task-solid, var(--color-category-picked-none)) border-box;
   color: var(--color-text-on-accent);
-  font-weight: var(--font-weight-semibold);
 }
 
 .pill:has(input:focus-visible) {
@@ -106,7 +70,7 @@
 }
 
 @media (max-width: 760px) {
-  .pills {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .pill {
+    min-height: 36px;
   }
 }

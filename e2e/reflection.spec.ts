@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { registerAndOnboard, trackAppConfig, openAddTask, setLength } from './helpers.ts'
+import { registerAndOnboard, trackAppConfig, openAddTask, setLength, setTime } from './helpers.ts'
 
 /**
  * F007 daily reflection (specs/.done.F007-reflection/quickstart.md scenarios 1, 2, 4, 6 and 9–13):
@@ -22,7 +22,7 @@ async function addTask(page: Page, addButton: Pick<Locator, 'click'>, name: stri
   await addButton.click()
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('textbox', { name: 'Task name' }).fill(name)
-  await dialog.getByRole('textbox', { name: 'Start time' }).fill(start)
+  await setTime(dialog, 'Starts', start)
   await setLength(dialog, minutes)
   await dialog.locator('button[type="submit"]').click()
   await expect(dialog).toBeHidden()

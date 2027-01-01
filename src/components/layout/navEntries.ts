@@ -13,7 +13,7 @@ type NavEntry = {
 
 export const NAV_ENTRIES: readonly NavEntry[] = [
   { id: 'today', label: 'Today', path: '/today', icon: CalendarIcon, isTab: true },
-  { id: 'todos', label: 'To-do', path: '/todos', icon: ChecklistIcon, isTab: true },
+  { id: 'todos', label: 'To-do list', path: '/todos', icon: ChecklistIcon, isTab: true },
   { id: 'default-routine', label: 'Default routine', path: '/default-routine', icon: RepeatIcon },
   { id: 'personal-setting', label: 'Personal setting', path: '/personal-setting', icon: SlidersIcon },
   { id: 'lessons', label: 'Lessons', path: '/lessons', icon: LightbulbIcon, isTab: true },

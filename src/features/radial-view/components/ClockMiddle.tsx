@@ -1,10 +1,13 @@
+import type { CSSProperties } from 'react'
 import { formatDuration } from '../../../utils/formatDuration.ts'
 import { formatTime } from '../../board/utils/dragSession.ts'
+import { usePalette } from '../../palette/hooks/usePalette.ts'
+import { resolveTaskColor } from '../../palette/utils/taskColor.ts'
 import styles from './ClockMiddle.module.css'
 
-const DETAILS_FROM_RADIUS = 64 // disc radius needed for the "until" line under the pill
+const DETAILS_FROM_RADIUS = 64 // disc radius needed for the note under the pill
 
-type TimedTask = { task: { name: string }; start: number; duration: number }
+type TimedTask = { task: { name: string; color?: string | null }; start: number; duration: number }
 
 type ClockMiddleProps = {
   cx: number
@@ -18,12 +21,13 @@ type ClockMiddleProps = {
   next: TimedTask | null
 }
 
-/** What the clock's centre disc says: the time, the current task or "Free time", and until when. */
+/** What the clock's centre disc says: the time, the current task or "Free time", and how long is left. */
 function ClockMiddle({ cx, cy, discRadius, currentTime, taskCount, current, minutesLeft, next }: ClockMiddleProps) {
+  const { palette } = usePalette()
   const live = currentTime !== undefined
-  const pill = !live ? `${taskCount} ${taskCount === 1 ? 'task' : 'tasks'}` : (current?.task.name ?? 'Free time')
+  const pill = !live ? `${taskCount} ${taskCount === 1 ? 'daily task' : 'daily tasks'}` : (current?.task.name ?? 'Free time')
   const note = current
-    ? `Until ${formatTime(current.start + current.duration)} · ${formatDuration(minutesLeft)} left`
+    ? `${formatDuration(minutesLeft)} left`
     : next
       ? `Next: ${next.task.name} at ${formatTime(next.start)}`
       : null
@@ -35,7 +39,7 @@ function ClockMiddle({ cx, cy, discRadius, currentTime, taskCount, current, minu
           {formatTime(currentTime)}
         </span>
       ) : null}
-      <span className={styles.pill} data-current={current ? '' : undefined}>
+      <span className={styles.pill} data-current={current ? '' : undefined} style={resolveTaskColor(current?.task.color, palette) as CSSProperties}>
         {pill}
       </span>
       {live && note && discRadius >= DETAILS_FROM_RADIUS ? <span className={styles.note}>{note}</span> : null}

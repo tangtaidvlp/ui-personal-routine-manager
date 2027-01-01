@@ -34,4 +34,5 @@ export type OpenTodos = {
   limit: number
 }
 
-export type DoneTodosPage = { todos: Todo[]; hasMore: boolean }
+/** `total` counts every done to-do, not only this page's. */
+export type DoneTodosPage = { todos: Todo[]; hasMore: boolean; total: number }

@@ -1,18 +1,17 @@
-import { useEffect, useRef, useState, type DragEvent } from 'react'
-import MenuButton from '../../../components/MenuButton.tsx'
-import { FlagIcon, MoreIcon } from '../../../components/icons/index.ts'
+import { useEffect, useState, type DragEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { useToday } from '../../../hooks/useToday.ts'
 import { ApiError } from '../../../lib/api.ts'
 import { TASK_DRAFT_DRAG_TYPE, type DropDraft } from '../../board/types/board.ts'
 import BoardNotice from '../../board/components/BoardNotice.tsx'
 import { affectsTodos, hasDay, useBuddyChanges } from '../../buddy-chat/utils/buddyChanges.ts'
-import { useTodos } from '../hooks/useTodos.ts'
+import { useTaskCategories } from '../../task-category/hooks/useTaskCategories.ts'
+import { UPDATE_FAILED, useTodos } from '../hooks/useTodos.ts'
 import type { Todo } from '../types/todo.ts'
-import { priorityLabel } from '../utils/priority.ts'
 import { DEFAULT_BLOCK_MINUTES } from '../utils/scheduleForm.ts'
-import { todoCheckId } from '../utils/todoElementIds.ts'
-import { formatDay, isScheduled, sortTodos } from '../utils/todoViews.ts'
-import ScheduleDialog from './ScheduleDialog.tsx'
+import { isScheduled, sortTodos } from '../utils/todoViews.ts'
+import DoneRow from './DoneRow.tsx'
+import TodoList, { type TodoWrites } from './TodoList.tsx'
 import TodoQuickAdd from './TodoQuickAdd.tsx'
 import styles from './TodoPanel.module.css'
 
@@ -32,11 +31,16 @@ type TodoPanelProps = {
   onDropDraftChange: (draft: DropDraft | null) => void
 }
 
-/** Open to-dos beside the Today board (F030, F037). The page's To-do list button opens and closes it. */
+/** Open to-dos beside the Today board (F030, F037). The page's To-do button opens and closes it. */
 function TodoPanel({ id, ...listProps }: TodoPanelProps) {
   return (
-    <aside id={id} className={styles.panel} aria-label="To-do list">
-      <h2 className={styles.heading}>To-do</h2>
+    <aside id={id} className={styles.panel} aria-label="To-do">
+      <div className={styles.header}>
+        <h2 className={styles.heading}>To-do</h2>
+        <Link to="/todos" className={`ui-btn ${styles.manage}`}>
+          Manage
+        </Link>
+      </div>
       <TodoPanelList {...listProps} />
     </aside>
   )
@@ -44,14 +48,13 @@ function TodoPanel({ id, ...listProps }: TodoPanelProps) {
 
 function TodoPanelList({ userId, date, canDrag, revision, change, onDropDraftChange }: Omit<TodoPanelProps, 'id'>) {
   const today = useToday()
-  const { todos, status, retry, refresh, create, setDone, schedule, unschedule } = useTodos(userId)
+  const { todos, status, retry, refresh, create, update, setDone, schedule, unschedule, remove } = useTodos(userId)
+  const categories = useTaskCategories(userId)
   // Finished while the panel is open: they stay, crossed out, so a misclick can be undone.
   const [finished, setFinished] = useState<Todo[]>([])
-  const [scheduling, setScheduling] = useState<Todo | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   // The first load already covers the revision the list was opened with.
   const [seenRevision, setSeenRevision] = useState(revision)
-  const toggledIdRef = useRef<string | null>(null)
 
   useEffect(() => {
     if (revision === seenRevision) return
@@ -67,23 +70,23 @@ function TodoPanelList({ userId, date, canDrag, revision, change, onDropDraftCha
   // A drag can't finish once the list is gone.
   useEffect(() => () => onDropDraftChange(null), [onDropDraftChange])
 
-  // A clicked to-do moves to the other end of the list, which drops the focus: give it back.
-  useEffect(() => {
-    if (!toggledIdRef.current || document.activeElement !== document.body) return
-    document.getElementById(todoCheckId(toggledIdRef.current))?.focus()
-  }, [todos])
+  const report = (err: unknown) => setNotice(err instanceof ApiError ? err.message : UPDATE_FAILED)
 
-  const report = (err: unknown) => setNotice(err instanceof ApiError ? err.message : "Couldn't update the to-do. Please try again.")
-
-  const handleToggle = async (todo: Todo, done: boolean) => {
-    toggledIdRef.current = todo.id
-    if (done) setFinished((current) => [...current.filter((item) => item.id !== todo.id), todo])
-    try {
-      await change(() => setDone(todo.id, done), { notify: false })
-    } catch (err) {
-      if (err instanceof ApiError && err.status === 404) setFinished((current) => current.filter((item) => item.id !== todo.id))
-      report(err)
-    }
+  // Every write may touch the shown plan, so each runs through `change`.
+  const writes: TodoWrites = {
+    update: (todoId, request) => change(() => update(todoId, request), { notify: false }),
+    setDone: (todoId, done) =>
+      change(
+        async () => {
+          await setDone(todoId, done)
+          const todo = todos.find((item) => item.id === todoId)
+          if (done && todo) setFinished((current) => [...current.filter((item) => item.id !== todoId), todo])
+        },
+        { notify: false },
+      ),
+    remove: (todoId) => change(() => remove(todoId), { notify: false }),
+    schedule: (todoId, day, startTime) => change(() => schedule(todoId, day, startTime)),
+    unschedule: (todoId) => change(() => unschedule(todoId)),
   }
 
   const handleDragStart = (event: DragEvent, todo: Todo) => {
@@ -91,7 +94,7 @@ function TodoPanelList({ userId, date, canDrag, revision, change, onDropDraftCha
     event.dataTransfer.effectAllowed = 'move'
     onDropDraftChange({
       durationMinutes: todo.durationMinutes ?? DEFAULT_BLOCK_MINUTES,
-      onDrop: (startTime) => void change(() => schedule(todo.id, date, startTime)).catch(report),
+      onDrop: (startTime) => void writes.schedule(todo.id, date, startTime).catch(report),
     })
   }
 
@@ -112,65 +115,34 @@ function TodoPanelList({ userId, date, canDrag, revision, change, onDropDraftCha
     )
   }
 
-  const renderBlock = (todo: Todo, isFinished: boolean) => (
-    <li
-      key={todo.id}
-      className={styles.block}
-      data-priority={todo.priority ?? undefined}
-      data-done={isFinished || undefined}
-      draggable={canDrag && !isFinished}
-      onDragStart={(event) => handleDragStart(event, todo)}
-      onDragEnd={() => onDropDraftChange(null)}
-    >
-      <button type="button" id={todoCheckId(todo.id)} className={styles.toggle} aria-pressed={isFinished} onClick={() => void handleToggle(todo, !isFinished)}>
-        <span className={styles.text}>
-          <span className={styles.title}>{todo.title}</span>
-          {!isFinished && todo.scheduled && isScheduled(todo, today) ? (
-            <span className={styles.meta}>
-              Scheduled {formatDay(todo.scheduled.date, today)}, {todo.scheduled.startTime}
-            </span>
-          ) : null}
-        </span>
-        {!isFinished && todo.priority ? (
-          <span className={styles.flag} role="img" aria-label={`${priorityLabel(todo.priority)} priority`} title={`${priorityLabel(todo.priority)} priority`}>
-            <FlagIcon size={16} />
-          </span>
-        ) : null}
-      </button>
-      {isFinished ? null : (
-        <div className={styles.menu}>
-          <MenuButton label={`Options: ${todo.title}`} content={<MoreIcon size={18} />} className={styles.more} align="end" panelWidth="fit">
-            <button type="button" onClick={() => setScheduling(todo)}>
-              Schedule
-            </button>
-            {isScheduled(todo, today) ? (
-              <button type="button" onClick={() => void change(() => unschedule(todo.id)).catch(report)}>
-                Unschedule
-              </button>
-            ) : null}
-          </MenuButton>
-        </div>
-      )}
-    </li>
-  )
-
   return (
     <>
+      <TodoQuickAdd inputId={QUICK_ADD_ID} onAdd={create} />
       {open.length === 0 && crossedOut.length === 0 ? <p className={styles.note}>No open to-dos.</p> : null}
-      <ul className={styles.list}>
-        {[...open.map((todo) => renderBlock(todo, false)), ...crossedOut.map((todo) => renderBlock(todo, true))]}
-      </ul>
-      <TodoQuickAdd inputId={QUICK_ADD_ID} onAdd={create} isCompact />
-
-      {scheduling ? (
-        <ScheduleDialog
-          todo={scheduling}
-          defaultDate={date}
-          today={today}
-          onSchedule={(day, startTime) => change(() => schedule(scheduling.id, day, startTime))}
-          onUnschedule={() => change(() => unschedule(scheduling.id))}
-          onClose={() => setScheduling(null)}
-        />
+      <TodoList
+        todos={open}
+        writes={writes}
+        categories={categories}
+        today={today}
+        scheduleDate={date}
+        quickAddId={QUICK_ADD_ID}
+        onMessage={setNotice}
+        dragProps={(todo) => ({
+          draggable: canDrag,
+          onDragStart: (event) => handleDragStart(event, todo),
+          onDragEnd: () => onDropDraftChange(null),
+        })}
+      />
+      {crossedOut.length > 0 ? (
+        <ul className={styles.finished} aria-label="Just finished">
+          {crossedOut.map((todo) => (
+            <DoneRow key={todo.id} todo={todo}>
+              <button type="button" className={`ui-btn ui-btn-ghost ${styles.undo}`} aria-label={`Undo: ${todo.title}`} onClick={() => void writes.setDone(todo.id, false).catch(report)}>
+                Undo
+              </button>
+            </DoneRow>
+          ))}
+        </ul>
       ) : null}
       <BoardNotice message={notice} tone="error" onDismiss={() => setNotice(null)} />
     </>

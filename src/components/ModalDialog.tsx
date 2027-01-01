@@ -30,7 +30,7 @@ const TYPING_FIELDS = 'input:not([type="checkbox"], [type="radio"], [type="color
  */
 function ModalDialog({ isOpen, onClose, children, label, labelledBy, describedBy, role, id, className, keepMounted = false, keepsOpenWhileTyping = false }: ModalDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
-  const pressRef = useRef<'inside' | 'typing' | null>(null)
+  const pressRef = useRef<'inside' | 'popup' | 'typing' | null>(null)
 
   useKeyboardInset(isOpen)
 
@@ -52,14 +52,16 @@ function ModalDialog({ isOpen, onClose, children, label, labelledBy, describedBy
   const handlePointerDown = (event: MouseEvent<HTMLDialogElement>) => {
     const focused = document.activeElement
     const isTyping = focused !== null && event.currentTarget.contains(focused) && focused.matches(TYPING_FIELDS)
-    pressRef.current = event.target !== event.currentTarget ? 'inside' : isTyping ? 'typing' : null
+    // A press outside an open popup (`data-dialog-popup`) only closes that popup.
+    const hasPopup = event.currentTarget.querySelector('[data-dialog-popup]') !== null
+    pressRef.current = event.target !== event.currentTarget ? 'inside' : hasPopup ? 'popup' : isTyping ? 'typing' : null
   }
 
   const handleClick = (event: MouseEvent<HTMLDialogElement>) => {
     const press = pressRef.current
     pressRef.current = null
     // A drag that started inside (selecting text) must not close the dialog.
-    if (event.target !== event.currentTarget || press === 'inside') return
+    if (event.target !== event.currentTarget || press === 'inside' || press === 'popup') return
     // Nothing typed is lost: this tap only closes the keyboard.
     if (keepsOpenWhileTyping && press === 'typing' && window.matchMedia?.(PHONE_QUERY).matches) {
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur()

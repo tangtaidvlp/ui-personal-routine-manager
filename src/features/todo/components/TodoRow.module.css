@@ -4,9 +4,9 @@
   gap: var(--space-2);
   min-width: 0;
   min-height: 56px;
-  padding: 6px var(--space-2) 6px var(--space-1);
+  padding: 6px var(--space-2) 6px var(--space-4);
   border-radius: var(--radius-task);
-  background: var(--color-accent-soft);
+  background: var(--color-todo-bg);
 }
 
 .row[data-priority='HIGH'] {
@@ -19,51 +19,6 @@
 
 .row[data-priority='LOW'] {
   background: var(--color-priority-low-bg);
-}
-
-.row[data-done] {
-  background: transparent;
-}
-
-/* A round tick in a 44px target. */
-.check {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin: 0;
-  border-radius: var(--radius-task);
-  appearance: none;
-  cursor: pointer;
-}
-
-.check::before,
-.check::after {
-  content: '';
-  grid-area: 1 / 1;
-}
-
-.check::before {
-  width: 22px;
-  height: 22px;
-  border: 1.2px solid var(--color-border-strong);
-  border-radius: 50%;
-  background: var(--color-bg-surface);
-}
-
-.check:checked::before {
-  border-color: var(--color-text-secondary);
-  background: var(--color-text-secondary);
-}
-
-.check:checked::after {
-  width: 5px;
-  height: 10px;
-  margin-bottom: 2px;
-  border: solid var(--color-bg-surface);
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
 }
 
 /* The quiet texts drop under the title when there is no room beside it. */
@@ -84,18 +39,13 @@
   border: 0;
   border-radius: var(--radius-xs);
   background: transparent;
-  color: var(--color-text-primary);
+  color: var(--color-task-ink);
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
   line-height: 20px;
   text-align: left;
   overflow-wrap: anywhere;
   cursor: pointer;
-}
-
-.row[data-done] .title {
-  color: var(--color-text-secondary);
-  text-decoration: line-through;
 }
 
 .meta {
@@ -123,15 +73,15 @@
 }
 
 .row[data-priority='HIGH'] .flag {
-  color: var(--color-priority-high);
+  color: var(--color-priority-high-text);
 }
 
 .row[data-priority='MEDIUM'] .flag {
-  color: var(--color-priority-medium);
+  color: var(--color-priority-medium-text);
 }
 
 .row[data-priority='LOW'] .flag {
-  color: var(--color-priority-low);
+  color: var(--color-priority-low-text);
 }
 
 .menu {
@@ -148,5 +98,29 @@
   .row:focus-within .menu,
   .menu:has([aria-expanded='true']) {
     opacity: 1;
+  }
+}
+
+.row[draggable='true'] {
+  cursor: grab;
+}
+
+/* Today's panel, narrower than any phone: "…" shows over the row's end, so the title keeps the width. */
+@container todo-list (max-width: 270px) {
+  .row {
+    position: relative;
+  }
+
+  .row .flag {
+    margin-right: 6px;
+  }
+
+  @media (hover: hover) {
+    .menu {
+      position: absolute;
+      right: var(--space-1);
+      border-radius: var(--radius-sm);
+      background: inherit;
+    }
   }
 }

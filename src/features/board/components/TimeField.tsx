@@ -1,46 +1,53 @@
-import { useState, type Ref } from 'react'
-import { formatClock, parseClock } from '../utils/clockText.ts'
+import { useState } from 'react'
+import { useMediaQuery } from '../../../hooks/useMediaQuery.ts'
+import { formatClock, MINUTES_PER_DAY, parseClock } from '../utils/clockText.ts'
+import TimePopupField from './TimePopupField.tsx'
 import styles from './TimeField.module.css'
 
-type TimeFieldProps = {
-  /** Shown inside the field. */
+const TOUCH_QUERY = '(pointer: coarse)'
+
+export type TimeFieldProps = {
   label: string
-  accessibleName: string
-  /** Minutes from 00:00. */
+  /** Minutes from 00:00; past 1440 is the next day. */
   value: number
+  /** The earliest time that can be picked. */
+  min?: number
   allowsMidnightEnd?: boolean
-  /** Every readable time typed. */
   onChange: (minutes: number) => void
-  /** Four digits typed: the field is full. */
-  onFilled?: () => void
-  inputRef?: Ref<HTMLInputElement>
 }
 
-/** A 24-hour time typed on a number keyboard. What can't be read is dropped on leaving the field. */
-function TimeField({ label, accessibleName, value, allowsMidnightEnd, onChange, onFilled, inputRef }: TimeFieldProps) {
-  const [typed, setTyped] = useState<string | null>(null)
+/** A 24-hour time: the system's own picker on touch devices, a floating one elsewhere (F046). */
+function TimeField(props: TimeFieldProps) {
+  const isTouch = useMediaQuery(TOUCH_QUERY)
+  return isTouch ? <SystemTimeField {...props} /> : <TimePopupField {...props} />
+}
+
+/** An invisible native input over our own text, which stays 24-hour whatever the device's language. */
+function SystemTimeField({ label, value, min = 0, allowsMidnightEnd = false, onChange }: TimeFieldProps) {
+  // Kept while picking: the iOS wheel reports every time it passes, also ones that can't be used.
+  const [draft, setDraft] = useState<string | null>(null)
+
+  const handleChange = (text: string) => {
+    setDraft(text)
+    const picked = parseClock(text)
+    if (picked === null) return
+    // System pickers have no 24:00: midnight as an end is the end of the day.
+    const minutes = allowsMidnightEnd && picked === 0 ? MINUTES_PER_DAY : picked
+    if (minutes >= min) onChange(minutes)
+  }
 
   return (
     <label className={styles.field}>
       <span className={styles.label}>{label}</span>
+      <span className={styles.time} aria-hidden="true">
+        {formatClock(value)}
+      </span>
       <input
-        ref={inputRef}
-        type="text"
-        inputMode="numeric"
-        maxLength={5}
-        aria-label={accessibleName}
-        className={styles.input}
-        value={typed ?? formatClock(value)}
-        onFocus={(event) => event.target.select()}
-        onBlur={() => setTyped(null)}
-        onChange={(event) => {
-          const text = event.target.value
-          setTyped(text)
-          const minutes = parseClock(text, { allowsMidnightEnd })
-          if (minutes === null) return
-          onChange(minutes)
-          if (/^\d{4}$/.test(text)) onFilled?.()
-        }}
+        type="time"
+        className={styles.systemInput}
+        value={draft ?? formatClock(value % MINUTES_PER_DAY)}
+        onChange={(event) => handleChange(event.target.value)}
+        onBlur={() => setDraft(null)}
       />
     </label>
   )

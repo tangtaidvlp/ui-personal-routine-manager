@@ -125,15 +125,15 @@ describe('loadUserSettings', () => {
 
     const loading = store.loadUserSettings('u1')
     theme.setThemePreference('dark')
-    store.setBoardZoom(2)
+    store.setBoardZoom(1.5)
     pending.resolve(view({ theme: 'light', boardZoom: 1 }, ['theme', 'boardZoom']))
     await loading
     await vi.advanceTimersByTimeAsync(600)
 
     expect(theme.getThemeSnapshot().preference).toBe('dark')
-    expect(store.getUserSettingsSnapshot().boardZoom).toBe(2)
+    expect(store.getUserSettingsSnapshot().boardZoom).toBe(1.5)
     expect(api.saveUserSettings).toHaveBeenCalledWith('u1', { theme: 'dark' }, undefined)
-    expect(api.saveUserSettings).toHaveBeenCalledWith('u1', { boardZoom: 2 }, undefined)
+    expect(api.saveUserSettings).toHaveBeenCalledWith('u1', { boardZoom: 1.5 }, undefined)
   })
 })
 
@@ -152,20 +152,20 @@ describe('saving', () => {
 
   it('debounces zoom: three quick changes send one PATCH with the last value', async () => {
     vi.useFakeTimers()
-    store.setBoardZoom(1.25)
+    store.setBoardZoom(0.75)
     store.setBoardZoom(1.5)
-    store.setBoardZoom(1.75)
-    expect(store.getUserSettingsSnapshot().boardZoom).toBe(1.75)
+    store.setBoardZoom(1.25)
+    expect(store.getUserSettingsSnapshot().boardZoom).toBe(1.25)
     await vi.advanceTimersByTimeAsync(499)
     expect(api.saveUserSettings).not.toHaveBeenCalled()
     await vi.advanceTimersByTimeAsync(10)
     expect(api.saveUserSettings).toHaveBeenCalledTimes(1)
-    expect(api.saveUserSettings).toHaveBeenCalledWith('u1', { boardZoom: 1.75 }, undefined)
+    expect(api.saveUserSettings).toHaveBeenCalledWith('u1', { boardZoom: 1.25 }, undefined)
   })
 
   it('normalizes zoom values', () => {
     store.setBoardZoom(9)
-    expect(store.getUserSettingsSnapshot().boardZoom).toBe(3)
+    expect(store.getUserSettingsSnapshot().boardZoom).toBe(1.5)
     store.setBoardZoom(1.1)
     expect(store.getUserSettingsSnapshot().boardZoom).toBe(1)
   })
@@ -250,10 +250,10 @@ describe('saving', () => {
 
   it('sends a pending zoom save with keepalive when the page is hidden (U2)', async () => {
     vi.useFakeTimers()
-    store.setBoardZoom(2.5)
+    store.setBoardZoom(1.25)
     window.dispatchEvent(new Event('pagehide'))
 
-    expect(api.saveUserSettings).toHaveBeenCalledWith('u1', { boardZoom: 2.5 }, { keepalive: true })
+    expect(api.saveUserSettings).toHaveBeenCalledWith('u1', { boardZoom: 1.25 }, { keepalive: true })
   })
 
   it('stops saving theme changes after sign-out', async () => {

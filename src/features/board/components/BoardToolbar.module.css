@@ -130,6 +130,50 @@
   }
 }
 
+/* Timeline/Circle alone sits beside the tools box; on phones it stays at the left. */
+@media (min-width: 761px) {
+  .row > :global(.bvs) {
+    margin-left: auto;
+  }
+
+  .row > :global(.bvs) + .end {
+    margin-left: 0;
+  }
+}
+
+/* With page controls (To-do, Timeline/Circle) every step comes earlier. */
+@container board-toolbar (max-width: 590px) {
+  .row[data-has-start] .pushLabel {
+    display: none;
+  }
+}
+
+@container board-toolbar (max-width: 720px) {
+  .row[data-has-start][data-has-actions] .pushLabel {
+    display: none;
+  }
+}
+
+/* The same widths as `.narrowOnly` in ToolsMenu. */
+@container board-toolbar (max-width: 510px) {
+  .row[data-has-start] .foldable {
+    display: none;
+  }
+}
+
+@container board-toolbar (max-width: 640px) {
+  .row[data-has-start][data-has-actions] .foldable {
+    display: none;
+  }
+}
+
+/* The last resort: the tools box goes under the page controls. */
+@container board-toolbar (max-width: 300px) {
+  .row {
+    flex-wrap: wrap;
+  }
+}
+
 @media (max-width: 760px) {
   .toolbar {
     padding-block: 10px;

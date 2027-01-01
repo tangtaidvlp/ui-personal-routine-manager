@@ -40,12 +40,13 @@ function PageHeader({ children, actions }: PageHeaderProps) {
               ref={buddyLauncherRef}
               type="button"
               className="page-header-buddy"
-              aria-label="Open Buddy"
+              aria-label="Need me? Open Buddy"
               title="Open Buddy"
               aria-expanded={false}
               aria-controls="buddy-panel"
               onClick={openBuddy}
             >
+              <span>Need me?</span>
               <BuddyFace size={28} isAsleep={isBuddyAsleep()} />
             </button>
           ) : null}

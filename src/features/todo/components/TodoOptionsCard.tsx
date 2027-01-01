@@ -11,7 +11,7 @@ type TodoOptionsCardProps = TodoActionHandlers & {
 }
 
 /** The phone's "…" of a row. Picking an action closes it; the priority switch doesn't. */
-function TodoOptionsCard({ todo, onClose, onSchedule, onEdit, onDelete, onChangePriority }: TodoOptionsCardProps) {
+function TodoOptionsCard({ todo, onClose, onFinish, onSchedule, onEdit, onDelete, onChangePriority }: TodoOptionsCardProps) {
   const closeThen = (action: (picked: Todo) => void) => (picked: Todo) => {
     onClose()
     action(picked)
@@ -30,6 +30,7 @@ function TodoOptionsCard({ todo, onClose, onSchedule, onEdit, onDelete, onChange
           <TodoActions
             todo={todo}
             onChangePriority={onChangePriority}
+            onFinish={closeThen(onFinish)}
             onSchedule={closeThen(onSchedule)}
             onEdit={closeThen(onEdit)}
             onDelete={closeThen(onDelete)}

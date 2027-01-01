@@ -15,12 +15,25 @@ test('lessons: add, edit, keep after reload and delete', async ({ page }) => {
   await invitation.click()
   await expect(field).toBeFocused()
   await field.fill('  Plan the night before  ')
-  await field.press('ControlOrMeta+Enter')
+  await field.press('Enter')
   await expect(dialog).toBeHidden()
   await expect(lessons.getByText('Plan the night before')).toBeVisible()
 
+  // Oldest first, and the hint stays as the last line; the new lesson isn't highlighted.
+  await invitation.click()
+  await field.fill('Walk after lunch')
+  await field.press('Enter')
+  await expect(lessons.getByRole('button')).toHaveText([/Plan the night before/, /Walk after lunch/, /What did you learn/, 'Write'])
+  await expect(lessons.getByRole('button', { name: /Walk after lunch/ })).not.toBeFocused()
+  expect(await page.evaluate(() => getComputedStyle(document.activeElement!).boxShadow)).toBe('none')
+  await page.reload()
+  await expect(lessons.getByRole('button')).toHaveText([/Plan the night before/, /Walk after lunch/, /What did you learn/, 'Write'])
+
   await lessons.getByRole('button', { name: /Change lesson: .*Plan the night before/ }).click()
-  await field.fill('Plan the night before,\nthen sleep early')
+  await field.fill('Plan the night before,')
+  await field.press('Shift+Enter')
+  await field.pressSequentially('then sleep early')
+  await expect(field).toHaveValue('Plan the night before,\nthen sleep early')
   await dialog.getByRole('button', { name: 'Save' }).click()
   await expect(lessons.getByText('then sleep early')).toBeVisible()
 
@@ -32,4 +45,10 @@ test('lessons: add, edit, keep after reload and delete', async ({ page }) => {
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click()
   await expect(invitation).toBeVisible()
   await expect(lessons.getByRole('button', { name: 'Write a lesson' })).toBeFocused()
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await invitation.click()
+  await field.fill('On a phone')
+  await field.press('Enter')
+  await expect(field).toHaveValue('On a phone\n')
 })

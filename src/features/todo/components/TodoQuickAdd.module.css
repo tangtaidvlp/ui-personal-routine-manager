@@ -1,5 +1,7 @@
 .form {
+  container: todo-add / inline-size;
   display: flex;
+  flex-shrink: 0;
   flex-direction: column;
   gap: var(--space-2);
 }
@@ -26,16 +28,6 @@
   background: transparent;
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
-}
-
-.input::placeholder {
-  font-weight: var(--font-weight-regular);
-}
-
-.form[data-compact] .box {
-  height: 44px;
-  padding: 0 13px;
-  border-radius: var(--radius-md);
 }
 
 .flag {
@@ -78,4 +70,11 @@
   margin: 0;
   font-size: var(--font-size-sm);
   color: var(--color-danger);
+}
+
+/* Today's panel, narrower than any phone: the text keeps the width; Enter adds. */
+@container todo-add (max-width: 270px) {
+  .box .add {
+    display: none;
+  }
 }

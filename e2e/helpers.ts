@@ -86,7 +86,7 @@ export async function signUpAndOnboard(page: Page, user: TestUser, options: { ke
 /** Sidebar and Buddy face in the page header (wide) or tab bar (phone). */
 export const isWide = (page: Page) => (page.viewportSize()?.width ?? 1280) > 760
 
-export const openBuddyButton = (page: Page) => page.getByRole('button', { name: isWide(page) ? 'Open Buddy' : 'Buddy', exact: true })
+export const openBuddyButton = (page: Page) => page.getByRole('button', { name: isWide(page) ? 'Need me? Open Buddy' : 'Buddy', exact: true })
 
 /** Profile opens from the account: the account at the sidebar's bottom, or More on a phone. */
 export async function openProfile(page: Page) {
@@ -128,4 +128,16 @@ export async function setLength(dialog: Locator, minutes: number) {
   const field = dialog.getByRole('textbox', { name: 'Length in minutes' })
   await field.fill(String(minutes))
   await field.press('Enter')
+}
+
+/** Sets `HH:MM`: in the system picker on touch devices, else in the floating columns (F046). */
+export async function setTime(dialog: Locator, name: 'Start' | 'Starts' | 'Ends', time: string) {
+  const systemInput = dialog.locator('input[type="time"]').and(dialog.getByLabel(name))
+  if (await systemInput.count()) return systemInput.fill(time)
+  const [hour, minute] = time.split(':')
+  await dialog.getByRole('button', { name: new RegExp(`^${name} `) }).click()
+  const popup = dialog.getByRole('group', { name })
+  await popup.getByRole('group', { name: 'Hour' }).getByRole('radio', { name: hour }).click()
+  await popup.getByRole('group', { name: 'Minute' }).getByRole('radio', { name: minute }).click()
+  await expect(popup).toBeHidden()
 }

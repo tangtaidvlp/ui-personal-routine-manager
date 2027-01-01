@@ -73,7 +73,7 @@ function ScheduleDialog({ todo, defaultDate, today, onSchedule, onUnschedule, on
         <span>Day</span>
         <input type="date" min={today} value={date} onChange={(event) => setDate(event.target.value)} />
       </label>
-      <TimeField label="Start" accessibleName="Start time" value={startMinutes} onChange={setStartMinutes} />
+      <TimeField label="Start" value={startMinutes} onChange={setStartMinutes} />
     </FormDialog>
   )
 }

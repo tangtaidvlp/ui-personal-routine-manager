@@ -17,23 +17,23 @@ Timeline board, toolbar and task dialog, shared by Today, Default routine, Onboa
 - `EditingBoard` ignores `label`; it always announces "Timeline board".
 
 ## Timeline look (F034; rules §8)
-- An hour is 72px on web, 64px on phones, at 100% zoom; the scroll bar is hidden. Column widths are variables on `.track` (`EditingBoard.module.css`).
+- An hour is 144px on web, 128px on phones, at 100% zoom (F046); the scroll bar is hidden. Column widths are variables on `.track` (`EditingBoard.module.css`).
 - `components/TaskBlock.tsx` draws one part of a task: name and time only (no delete button, category or to-do mark; those are in `TaskEditModal`). Deleting is only in the dialog.
-- `data-state`: `coming` (palette `bg`, empty circle), `now` (solid `--color-accent`, "… left"), `done` (palette `bg`, grey text, green `--color-success` circle whatever the task's colour).
+- `data-state`: `coming` (15% tint, 22% in dark theme, and left bar of the task's accent, text in `--color-task-ink` (black; the normal light text in dark theme), empty rounded box), `now` (solid `--task-solid`, its own colour, "… left"; F046), `done` (faded 6% tint, 9% in dark theme, and bar, grey text, green `--color-success` box whatever the task's colour).
 - `utils/draftTask.ts`: the blank task behind "Add a task" (Today, Default routine). Minutes to `HH:mm`: `formatTime` (`utils/dragSession.ts`, wraps) or `formatClock` (`utils/clockText.ts`, keeps `24:00`).
 - `utils/taskCard.ts`: two rows from 58px, small text under 24px; phone one-row cards show the length instead of the range.
 - The card's text is a real button, so Enter/Space opens the task; pointer taps still go through the press logic.
-- The hour label within 15px of "now" is hidden; the now line runs under the tasks.
+- The hour label within 15px of "now" is hidden; the now line runs over the tasks and takes no clicks (F046).
 
 ## Pinch (F034)
 - Two fingers on the timeline change `useBoardZoom` in its usual steps, keeping the time between them in place (`hooks/useTimelinePinch.ts`, `utils/pinchZoom.ts`). It cancels a press or drag.
 - Touch events, not pointer events: only a non-passive `touchmove` stops the browser scrolling under the second finger. `.ob-board-scroll` has `touch-action: pan-x pan-y`, so the page doesn't pinch-zoom over the timeline (it does elsewhere).
 
 ## Tools row (F033: `BoardToolbar`, `ToolsMenu`, `toolControls`)
-- One row: `start` at the left (Today: To-do list; phones: Timeline/Circle), `actions` (Reflection) beside one bordered box at the right: Undo, Redo | zoom | Push mode | "More". No clock, "Add task" or Reset day button.
+- One row: `start` at the left (Today: To-do at the left, Timeline/Circle beside the box; phones: Timeline/Circle at the left), `actions` (Reflection) beside one bordered box at the right: Undo, Redo | zoom | Push mode | "More". No clock, "Add task" or Reset day button.
 - Above the timeline on wide screens, under it on phones (≤ 760px), where the box holds only Push mode and "More".
 - "More": Add a task (`onAddTask`), page items (`toolbarMenuActions`: plain buttons), Reset day (only with `onResetDay`). Wide: `MenuButton`; phones: `PhoneCard` that also holds Undo, Redo and zoom (zoom keeps it open).
-- Narrow wide-screen row (container query `board-toolbar`): the Push label hides first (540px; 660px with `actions`), then Undo/Redo and zoom move into "More" (440px; same width in both module files).
+- Narrow wide-screen row (container query `board-toolbar`; each step comes earlier with `start`, and earlier still with `actions`): the Push label hides first, then Undo/Redo and zoom move into "More" (same widths in both module files); under 300px the box wraps below.
 - `showZoom={false}` hides zoom (Circle view).
 - The container query traps fixed elements: render notices outside the toolbar.
 - `.ob-board-scroll` uses `isolation: isolate` so board layers stay under an open menu.
@@ -55,12 +55,12 @@ Timeline board, toolbar and task dialog, shared by Today, Default routine, Onboa
 - Normal mode, `overlay === false` (default for new tasks): never pushes. A move swaps with each task passed by half, else stops at the near edge of a newly touched task (back to its original slot if that still overlaps). A resize stops at the next task's start.
 - The dragged Overlay-off task is drawn at the pointer; the saved slot is the preview map's.
 - `overlay: true` keeps the T002 rules (side by side). Reality tasks have no field and keep T002 rules.
-- F026: tasks carry `categoryId` (null = no category). `BoardProps.categories` feeds the day overview and the Circle view; the timeline card shows no category (F034). `TaskEditModal` takes `categories` and shows a "Category" radio group of pills (3-column grid, "No category" first, each tinted with its palette colour via `resolveTaskColor`) only when given; Reality passes none.
+- F026: tasks carry `categoryId` (null = no category). `BoardProps.categories` feeds the day overview and the Circle view; the timeline card shows no category (F034). `TaskEditModal` takes `categories` and shows a "Category" radio group of wrapping pills ("No category" last, each outlined in its palette colour via `resolveTaskColor`) only when given; Reality passes none.
 - Drag and done-toggle saves don't send `overlay` (the backend keeps it when absent).
 
 ## Overnight tasks (F011)
 - A task may cross midnight (start + `durationMinutes` > 1440); `endTime` may be earlier than `startTime` (22:00 + 480 → "06:00"). Ending exactly at 24:00 is not overnight.
-- Drawn as two blocks `data-part="main"` and `data-part="wrap"` (`utils/taskSegments.ts`): both carry the full label and drag handlers; the done circle sits on `main`; drags capture the pointer on `main`.
+- Drawn as two blocks `data-part="main"` and `data-part="wrap"` (`utils/taskSegments.ts`): both carry the full label and drag handlers; the done box sits on `main`; drags capture the pointer on `main`.
 - `OVERNIGHT_TASKS_ENABLED` (off): drag, resize, Push mode, Circle and `TaskEditModal` keep a task within 24:00 unless it already crosses midnight (`utils/overnight.ts` → `mayCrossMidnight`).
 
 ## BoardNotice
@@ -68,14 +68,14 @@ Timeline board, toolbar and task dialog, shared by Today, Default routine, Onboa
 
 ## TaskEditModal (F035; rules §12, `specs/.done.F035-task-form/`)
 - A `FormDialog`: name, `TimeField` Starts/Ends, `LengthPicker` (15m 30m 45m 1h + Custom; also in the to-do dialog, where `onClear` makes it optional), `CategoryPills`, `PaletteSwatches`, "Can overlap other tasks" `Switch`. Mounted per opening; state starts from `draftTask`.
-- Times are text fields with a number keyboard (`utils/clockText.ts`: `1605` = `16:05`; Ends allows `24:00`). Changing Starts keeps the length; an end at or before the start is dropped on leaving the field (a task that may cross midnight reads it as next day). Saved as `durationMinutes`.
+- `TimeField` (F046): on touch devices (`pointer: coarse`) an invisible `type="time"` input over our 24-hour text opens the system picker (00:00 as an end = 24:00); elsewhere `TimePopupField` floats an hour and a minute column over the form (`@floating-ui/react-dom`, fixed, inside the `<dialog>`: a popup in `<body>` would be under it). `data-dialog-popup` makes `ModalDialog` ignore the click that closes it. Changing Starts keeps the length; Ends offers `24:00` and nothing at or before the start (a task that may cross midnight reads that as next day). Saved as `durationMinutes`.
 - No notes field: `draftTask.description` is sent back unchanged.
 - `tasks` (the edited board's) feed `utils/taskClash.ts` → `findClash`: a clash pales Save and explains. Skipped with the switch on, for Reality (`showOverlay={false}`) and when start, length and switch are unchanged. The server still enforces the 3-task limit.
 - No colour picked = the server assigns the next one.
 
 ## Day overview (F027)
 - `components/DayCategoryBar.tsx`: 18px bar of planned time per category (every part shows its length, free time last) + legend (2 columns on phones), then a divider. No card or title.
-- Both boards (`EditingBoard`, `RadialBoard`) render it as a sibling above the board, since every parent stacks the board in a column.
+- Both boards (`EditingBoard`, `RadialBoard`) render it as a sibling above the board, since every parent stacks the board in a column; the phone Circle puts it inside its scroll (F046).
 - Math in `utils/dayCategoryShare.ts`: planned time, not done; unknown category = No category; scale = max(24 h, planned). Colours as Analytics (`usePalette`).
 
 ## To-do blocks (F030)

@@ -2,10 +2,6 @@
   font-weight: var(--font-weight-semibold);
 }
 
-.goal::placeholder {
-  font-weight: var(--font-weight-regular);
-}
-
 .left {
   align-self: flex-end;
   font-size: var(--font-size-xs);

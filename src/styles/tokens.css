@@ -17,6 +17,7 @@
 
   /* ── Tier 1: primitives ─────────────────────────────────────────────── */
   --color-white: #FFFFFF;
+  --color-black: #000000;
 
   --color-blue-50: #DFEAFB;
   --color-blue-75: #EBF2FC;
@@ -43,25 +44,26 @@
   --color-red-700: #A32A1C;
   --color-orange-100: #FFE4D3;
   --color-orange-600: #D2420C;
+  --color-orange-700: #B83809;
   --color-green-600: #2FA66A;
   --color-green-100: #BEEFDA;
   --color-green-800: #0A6240;
   --color-orange-400: #FF7D29;
-  --color-pink-50: #FCEAEE;
-  --color-pink-500: #D94A6A;
+  --color-pink-100: #FFD0DB;
+  --color-pink-500: #D6456B;
   --color-pink-700: #B52F50;
-  --color-orange-50: #FDF0E5;
-  --color-azure-50: #E8F1FC;
+  --color-orange-200: #FFD3A8;
+  --color-azure-100: #D0E1FC;
+  --color-azure-200: #C2DDFF;
 
-  /* Category button, picked: deeper than the accent so white reads (rules §2; grey, peach, pink added the same way). */
-  --color-category-picked-green: #0C7D53;
-  --color-category-picked-orange: #B3561B;
-  --color-category-picked-blue: #1A6FD4;
-  --color-category-picked-purple: #7C5CD6;
-  --color-category-picked-slate: #5F6D83;
-  --color-category-picked-grey: #66707F;
-  --color-category-picked-peach: #9A6242;
-  --color-category-picked-pink: #B83A58;
+  /* Solid fill of each backend palette colour (application.yml `task-palette`): the accent, or a deeper shade where white needs it. */
+  --color-category-picked-green: #0C855B;
+  --color-category-picked-teal: #0C8091;
+  --color-category-picked-blue: #1D6FE2;
+  --color-category-picked-purple: #7652D8;
+  --color-category-picked-pink: #CB4266;
+  --color-category-picked-orange: #B8591E;
+  --color-category-picked-slate: #5D6B82;
   --color-category-picked-none: #566074;
 
   --color-alpha-ink-08: rgba(17, 24, 39, 0.08);
@@ -74,13 +76,13 @@
   --color-mint-300: #8FE3BD;
 
   /* Status, priority and clock hues */
-  --color-azure-600: #1A6FD4;
+  --color-azure-600: #1D6FE2;
   --color-red-50: #FCEDED;
   --color-red-500: #E5484D;
-  --color-green-50: #E3F5EE;
-  --color-green-500: #10A36B;
-  --color-purple-50: #F0ECFB;
-  --color-orange-500: #E07B39;
+  --color-green-50: #E7F6F0;
+  --color-green-500: #0D9465;
+  --color-purple-50: #F1EEFC;
+  --color-orange-500: #D46622;
   --color-ink-950: #0E131A;
 
   /* Dark theme primitives */
@@ -100,17 +102,17 @@
   --color-red-dark-300: #F2907F;
   --color-orange-dark-400: #F26A35;
   --color-orange-dark-soft: #47301F;
-  --color-pink-dark-400: #EE6F8C;
-  --color-pink-dark-soft: #392935;
-  --color-orange-dark-300: #F0954F;
-  --color-orange-dark-pale: #392F2C;
-  --color-azure-dark-400: #5B9DF0;
-  --color-azure-dark-soft: #213145;
+  --color-pink-dark-400: #F47294;
+  --color-pink-dark-soft: #362936;
+  --color-orange-dark-300: #F5954E;
+  --color-orange-dark-pale: #362E2C;
+  --color-azure-dark-400: #60A5FA;
+  --color-azure-dark-soft: #1F3046;
   --color-red-dark-400: #F0686C;
   --color-red-dark-soft: #392830;
-  --color-green-dark-400: #34C98E;
-  --color-green-dark-soft: #1B3836;
-  --color-purple-dark-soft: #2C2D45;
+  --color-green-dark-400: #36D399;
+  --color-green-dark-soft: #183635;
+  --color-purple-dark-soft: #292C45;
   --color-alpha-black-35: rgba(0, 0, 0, 0.35);
   --color-alpha-black-50: rgba(0, 0, 0, 0.5);
   --color-alpha-black-60: rgba(0, 0, 0, 0.6);
@@ -143,6 +145,8 @@
   --color-accent-soft: var(--color-blue-50);
   /* Blue text and icons, and text on --color-accent-soft */
   --color-accent-text: var(--color-blue-800);
+  /* Solid fill in the secondary colour, both themes: the picked board view */
+  --color-secondary: var(--color-orange-600);
   /* Text in the secondary colour (rules §2): the links under the sign-in forms */
   --color-secondary-text: var(--color-orange-600);
 
@@ -158,17 +162,22 @@
   --color-task-current-bg: var(--color-purple-50);
 
   --color-now: var(--color-orange-600);
+  /* Task and to-do names on a light tint (F046) */
+  --color-task-ink: var(--color-black);
   /* The tick on a light task accent; dark in both themes. */
   --color-tick-ink: var(--color-slate-800);
 
   /* Buddy, presence and to-do priority */
   --color-buddy-bg: var(--color-orange-100);
+  /* The secondary colour, deep enough to read on --color-buddy-bg. */
+  --color-buddy-text: var(--color-orange-700);
   --color-active: var(--color-green-600);
-  --color-priority-high-bg: var(--color-pink-50);
+  --color-todo-bg: var(--color-azure-100);
+  --color-priority-high-bg: var(--color-pink-100);
   --color-priority-high: var(--color-pink-500);
-  --color-priority-medium-bg: var(--color-orange-50);
+  --color-priority-medium-bg: var(--color-orange-200);
   --color-priority-medium: var(--color-orange-500);
-  --color-priority-low-bg: var(--color-azure-50);
+  --color-priority-low-bg: var(--color-azure-200);
   --color-priority-low: var(--color-azure-600);
   /* The picked part of a priority switch (white text), and the priority's name as text. */
   --color-priority-high-picked: var(--color-pink-700);
@@ -184,6 +193,7 @@
   --color-paper-ink: var(--color-slate-800);
   --color-paper-muted: var(--color-brown-600);
   --color-paper-dot: var(--color-orange-500);
+  --color-paper-date: var(--color-black);
 
   /* Analytics: praise rows and the orange bars on --color-buddy-bg */
   --color-praise-bg: var(--color-green-100);
@@ -193,6 +203,10 @@
   /* Brand artwork (logo, Buddy, default avatar): the same in both themes */
   --color-art-orange-top: #FFA033;
   --color-art-orange-bottom: #FF5A1F;
+  --color-art-buddy-top: #FF9A14;
+  --color-art-buddy-bottom: #FF5408;
+  --color-art-buddy-clear: #FF7A14;
+  --color-art-buddy-glow: #376EC5;
   --color-art-blue-top: #4A84D9;
   --color-art-blue-bottom: #2A5FB8;
   --color-art-white: #FFFFFF;
@@ -320,9 +334,12 @@
   /* Board */
   --color-now-line: var(--color-orange-dark-400);
   --color-task-current-bg: var(--color-purple-dark-soft);
+  --color-task-ink: var(--color-text-primary);
 
   /* Buddy and to-do priority */
   --color-buddy-bg: var(--color-orange-dark-soft);
+  --color-buddy-text: var(--color-orange-dark-300);
+  --color-todo-bg: var(--color-accent-soft);
   --color-priority-high-bg: var(--color-pink-dark-soft);
   --color-priority-high: var(--color-pink-dark-400);
   --color-priority-medium-bg: var(--color-orange-dark-pale);
@@ -337,6 +354,7 @@
   --color-paper: var(--color-cream-dark-900);
   --color-paper-line: var(--color-cream-dark-700);
   --color-paper-ink: var(--color-cream-dark-100);
+  --color-paper-date: var(--color-cream-dark-100);
   --color-paper-muted: var(--color-brown-dark-300);
 
   /* Analytics */

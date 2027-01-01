@@ -8,13 +8,22 @@ type DayColumnsProps = {
   partProps: (id: string | null) => { className: string; style?: CSSProperties }
 }
 
-/** One bar per day or weekday. Each bar is one image whose name says its figures. */
+/** One bar per day. Each bar is one image whose name says its figures. */
 function DayColumns({ columns, partProps }: DayColumnsProps) {
   const largest = Math.max(1, ...columns.map((column) => column.size))
+  // A month of bars is too narrow for figures below; they show on hover.
+  const isMonth = columns.length > 7
   return (
-    <div className={styles.columns}>
+    <div className={styles.columns} data-month={isMonth}>
       {columns.map((column) => (
-        <div key={column.key} className={styles.column} role="img" aria-label={column.summary} data-empty={column.size === 0}>
+        <div
+          key={column.key}
+          className={styles.column}
+          role="img"
+          aria-label={column.summary}
+          title={isMonth ? column.summary : undefined}
+          data-empty={column.size === 0}
+        >
           <div className={styles.plot}>
             <div className={styles.bar} style={column.size ? { height: `${(100 * column.size) / largest}%` } : undefined}>
               {column.parts.map((part) => {
@@ -23,7 +32,7 @@ function DayColumns({ columns, partProps }: DayColumnsProps) {
               })}
             </div>
           </div>
-          <div className={styles.text}>{column.text}</div>
+          {isMonth ? null : <div className={styles.text}>{column.text}</div>}
           <div className={styles.label}>{column.label}</div>
         </div>
       ))}

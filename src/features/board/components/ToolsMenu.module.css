@@ -55,3 +55,15 @@
     display: flex;
   }
 }
+
+@container board-toolbar (max-width: 510px) {
+  [data-has-start] .narrowOnly.narrowOnly {
+    display: flex;
+  }
+}
+
+@container board-toolbar (max-width: 640px) {
+  [data-has-start][data-has-actions] .narrowOnly.narrowOnly {
+    display: flex;
+  }
+}
