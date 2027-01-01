@@ -164,14 +164,19 @@
   .brand > svg {
     width: 36px;
     height: 36px;
+    /* A white border that follows the logo's corners: its blue hill is the bar's colour. */
+    box-shadow: 0 0 0 2px var(--color-text-on-accent);
   }
 
   .theme {
     position: static;
   }
 
+  /* The form in the middle of the room under the bar. */
   .content {
-    padding: 28px var(--space-5) var(--space-6);
+    flex: 1;
+    align-content: center;
+    padding: var(--space-6) var(--space-5);
   }
 
   .title {
