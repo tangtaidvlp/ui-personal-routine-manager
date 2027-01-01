@@ -46,8 +46,18 @@ test('to-do: add, drag to the timeline, tick, untick, undo, schedule from the pa
   await expect(page.getByText(/^Undone: Mark /)).toBeVisible()
   await undo.click()
   await expect(block).toHaveCount(0)
-  await expect(panel.getByRole('button', { name: 'Write report', exact: true, pressed: false })).toBeVisible()
+  await expect(panel.getByRole('button', { name: 'Write report', exact: true })).toBeVisible()
   await expect(panel.getByText(/Scheduled /)).toHaveCount(0)
+
+  // A click opens the to-do; finishing it is in its menu.
+  await panel.getByRole('button', { name: 'Write report', exact: true }).click()
+  await expect(page.getByRole('dialog').getByRole('textbox', { name: 'Title' })).toHaveValue('Write report')
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()
+  for (const [action, name] of [['Mark as done', 'Write report (done)'], ['Mark as not done', 'Write report']]) {
+    await panel.getByRole('button', { name: 'Options: Write report' }).click()
+    await panel.getByRole('button', { name: action }).click()
+    await expect(panel.getByRole('button', { name, exact: true })).toBeVisible()
+  }
 
   // Schedule without dragging.
   await panel.getByRole('button', { name: 'Options: Write report' }).click()

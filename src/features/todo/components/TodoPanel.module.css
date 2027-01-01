@@ -87,7 +87,7 @@
   cursor: grab;
 }
 
-.toggle {
+.edit {
   display: flex;
   flex: 1;
   align-items: center;
@@ -102,12 +102,11 @@
   font-size: var(--font-size-md);
   line-height: 20px;
   text-align: left;
-  cursor: inherit;
+  cursor: pointer;
 }
 
-.block[data-done] .toggle {
+.block[data-done] .edit {
   color: var(--color-text-secondary);
-  cursor: pointer;
 }
 
 .text {
