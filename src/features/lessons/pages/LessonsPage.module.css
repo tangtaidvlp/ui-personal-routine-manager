@@ -92,9 +92,10 @@
 
 .date {
   flex-shrink: 0;
-  min-width: 48px;
+  margin-right: 10px;
   color: var(--color-paper-date);
   font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
   line-height: 48px;
 }
 

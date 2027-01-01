@@ -1,11 +1,12 @@
 import { useRef, type ReactNode } from 'react'
 import { ChevronLeftIcon, ChevronRightIcon } from '../../../components/icons/index.ts'
+import { formatDayMonthYear } from '../../../utils/formatDayMonthYear.ts'
 import { parseDateInputValue } from '../utils/dateInput.ts'
 import styles from './DateNav.module.css'
 
 /** "Friday, 01/01/27": day/month/year. */
 const headingDate = (day: Date, weekday: 'long' | 'short') =>
-  `${day.toLocaleDateString('en-GB', { weekday })}, ${day.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' })}`
+  `${day.toLocaleDateString('en-GB', { weekday })}, ${formatDayMonthYear(day)}`
 
 type DateNavProps = {
   /** `yyyy-MM-dd` */

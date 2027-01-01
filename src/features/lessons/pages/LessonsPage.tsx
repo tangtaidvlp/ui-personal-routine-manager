@@ -3,10 +3,10 @@ import { PencilIcon } from '../../../components/icons/index.ts'
 import PageHeader from '../../../components/layout/PageHeader.tsx'
 import { useShellContext } from '../../../components/layout/shellContext.ts'
 import { ApiError } from '../../../lib/api.ts'
+import { formatDayMonthYear } from '../../../utils/formatDayMonthYear.ts'
 import { createLesson, deleteLesson, fetchLessons, updateLesson } from '../api/lessons.ts'
 import LessonForm from '../components/LessonForm.tsx'
 import type { Lesson } from '../types/lesson.ts'
-import { formatLessonDate } from '../utils/formatLessonDate.ts'
 import { DEFAULT_LESSON_LIMIT } from '../utils/lessonRules.ts'
 import styles from './LessonsPage.module.css'
 
@@ -156,7 +156,7 @@ function LessonsPage() {
                         <span className={styles.dot} aria-hidden="true" />
                         <span className="visually-hidden">Change lesson:</span>
                         <span className={styles.date}>
-                          {formatLessonDate(lesson.createdAt)}
+                          {formatDayMonthYear(new Date(lesson.createdAt))}
                         </span>
                         <span className={styles.text}>
                           {lesson.text}
