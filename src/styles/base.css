@@ -149,6 +149,15 @@ a {
   border-color: var(--color-accent-hover);
 }
 
+/* On coloured paper, where solid blue would clash: black in both themes. */
+.ui-btn-black,
+.ui-btn-black:hover:not(:disabled) {
+  border-color: var(--color-black-fill);
+  background: var(--color-black-fill);
+  color: var(--color-text-on-accent);
+  font-weight: var(--font-weight-semibold);
+}
+
 .ui-btn-ghost {
   border-color: transparent;
   background: transparent;
