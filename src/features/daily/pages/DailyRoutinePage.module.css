@@ -40,14 +40,6 @@
   flex: 1;
 }
 
-/* Open: the same look as the picked board view (F046). `:not` outranks the hover style of `.ui-btn`. */
-button.todoButton[aria-expanded='true']:not(:disabled) {
-  border-color: var(--color-secondary);
-  background: var(--color-secondary);
-  color: var(--color-text-on-accent);
-  font-weight: var(--font-weight-semibold);
-}
-
 @container day (max-width: 540px) {
   /* The buttons keep their name from `title`. */
   :global(.bvs-label) {

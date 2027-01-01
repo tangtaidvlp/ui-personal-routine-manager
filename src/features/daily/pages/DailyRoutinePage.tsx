@@ -141,18 +141,20 @@ function DailyRoutinePage() {
   const viewSwitch = <BoardViewSwitch value={boardView} onChange={setBoardView} />
   // Phones have the To-do list tab, so the tools row holds Timeline/Circle there instead.
   const todoButton = canShowTodos ? (
-    <button
-      type="button"
-      className={`ui-btn ${styles.todoButton}`}
-      title="To-do"
-      aria-label="To-do"
-      aria-expanded={showTodoPanel}
-      aria-controls={showTodoPanel ? TODO_PANEL_ID : undefined}
-      onClick={() => setTodoPanelState(showTodoPanel ? 'closed' : 'open')}
-    >
-      <ChecklistIcon size={18} />
-      <span className={styles.todoLabel}>To-do</span>
-    </button>
+    <div className="ui-segmented">
+      <button
+        type="button"
+        className={`ui-segmented-btn bvs-btn ${showTodoPanel ? 'active' : ''}`}
+        title="To-do"
+        aria-label="To-do"
+        aria-expanded={showTodoPanel}
+        aria-controls={showTodoPanel ? TODO_PANEL_ID : undefined}
+        onClick={() => setTodoPanelState(showTodoPanel ? 'closed' : 'open')}
+      >
+        <ChecklistIcon size={16} />
+        <span className={styles.todoLabel}>To-do</span>
+      </button>
+    </div>
   ) : null
 
   return (
