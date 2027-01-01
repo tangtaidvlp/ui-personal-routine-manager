@@ -22,7 +22,12 @@ function Sidebar({ user, isCollapsed, onToggleCollapsed }: SidebarProps) {
     <aside id={SIDEBAR_ID} className={isCollapsed ? 'app-sidebar is-rail' : 'app-sidebar'} aria-label="Sidebar">
       <div className="app-sidebar-top">
         <MilosLogo />
-        {isCollapsed ? null : <span className="app-brand-name">Milos</span>}
+        {isCollapsed ? null : (
+          <div className="app-brand">
+            <div className="app-brand-name">Milos</div>
+            <div className="app-brand-note">Beta version</div>
+          </div>
+        )}
         <button
           type="button"
           className="app-sidebar-toggle"

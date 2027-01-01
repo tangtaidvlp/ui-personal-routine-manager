@@ -58,11 +58,21 @@
   padding: 6px 0 10px;
 }
 
-.app-brand-name {
+.app-brand {
   flex: 1;
   min-width: 0;
+}
+
+.app-brand-name {
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
+  line-height: 20px;
+}
+
+.app-brand-note {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: 16px;
 }
 
 .app-sidebar-toggle {
