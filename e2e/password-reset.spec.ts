@@ -39,11 +39,14 @@ for (const { width, scheme } of [
 
     const passwordForm = page.getByRole('form', { name: 'New password' })
     const newPassword = passwordForm.getByLabel('New password', { exact: true })
+    const confirmation = passwordForm.getByLabel('Confirm password', { exact: true })
     await newPassword.fill('short')
+    await confirmation.fill('short')
     await passwordForm.getByRole('button', { name: 'Change password' }).click()
     await expect(passwordForm.getByRole('alert')).toContainText('at least 8 characters')
     await expectAccessible(page)
     await newPassword.fill('N3w-passw0rd!')
+    await confirmation.fill('N3w-passw0rd!')
     await passwordForm.getByRole('button', { name: 'Change password' }).click()
 
     await expect(page.getByText('Your password was changed.')).toBeVisible()

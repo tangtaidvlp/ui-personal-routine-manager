@@ -1,4 +1,4 @@
-import { useRef, useState, type ClipboardEvent, type FormEvent, type SyntheticEvent } from 'react'
+import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type SyntheticEvent } from 'react'
 import Spinner from './Spinner.tsx'
 import authStyles from '../pages/AuthPage.module.css'
 import styles from './VerifyEmailForm.module.css'
@@ -10,23 +10,38 @@ type VerifyEmailFormProps = {
   textBefore: string
   textAfter?: string
   sentMessage: string
+  /** True when a code went out just before this step opened: a new one must wait. */
+  isCodeJustSent: boolean
   onVerify: (code: string) => Promise<void>
   onSendCode: () => Promise<void>
   onBack: () => void
 }
 
 const CODE_LENGTH = 6
+/** The server sends one code a minute (`EmailedCodeRules`). */
+const RESEND_WAIT_MS = 60_000
 
 const toCode = (text: string) => text.replace(/\D/g, '').slice(0, CODE_LENGTH)
 
 /** The emailed-code step of email verification (F043) and password reset (F047). */
-function VerifyEmailForm({ name, email, textBefore, textAfter, sentMessage, onVerify, onSendCode, onBack }: VerifyEmailFormProps) {
+function VerifyEmailForm({ name, email, textBefore, textAfter, sentMessage, isCodeJustSent, onVerify, onSendCode, onBack }: VerifyEmailFormProps) {
   const [code, setCode] = useState('')
   const [pendingAction, setPendingAction] = useState<'verify' | 'send' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [hasSentNewCode, setHasSentNewCode] = useState(false)
+  const [resendAt, setResendAt] = useState(() => (isCodeJustSent ? Date.now() + RESEND_WAIT_MS : 0))
+  const [now, setNow] = useState(() => Date.now())
+  const resendSeconds = Math.max(0, Math.ceil((resendAt - now) / 1000))
+  const isWaiting = resendSeconds > 0
   const codeInput = useRef<HTMLInputElement>(null)
   const isBusy = pendingAction !== null
+
+  // Reads the clock instead of counting ticks: a phone pauses timers while the user is in the mail app.
+  useEffect(() => {
+    if (!isWaiting) return
+    const timer = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [isWaiting])
 
   const run = async (action: 'verify' | 'send', request: () => Promise<void>) => {
     setPendingAction(action)
@@ -64,6 +79,8 @@ function VerifyEmailForm({ name, email, textBefore, textAfter, sentMessage, onVe
       await onSendCode()
       setCode('')
       setHasSentNewCode(true)
+      setNow(Date.now())
+      setResendAt(Date.now() + RESEND_WAIT_MS)
     })
 
   // A paste is the whole code: it replaces what is there instead of adding to it.
@@ -128,12 +145,14 @@ function VerifyEmailForm({ name, email, textBefore, textAfter, sentMessage, onVe
       </button>
       <p className={authStyles.line}>
         Didn't get it?{' '}
-        <button type="button" className={authStyles.link} onClick={handleSendCode} disabled={isBusy}>
+        <button type="button" className={authStyles.link} onClick={handleSendCode} disabled={isBusy || isWaiting}>
           {pendingAction === 'send' ? (
             <>
               <Spinner />
               Sending...
             </>
+          ) : isWaiting ? (
+            `Send a new code (${resendSeconds}s)`
           ) : (
             'Send a new code'
           )}

@@ -39,8 +39,10 @@ test('an unverified sign-in opens the code step, where the first code still work
   await expect(page).toHaveURL(/#\/onboarding/)
 })
 
-test('a new code right after sign-up is refused with a wait message', async ({ page }) => {
+test('a new code can be asked for a minute after sign-up', async ({ page }) => {
+  await page.clock.install()
   await signUp(page, newTestUser())
-  await codeForm(page).getByRole('button', { name: 'Send a new code' }).click()
-  await expect(codeForm(page).getByRole('alert')).toContainText(/wait|minute/i)
+  await expect(codeForm(page).getByRole('button', { name: /^Send a new code \(\d+s\)$/ })).toBeDisabled()
+  await page.clock.fastForward('01:01')
+  await expect(codeForm(page).getByRole('button', { name: 'Send a new code', exact: true })).toBeEnabled()
 })

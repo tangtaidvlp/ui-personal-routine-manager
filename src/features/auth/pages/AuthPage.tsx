@@ -140,6 +140,7 @@ function AuthPage({ onSignIn, onSignUp, onVerifyEmail, onSendCode }: AuthPagePro
                 textBefore={verification.isCodeJustSent ? 'We sent a 6-digit code to ' : 'Enter the 6-digit code we sent to '}
                 textAfter={verification.isCodeJustSent ? undefined : ', or ask for a new one.'}
                 sentMessage="We sent a new code."
+                isCodeJustSent={verification.isCodeJustSent}
                 onVerify={(code) => onVerifyEmail(verification.email, verification.password, code)}
                 onSendCode={() => onSendCode(verification.email, verification.password)}
                 onBack={() => setVerification(null)}

@@ -10,3 +10,9 @@ export function checkCredentials(email: string, password: string): string | null
   if (!password) return 'Enter your password.'
   return null
 }
+
+/** Same for a new password typed twice; its length is the server's rule. */
+export function checkNewPassword(password: string, confirmation: string): string | null {
+  if (!password) return 'Enter your password.'
+  return password === confirmation ? null : "The passwords don't match."
+}

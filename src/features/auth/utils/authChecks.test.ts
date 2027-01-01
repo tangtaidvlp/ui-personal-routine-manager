@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkCredentials, checkEmail } from './authChecks.ts'
+import { checkCredentials, checkEmail, checkNewPassword } from './authChecks.ts'
 
 describe('checkEmail', () => {
   it('asks for an email or accepts it', () => {
@@ -23,5 +23,14 @@ describe('checkCredentials', () => {
 
   it('accepts a padded email and any non-empty password', () => {
     expect(checkCredentials(' ann@host.com ', ' ')).toBeNull()
+  })
+})
+
+describe('checkNewPassword', () => {
+  it('asks for a password and for the same one twice', () => {
+    expect(checkNewPassword('', '')).toBe('Enter your password.')
+    expect(checkNewPassword('new-pass-1', '')).toBe("The passwords don't match.")
+    expect(checkNewPassword('new-pass-1', 'New-pass-1')).toBe("The passwords don't match.")
+    expect(checkNewPassword('new-pass-1', 'new-pass-1')).toBeNull()
   })
 })

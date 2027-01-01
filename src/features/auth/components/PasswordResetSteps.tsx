@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { changeForgottenPassword, checkPasswordResetCode, requestPasswordReset } from '../api/auth.ts'
-import { checkCredentials, checkEmail } from '../utils/authChecks.ts'
+import { checkEmail, checkNewPassword } from '../utils/authChecks.ts'
 import AuthField from './AuthField.tsx'
 import Spinner from './Spinner.tsx'
 import VerifyEmailForm from './VerifyEmailForm.tsx'
@@ -18,6 +18,7 @@ function PasswordResetSteps({ initialEmail, onBack, onChanged }: PasswordResetSt
   const [email, setEmail] = useState(initialEmail)
   const [resetKey, setResetKey] = useState('')
   const [password, setPassword] = useState('')
+  const [confirmation, setConfirmation] = useState('')
   const [isBusy, setIsBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -44,7 +45,7 @@ function PasswordResetSteps({ initialEmail, onBack, onChanged }: PasswordResetSt
 
   const handlePassword = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    void submit(checkCredentials(email, password), async () => {
+    void submit(checkNewPassword(password, confirmation), async () => {
       await changeForgottenPassword(email.trim(), resetKey, password)
       onChanged(email.trim())
     })
@@ -57,8 +58,9 @@ function PasswordResetSteps({ initialEmail, onBack, onChanged }: PasswordResetSt
         email={email.trim()}
         textBefore="If "
         textAfter=" has an account, we sent it a 6-digit code. It works for 5 minutes."
-        // The server sends at most one a minute and doesn't say when it skipped one.
-        sentMessage="A new code is on its way. You can get one a minute."
+        // The server doesn't say when the day's limit is reached: that would show the account exists.
+        sentMessage="If you can still get a code today, it's on its way."
+        isCodeJustSent
         onVerify={async (code) => {
           const { resetKey: key } = await checkPasswordResetCode(email.trim(), code)
           setResetKey(key)
@@ -98,20 +100,35 @@ function PasswordResetSteps({ initialEmail, onBack, onChanged }: PasswordResetSt
           }}
         />
       ) : (
-        <AuthField
-          label="New password"
-          type="password"
-          name="password"
-          autoComplete="new-password"
-          required
-          autoFocus
-          disabled={isBusy}
-          value={password}
-          onChange={(event) => {
-            setPassword(event.target.value)
-            setError(null)
-          }}
-        />
+        <div className={authStyles.fields}>
+          <AuthField
+            label="New password"
+            type="password"
+            name="password"
+            autoComplete="new-password"
+            required
+            autoFocus
+            disabled={isBusy}
+            value={password}
+            onChange={(event) => {
+              setPassword(event.target.value)
+              setError(null)
+            }}
+          />
+          <AuthField
+            label="Confirm password"
+            type="password"
+            name="confirmation"
+            autoComplete="new-password"
+            required
+            disabled={isBusy}
+            value={confirmation}
+            onChange={(event) => {
+              setConfirmation(event.target.value)
+              setError(null)
+            }}
+          />
+        </div>
       )}
       {error && (
         <p className={authStyles.error} role="alert">

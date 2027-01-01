@@ -18,7 +18,7 @@ paths:
 
 ## Journeys
 - `accessibility` (F042): axe (WCAG 2.2 A/AA) on every signed-in page and its menus, forms and Buddy card at 1440/390 px in both themes, one user per size and theme. Only the usage bar (`[data-usage-bar]`, white hours) is excluded.
-- `email-verification` (F043): wrong code; unverified sign-in opens the code step and the first code works; a new code within a minute is refused.
+- `email-verification` (F043): wrong code; unverified sign-in opens the code step and the first code works; "Send a new code" counts down a minute first.
 - `password-reset` (F047): email, code, new password, sign in with it, other device signed out; unknown email looks the same; axe and no sideways scroll on every step at 1440/320 px.
 - `sign-in-onboarding` (F041, F045): failed sign-in, sign-up, email code step, the three setup steps (dimmed parts out of reach, first-task card, step back, phone Schedule | Buddy switch), "Let's go"; axe on every step at 1440/390 px in both themes; sign-in screens and setup steps fit 320px.
 - `personal-target` (page is "Personal Setting"): add/edit/limit/delete goals; Buddy tone; Buddy chat kept after reload; Buddy refuses an unrealistic goal and its suggestion saves; F021 "What Buddy noticed" empty state (on Analytics since F025); F026 category added, used on a task, deleted.
