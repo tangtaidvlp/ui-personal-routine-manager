@@ -48,11 +48,12 @@
   --color-green-100: #BEEFDA;
   --color-green-800: #0A6240;
   --color-orange-400: #FF7D29;
-  --color-pink-50: #FCECEF;
+  --color-pink-100: #FFD0DB;
   --color-pink-500: #D6456B;
   --color-pink-700: #B52F50;
-  --color-orange-50: #FDF0E7;
-  --color-azure-50: #E9F1FD;
+  --color-orange-200: #FFD3A8;
+  --color-azure-100: #D0E1FC;
+  --color-azure-200: #C2DDFF;
 
   /* Solid fill of each backend palette colour (application.yml `task-palette`): the accent, or a deeper shade where white needs it. */
   --color-category-picked-green: #0C855B;
@@ -168,11 +169,12 @@
   /* Buddy, presence and to-do priority */
   --color-buddy-bg: var(--color-orange-100);
   --color-active: var(--color-green-600);
-  --color-priority-high-bg: var(--color-pink-50);
+  --color-todo-bg: var(--color-azure-100);
+  --color-priority-high-bg: var(--color-pink-100);
   --color-priority-high: var(--color-pink-500);
-  --color-priority-medium-bg: var(--color-orange-50);
+  --color-priority-medium-bg: var(--color-orange-200);
   --color-priority-medium: var(--color-orange-500);
-  --color-priority-low-bg: var(--color-azure-50);
+  --color-priority-low-bg: var(--color-azure-200);
   --color-priority-low: var(--color-azure-600);
   /* The picked part of a priority switch (white text), and the priority's name as text. */
   --color-priority-high-picked: var(--color-pink-700);
@@ -333,6 +335,7 @@
 
   /* Buddy and to-do priority */
   --color-buddy-bg: var(--color-orange-dark-soft);
+  --color-todo-bg: var(--color-accent-soft);
   --color-priority-high-bg: var(--color-pink-dark-soft);
   --color-priority-high: var(--color-pink-dark-400);
   --color-priority-medium-bg: var(--color-orange-dark-pale);
