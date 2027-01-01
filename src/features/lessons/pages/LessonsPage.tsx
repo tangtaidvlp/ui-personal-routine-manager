@@ -180,7 +180,7 @@ function LessonsPage() {
         </div>
 
         {isReady && !isAtLimit ? (
-          <button type="button" id={WRITE_BUTTON_ID} className={styles.write} onClick={() => setEditing('new')} aria-label="Write a lesson">
+          <button type="button" id={WRITE_BUTTON_ID} className={`ui-btn ui-btn-primary ${styles.write}`} onClick={() => setEditing('new')} aria-label="Write a lesson">
             <PencilIcon size={17} />
             Write
           </button>
