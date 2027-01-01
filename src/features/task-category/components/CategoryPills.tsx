@@ -17,8 +17,7 @@ function CategoryPills({ categories, value, onChange }: CategoryPillsProps) {
   const { palette } = usePalette()
   const options = [
     ...categories.map(({ id, name, color }) => ({ id, name, colors: resolveTaskColor(color, palette) })),
-    // Grey, with a deep shade of its own.
-    { id: '', name: 'No category', colors: { ...resolveTaskColor('grey', palette), '--task-solid': 'var(--color-category-picked-none)' } },
+    { id: '', name: 'No category', colors: {} },
   ]
 
   return (

@@ -48,21 +48,20 @@
   --color-green-100: #BEEFDA;
   --color-green-800: #0A6240;
   --color-orange-400: #FF7D29;
-  --color-pink-50: #FCEAEE;
-  --color-pink-500: #D94A6A;
+  --color-pink-50: #FCECEF;
+  --color-pink-500: #D6456B;
   --color-pink-700: #B52F50;
-  --color-orange-50: #FDF0E5;
-  --color-azure-50: #E8F1FC;
+  --color-orange-50: #FDF0E7;
+  --color-azure-50: #E9F1FD;
 
-  /* Category button, picked: deeper than the accent so white reads (rules §2; grey, peach, pink added the same way). */
-  --color-category-picked-green: #0C7D53;
-  --color-category-picked-orange: #B3561B;
-  --color-category-picked-blue: #1A6FD4;
-  --color-category-picked-purple: #7C5CD6;
-  --color-category-picked-slate: #5F6D83;
-  --color-category-picked-grey: #66707F;
-  --color-category-picked-peach: #9A6242;
-  --color-category-picked-pink: #B83A58;
+  /* Solid fill of each backend palette colour (application.yml `task-palette`): the accent, or a deeper shade where white needs it. */
+  --color-category-picked-green: #0C855B;
+  --color-category-picked-teal: #0C8091;
+  --color-category-picked-blue: #1D6FE2;
+  --color-category-picked-purple: #7652D8;
+  --color-category-picked-pink: #CB4266;
+  --color-category-picked-orange: #B8591E;
+  --color-category-picked-slate: #5D6B82;
   --color-category-picked-none: #566074;
 
   --color-alpha-ink-08: rgba(17, 24, 39, 0.08);
@@ -75,13 +74,13 @@
   --color-mint-300: #8FE3BD;
 
   /* Status, priority and clock hues */
-  --color-azure-600: #1A6FD4;
+  --color-azure-600: #1D6FE2;
   --color-red-50: #FCEDED;
   --color-red-500: #E5484D;
-  --color-green-50: #E3F5EE;
-  --color-green-500: #10A36B;
-  --color-purple-50: #F0ECFB;
-  --color-orange-500: #E07B39;
+  --color-green-50: #E7F6F0;
+  --color-green-500: #0D9465;
+  --color-purple-50: #F1EEFC;
+  --color-orange-500: #D46622;
   --color-ink-950: #0E131A;
 
   /* Dark theme primitives */
@@ -101,17 +100,17 @@
   --color-red-dark-300: #F2907F;
   --color-orange-dark-400: #F26A35;
   --color-orange-dark-soft: #47301F;
-  --color-pink-dark-400: #EE6F8C;
-  --color-pink-dark-soft: #392935;
-  --color-orange-dark-300: #F0954F;
-  --color-orange-dark-pale: #392F2C;
-  --color-azure-dark-400: #5B9DF0;
-  --color-azure-dark-soft: #213145;
+  --color-pink-dark-400: #F47294;
+  --color-pink-dark-soft: #362936;
+  --color-orange-dark-300: #F5954E;
+  --color-orange-dark-pale: #362E2C;
+  --color-azure-dark-400: #60A5FA;
+  --color-azure-dark-soft: #1F3046;
   --color-red-dark-400: #F0686C;
   --color-red-dark-soft: #392830;
-  --color-green-dark-400: #34C98E;
-  --color-green-dark-soft: #1B3836;
-  --color-purple-dark-soft: #2C2D45;
+  --color-green-dark-400: #36D399;
+  --color-green-dark-soft: #183635;
+  --color-purple-dark-soft: #292C45;
   --color-alpha-black-35: rgba(0, 0, 0, 0.35);
   --color-alpha-black-50: rgba(0, 0, 0, 0.5);
   --color-alpha-black-60: rgba(0, 0, 0, 0.6);

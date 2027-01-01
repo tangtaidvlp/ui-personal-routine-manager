@@ -58,7 +58,7 @@ const AA_PAIRS: [string, string][] = [
   // The Write button.
   ['--color-bg-surface', '--color-text-primary'],
   // Picked category buttons.
-  ...['green', 'orange', 'blue', 'purple', 'slate', 'grey', 'peach', 'pink', 'none'].map(
+  ...['green', 'teal', 'blue', 'purple', 'pink', 'orange', 'slate', 'none'].map(
     (id): [string, string] => ['--color-text-on-accent', `--color-category-picked-${id}`],
   ),
   // To-do blocks and the priority switch (F037).
