@@ -1,6 +1,6 @@
 import { autoUpdate, flip, offset, shift, useFloating } from '@floating-ui/react-dom'
-import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
-import { formatClock } from '../utils/clockText.ts'
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
+import { formatClock, MINUTES_PER_DAY } from '../utils/clockText.ts'
 import type { TimeFieldProps } from './TimeField.tsx'
 import styles from './TimeField.module.css'
 
@@ -17,6 +17,7 @@ type ClockColumnProps = {
 }
 
 function ClockColumn({ legend, options, value, hasInitialFocus = false, isDisabled, onPick, onOptionClick }: ClockColumnProps) {
+  const group = useId()
   const listRef = useRef<HTMLDivElement>(null)
   const isPlacedRef = useRef(false)
 
@@ -38,7 +39,7 @@ function ClockColumn({ legend, options, value, hasInitialFocus = false, isDisabl
       <div ref={listRef} className={styles.options}>
         {options.map((option) => (
           <label key={option} className={styles.option}>
-            <input type="radio" className={styles.optionInput} checked={option === value} disabled={isDisabled(option)} onChange={() => onPick(option)} onClick={onOptionClick} />
+            <input type="radio" name={group} className={styles.optionInput} checked={option === value} disabled={isDisabled(option)} onChange={() => onPick(option)} onClick={onOptionClick} />
             <span>{String(option).padStart(2, '0')}</span>
           </label>
         ))}
@@ -61,7 +62,7 @@ function TimePopupField({ label, value, min = 0, allowsMidnightEnd = false, onCh
 
   const time = formatClock(value)
   const [hour, minute] = time.split(':').map(Number)
-  const last = allowsMidnightEnd ? 1440 : 1439
+  const last = allowsMidnightEnd ? MINUTES_PER_DAY : MINUTES_PER_DAY - 1
   const hours = Array.from({ length: allowsMidnightEnd ? 25 : 24 }, (_, option) => option)
   const pick = (minutes: number) => onChange(Math.min(Math.max(minutes, min), last))
 

@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { useMediaQuery } from '../../../hooks/useMediaQuery.ts'
-import { formatClock, parseClock } from '../utils/clockText.ts'
+import { formatClock, MINUTES_PER_DAY, parseClock } from '../utils/clockText.ts'
 import TimePopupField from './TimePopupField.tsx'
 import styles from './TimeField.module.css'
 
 const TOUCH_QUERY = '(pointer: coarse)'
-const MINUTES_PER_DAY = 1440
 
 export type TimeFieldProps = {
   label: string
