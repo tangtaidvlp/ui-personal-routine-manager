@@ -1,95 +1,56 @@
-import { useEffect, useRef, type Ref } from 'react'
-import { formatClock } from '../utils/clockText.ts'
+import { useState } from 'react'
+import { useMediaQuery } from '../../../hooks/useMediaQuery.ts'
+import { formatClock, parseClock } from '../utils/clockText.ts'
+import TimePopupField from './TimePopupField.tsx'
 import styles from './TimeField.module.css'
 
-const MINUTES = Array.from({ length: 60 }, (_, minute) => minute)
+const TOUCH_QUERY = '(pointer: coarse)'
+const MINUTES_PER_DAY = 1440
 
-type ClockColumnProps = {
-  legend: string
-  options: number[]
-  value: number
-  isDisabled: (option: number) => boolean
-  onPick: (option: number) => void
-}
-
-function ClockColumn({ legend, options, value, isDisabled, onPick }: ClockColumnProps) {
-  const listRef = useRef<HTMLDivElement>(null)
-
-  // Scrolls only this list: scrollIntoView would move the dialog too.
-  useEffect(() => {
-    const list = listRef.current
-    const picked = list?.querySelector('input:checked')?.parentElement
-    if (!list || !picked) return
-    const isVisible = picked.offsetTop >= list.scrollTop && picked.offsetTop + picked.offsetHeight <= list.scrollTop + list.clientHeight
-    if (!isVisible) list.scrollTop = picked.offsetTop - (list.clientHeight - picked.offsetHeight) / 2
-  }, [value])
-
-  return (
-    <fieldset className={styles.column}>
-      <legend className={styles.legend}>{legend}</legend>
-      <div ref={listRef} className={styles.options}>
-        {options.map((option) => (
-          <label key={option} className={styles.option}>
-            <input type="radio" className={styles.optionInput} checked={option === value} disabled={isDisabled(option)} onChange={() => onPick(option)} />
-            <span>{String(option).padStart(2, '0')}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  )
-}
-
-type TimeFieldProps = {
-  /** Shown inside the field; with the time it is the button's name. */
+export type TimeFieldProps = {
   label: string
   /** Minutes from 00:00; past 1440 is the next day. */
   value: number
   /** The earliest time that can be picked. */
   min?: number
   allowsMidnightEnd?: boolean
-  isOpen: boolean
-  onToggle: () => void
   onChange: (minutes: number) => void
-  buttonRef?: Ref<HTMLButtonElement>
 }
 
-/** A 24-hour time picker: the field opens an hour and a minute column. Its parent is a grid; the columns take a full row. */
-function TimeField({ label, value, min = 0, allowsMidnightEnd = false, isOpen, onToggle, onChange, buttonRef }: TimeFieldProps) {
-  const time = formatClock(value)
-  const [hour, minute] = time.split(':').map(Number)
-  const last = allowsMidnightEnd ? 1440 : 1439
-  const hours = Array.from({ length: allowsMidnightEnd ? 25 : 24 }, (_, option) => option)
-  const pick = (minutes: number) => onChange(Math.min(Math.max(minutes, min), last))
+/** A 24-hour time: the system's own picker on touch devices, a floating one elsewhere (F046). */
+function TimeField(props: TimeFieldProps) {
+  const isTouch = useMediaQuery(TOUCH_QUERY)
+  return isTouch ? <SystemTimeField {...props} /> : <TimePopupField {...props} />
+}
+
+/** An invisible native input over our own text, which stays 24-hour whatever the device's language. */
+function SystemTimeField({ label, value, min = 0, allowsMidnightEnd = false, onChange }: TimeFieldProps) {
+  // Kept while picking: the iOS wheel reports every time it passes, also ones that can't be used.
+  const [draft, setDraft] = useState<string | null>(null)
+
+  const handleChange = (text: string) => {
+    setDraft(text)
+    const picked = parseClock(text)
+    if (picked === null) return
+    // System pickers have no 24:00: midnight as an end is the end of the day.
+    const minutes = allowsMidnightEnd && picked === 0 ? MINUTES_PER_DAY : picked
+    if (minutes >= min) onChange(minutes)
+  }
 
   return (
-    <>
-      <button
-        ref={buttonRef}
-        type="button"
-        className={styles.field}
-        aria-expanded={isOpen}
-        onClick={(event) => {
-          // Safari doesn't focus a tapped button, so the phone keyboard would stay over the columns.
-          event.currentTarget.focus()
-          onToggle()
-        }}
-      >
-        <span className={styles.label}>{label}</span>{' '}
-        <span className={styles.time}>{time}</span>
-      </button>
-      {isOpen ? (
-        <div role="group" aria-label={label} className={styles.picker}>
-          <ClockColumn legend="Hour" options={hours} value={hour} isDisabled={(option) => option * 60 + 59 < min} onPick={(option) => pick(option * 60 + minute)} />
-          <ClockColumn
-            legend="Minute"
-            options={MINUTES}
-            value={minute}
-            isDisabled={(option) => hour * 60 + option < min || hour * 60 + option > last}
-            onPick={(option) => pick(hour * 60 + option)}
-          />
-        </div>
-      ) : null}
-    </>
+    <label className={styles.field}>
+      <span className={styles.label}>{label}</span>
+      <span className={styles.time} aria-hidden="true">
+        {formatClock(value)}
+      </span>
+      <input
+        type="time"
+        className={styles.systemInput}
+        value={draft ?? formatClock(value % MINUTES_PER_DAY)}
+        onChange={(event) => handleChange(event.target.value)}
+        onBlur={() => setDraft(null)}
+      />
+    </label>
   )
 }
 

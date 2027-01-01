@@ -64,6 +64,8 @@ for (const scheme of ['light', 'dark'] as const) {
       await expectAccessible(page, 'task form')
       await page.getByRole('button', { name: /^Ends / }).click()
       await expectAccessible(page, 'task form, time picker')
+      // The first Escape closes the time picker.
+      await page.keyboard.press('Escape')
       await page.keyboard.press('Escape')
       await page.getByRole('button', { name: 'Circle', exact: true }).click()
       await expectAccessible(page, 'today circle')

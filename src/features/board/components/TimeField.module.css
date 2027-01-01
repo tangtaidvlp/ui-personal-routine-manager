@@ -1,8 +1,15 @@
-button.field {
+.wrapper {
+  min-width: 0;
+}
+
+.field {
+  position: relative;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
+  width: 100%;
   min-width: 0;
   height: 48px;
   padding: 0 14px;
@@ -13,7 +20,8 @@ button.field {
   cursor: pointer;
 }
 
-button.field[aria-expanded='true'] {
+.field[aria-expanded='true'],
+.field:focus-within {
   border-color: var(--color-accent);
 }
 
@@ -29,16 +37,32 @@ button.field[aria-expanded='true'] {
   font-variant-numeric: tabular-nums;
 }
 
-/* Under both fields when two share a row. */
-.picker {
+/* Covers the field, so a tap anywhere opens the system picker. */
+.field .systemInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Fixed (Floating UI), so the dialog's scroll box doesn't cut it off. */
+.popup {
+  z-index: 1;
   display: grid;
-  order: 1;
-  grid-column: 1 / -1;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
-  padding: var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  grid-template-columns: repeat(2, 72px);
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-3) var(--space-2);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-lg);
 }
 
 .column {
@@ -52,16 +76,20 @@ button.field[aria-expanded='true'] {
   width: 100%;
   padding: 0 0 var(--space-1);
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
   text-align: center;
 }
 
-/* Four and a half rows: the cut one shows that there is more. */
+/* Faded ends show that there is more; the padding lets the first and last rows reach the middle. */
 .options {
   position: relative;
-  height: 180px;
+  box-sizing: border-box;
+  height: 216px;
+  padding: 90px 0;
+  mask-image: linear-gradient(transparent, black 36px, black calc(100% - 36px), transparent);
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: none;
 }
 
 .option {
@@ -69,7 +97,7 @@ button.field[aria-expanded='true'] {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 40px;
+  height: 36px;
   border-radius: var(--radius-xs);
   color: var(--color-text-primary);
   font-size: var(--font-size-base);
@@ -113,7 +141,7 @@ button.field[aria-expanded='true'] {
 
 /* The narrowest phones: keep all of "16:05" readable beside its label. */
 @media (max-width: 360px) {
-  button.field {
+  .field {
     gap: var(--space-1);
     padding: 0 var(--space-2);
   }

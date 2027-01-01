@@ -68,7 +68,7 @@ Timeline board, toolbar and task dialog, shared by Today, Default routine, Onboa
 
 ## TaskEditModal (F035; rules §12, `specs/.done.F035-task-form/`)
 - A `FormDialog`: name, `TimeField` Starts/Ends, `LengthPicker` (15m 30m 45m 1h + Custom; also in the to-do dialog, where `onClear` makes it optional), `CategoryPills`, `PaletteSwatches`, "Can overlap other tasks" `Switch`. Mounted per opening; state starts from `draftTask`.
-- `TimeField` is a button that opens an hour and a minute column under the row, one field at a time (F046; native `type="time"` can show AM/PM, has no 24:00 and no popup in desktop Safari). Changing Starts keeps the length; Ends offers `24:00` and nothing at or before the start (a task that may cross midnight reads that as next day). Saved as `durationMinutes`.
+- `TimeField` (F046): on touch devices (`pointer: coarse`) an invisible `type="time"` input over our 24-hour text opens the system picker (00:00 as an end = 24:00); elsewhere `TimePopupField` floats an hour and a minute column over the form (`@floating-ui/react-dom`, fixed, inside the `<dialog>`: a popup in `<body>` would be under it). `data-dialog-popup` makes `ModalDialog` ignore the click that closes it. Changing Starts keeps the length; Ends offers `24:00` and nothing at or before the start (a task that may cross midnight reads that as next day). Saved as `durationMinutes`.
 - No notes field: `draftTask.description` is sent back unchanged.
 - `tasks` (the edited board's) feed `utils/taskClash.ts` → `findClash`: a clash pales Save and explains. Skipped with the switch on, for Reality (`showOverlay={false}`) and when start, length and switch are unchanged. The server still enforces the 3-task limit.
 - No colour picked = the server assigns the next one.

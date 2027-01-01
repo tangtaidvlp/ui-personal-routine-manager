@@ -66,12 +66,11 @@ function TaskForm({ mode, draftTask, tasks = [], onClose, onSubmitTask, onSaved,
   const [color, setColor] = useState(draftTask.color ?? null)
   const [overlay, setOverlay] = useState(draftTask.overlay ?? false)
   const [categoryId, setCategoryId] = useState(draftTask.categoryId ?? '')
-  const [openTime, setOpenTime] = useState<'start' | 'end' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const nameRef = useRef<HTMLInputElement>(null)
-  const startRef = useRef<HTMLButtonElement>(null)
+  const timesRef = useRef<HTMLDivElement>(null)
   const problemRef = useRef<HTMLParagraphElement>(null)
   const overlayId = useId()
   const { palette } = usePalette()
@@ -92,8 +91,6 @@ function TaskForm({ mode, draftTask, tasks = [], onClose, onSubmitTask, onSaved,
   const hasValidLength = duration >= 1 && duration <= MINUTES_PER_DAY
   const canSave = Boolean(name.trim()) && hasValidLength && !timeProblem
 
-  const toggleTime = (time: 'start' | 'end') => setOpenTime(openTime === time ? null : time)
-
   const changeEnd = (minutes: number) => {
     if (minutes > start) setDuration(minutes - start)
     else if (canCross && minutes < start) setDuration(minutes - start + MINUTES_PER_DAY)
@@ -107,7 +104,7 @@ function TaskForm({ mode, draftTask, tasks = [], onClose, onSubmitTask, onSaved,
       return
     }
     if (!canSave) {
-      startRef.current?.focus()
+      timesRef.current?.querySelector<HTMLElement>('button, input')?.focus()
       problemRef.current?.scrollIntoView?.({ block: 'nearest' })
       return
     }
@@ -173,17 +170,9 @@ function TaskForm({ mode, draftTask, tasks = [], onClose, onSubmitTask, onSaved,
               setError(null)
             }}
           />
-          <div className={styles.times}>
-            <TimeField label="Starts" value={start} isOpen={openTime === 'start'} onToggle={() => toggleTime('start')} onChange={setStart} buttonRef={startRef} />
-            <TimeField
-              label="Ends"
-              value={end}
-              min={canCross ? undefined : start + 1}
-              allowsMidnightEnd
-              isOpen={openTime === 'end'}
-              onToggle={() => toggleTime('end')}
-              onChange={changeEnd}
-            />
+          <div ref={timesRef} className={styles.times}>
+            <TimeField label="Starts" value={start} onChange={setStart} />
+            <TimeField label="Ends" value={end} min={canCross ? undefined : start + 1} allowsMidnightEnd onChange={changeEnd} />
           </div>
           <LengthPicker value={duration} onChange={setDuration} />
           {canCross && end > MINUTES_PER_DAY ? <p className={styles.nextDay}>{endsLabel(formatClock(start), duration)}</p> : null}

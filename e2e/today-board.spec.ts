@@ -490,6 +490,16 @@ test('task form: overlap refused until allowed, custom length, notes kept', asyn
 
   await openAddTask(board)
   await dialog.getByRole('textbox', { name: 'Task name' }).fill('Call')
+  // The time popup floats: the dialog keeps its size, and a click outside or Escape closes only the popup.
+  const size = await dialog.boundingBox()
+  for (const dismiss of [() => page.mouse.click(5, 5), () => page.keyboard.press('Escape')]) {
+    await dialog.getByRole('button', { name: /^Ends / }).click()
+    await expect(dialog.getByRole('group', { name: 'Hour' })).toBeInViewport({ ratio: 1 })
+    expect(await dialog.boundingBox()).toEqual(size)
+    await dismiss()
+    await expect(dialog.getByRole('group', { name: 'Hour' })).toBeHidden()
+    await expect(dialog).toBeVisible()
+  }
   await setTime(dialog, 'Starts', '10:00')
   await expect(dialog.getByRole('status')).toContainText('This runs into Focus, 09:00 to 10:30.')
   await expect(save).toHaveAttribute('aria-disabled', 'true')
@@ -523,6 +533,9 @@ test.describe('task form on a phone', () => {
     expect(card.y + card.height).toBeLessThanOrEqual(844)
     await expect(dialog.getByRole('switch', { name: 'Can overlap other tasks' })).toBeInViewport({ ratio: 1 })
     await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeHidden()
+
+    // The phone's own time picker.
+    await expect(dialog.getByLabel('Starts')).toHaveAttribute('type', 'time')
 
     await page.mouse.click(5, 5)
     await expect(name).not.toBeFocused()

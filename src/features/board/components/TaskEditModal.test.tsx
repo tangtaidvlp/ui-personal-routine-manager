@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../../lib/api.ts'
 import TaskEditModal, { type TaskEditModalProps, type TaskFormValue } from './TaskEditModal.tsx'
 
@@ -49,6 +49,8 @@ async function pickTime(user: ReturnType<typeof userEvent.setup>, name: string, 
 }
 
 describe('TaskEditModal', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
   it('opens on a slot with the name focused and saves on Enter', async () => {
     const { user, onSubmitTask } = renderForm()
     expect(field('Task name')).toHaveFocus()
@@ -72,13 +74,42 @@ describe('TaskEditModal', () => {
     const { user } = renderForm()
     await pickTime(user, 'Ends', '17', '35')
     expect(screen.getByRole('button', { name: 'Custom length, 1h 30m' })).toHaveAttribute('aria-pressed', 'true')
-    expect(option('Hour', '15')).toBeDisabled()
     await pickTime(user, 'Starts', '16', '50')
+    await pickTime(user, 'Ends', '18', '20')
     await user.click(timeButton('Ends'))
-    await user.click(option('Minute', '20'))
+    expect(option('Hour', '15')).toBeDisabled()
     await user.click(option('Hour', '16'))
     expect(timeButton('Ends')).toHaveAccessibleName('Ends 16:51')
     expect(option('Minute', '50')).toBeDisabled()
+  })
+
+  it('closes the time popup, not the dialog, on a picked minute, Escape and Enter', async () => {
+    const { user, onClose, onSubmitTask } = renderForm({ ...emptySlot, name: 'Walk' })
+    await pickTime(user, 'Starts', '16', '10')
+    expect(screen.queryByRole('group', { name: 'Hour' })).not.toBeInTheDocument()
+    expect(timeButton('Starts')).toHaveFocus()
+    for (const key of ['{Escape}', '{Enter}']) {
+      await user.click(timeButton('Starts'))
+      expect(option('Hour', '16')).toHaveFocus()
+      await user.keyboard(key)
+      expect(screen.queryByRole('group', { name: 'Hour' })).not.toBeInTheDocument()
+    }
+    expect(onClose).not.toHaveBeenCalled()
+    expect(onSubmitTask).not.toHaveBeenCalled()
+  })
+
+  it('uses the system time picker on touch devices; midnight as an end is 24:00', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(pointer: coarse)', addEventListener: () => {}, removeEventListener: () => {} }))
+    const { user, onSubmitTask } = renderForm({ ...emptySlot, name: 'Walk' })
+    const ends = screen.getByLabelText(/^Ends/)
+    expect(ends).toHaveAttribute('type', 'time')
+    fireEvent.change(ends, { target: { value: '15:00' } })
+    fireEvent.blur(ends)
+    expect(ends).toHaveValue('16:35')
+    fireEvent.change(ends, { target: { value: '00:00' } })
+    expect(screen.getByText('24:00')).toBeInTheDocument()
+    await user.click(save())
+    expect(onSubmitTask).toHaveBeenCalledWith('create', expect.objectContaining({ startTime: '16:05', durationMinutes: 475 }))
   })
 
   it('takes minutes under Custom; Enter only closes that field', async () => {

@@ -23,7 +23,6 @@ type ScheduleDialogProps = {
 function ScheduleDialog({ todo, defaultDate, today, onSchedule, onUnschedule, onClose }: ScheduleDialogProps) {
   const [date, setDate] = useState(defaultDate)
   const [startMinutes, setStartMinutes] = useState(() => parseClock(nextQuarterHour()) ?? 0)
-  const [isTimeOpen, setIsTimeOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
 
@@ -74,9 +73,7 @@ function ScheduleDialog({ todo, defaultDate, today, onSchedule, onUnschedule, on
         <span>Day</span>
         <input type="date" min={today} value={date} onChange={(event) => setDate(event.target.value)} />
       </label>
-      <div className={styles.time}>
-        <TimeField label="Start" value={startMinutes} isOpen={isTimeOpen} onToggle={() => setIsTimeOpen(!isTimeOpen)} onChange={setStartMinutes} />
-      </div>
+      <TimeField label="Start" value={startMinutes} onChange={setStartMinutes} />
     </FormDialog>
   )
 }
