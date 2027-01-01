@@ -1,3 +1,2 @@
-/** DOM ids of a row's controls, for moving focus. */
-export const todoCheckId = (todoId: string) => `todo-check-${todoId}`
+/** DOM id of a row's title button, for moving focus. */
 export const todoEditId = (todoId: string) => `todo-edit-${todoId}`

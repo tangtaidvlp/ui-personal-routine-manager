@@ -14,7 +14,7 @@ test('to-do: add, drag to the timeline, tick, untick, undo, schedule from the pa
   await sidebar.getByRole('link', { name: 'To-do list' }).click()
   await list.getByLabel('Add a to-do').fill('Write report')
   await list.getByLabel('Add a to-do').press('Enter')
-  await expect(list.getByRole('checkbox', { name: 'Done: Write report' })).toBeVisible()
+  await expect(list.getByRole('button', { name: 'Edit to-do: Write report' })).toBeVisible()
 
   // Drag from the panel to 14:00 (144px per hour on a wide screen at zoom 1.0).
   await sidebar.getByRole('link', { name: 'Today' }).click()
@@ -52,11 +52,12 @@ test('to-do: add, drag to the timeline, tick, untick, undo, schedule from the pa
   await expect(panel.getByRole('button', { name: 'Edit to-do: Write report' })).toBeVisible()
   await expect(panel.getByText(/Scheduled /)).toHaveCount(0)
 
-  // The same rows as on the page: the title opens the to-do, the tick finishes it, and here it can be undone.
+  // The same rows as on the page: the title opens the to-do, its menu finishes it, and here it can be undone.
   await panel.getByRole('button', { name: 'Edit to-do: Write report' }).click()
   await expect(page.getByRole('dialog').getByRole('textbox', { name: 'Title' })).toHaveValue('Write report')
   await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()
-  await panel.getByRole('checkbox', { name: 'Done: Write report' }).click()
+  await panel.getByRole('button', { name: 'Options: Write report' }).click()
+  await panel.getByRole('button', { name: 'Mark as done' }).click()
   await panel.getByRole('button', { name: 'Undo: Write report' }).click()
   await expect(panel.getByRole('button', { name: 'Edit to-do: Write report' })).toBeVisible()
 

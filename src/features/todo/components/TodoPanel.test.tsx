@@ -42,17 +42,18 @@ const renderPanel = () => {
   return userEvent.setup()
 }
 
-it('ticks a to-do off; a finished one stays, crossed out, with Undo', async () => {
+it('finishes a to-do from its menu; a finished one stays, crossed out, with Undo', async () => {
   vi.mocked(setTodoDone).mockImplementation(async (_userId, _todoId, done) => ({ ...todo, done }))
   const user = renderPanel()
 
-  await user.click(await screen.findByRole('checkbox', { name: 'Done: Report' }))
+  await user.click(await screen.findByRole('button', { name: 'Options: Report' }))
+  await user.click(screen.getByRole('button', { name: 'Mark as done' }))
   const finished = await screen.findByRole('list', { name: 'Just finished' })
   expect(within(finished).getByText('Report')).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Edit to-do: Report' })).toBeNull()
 
   await user.click(screen.getByRole('button', { name: 'Undo: Report' }))
-  expect(await screen.findByRole('checkbox', { name: 'Done: Report' })).not.toBeChecked()
+  expect(await screen.findByRole('button', { name: 'Edit to-do: Report' })).toBeInTheDocument()
   expect(screen.queryByRole('list', { name: 'Just finished' })).toBeNull()
   expect(setTodoDone).toHaveBeenLastCalledWith('u', '1', false)
 })

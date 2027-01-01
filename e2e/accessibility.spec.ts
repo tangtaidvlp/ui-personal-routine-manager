@@ -37,7 +37,7 @@ async function addContent(page: Page) {
   const field = page.getByLabel('Add a to-do')
   await field.fill('Pay the phone bill')
   await field.press('Enter')
-  await expect(page.getByRole('checkbox', { name: 'Done: Pay the phone bill' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Edit to-do: Pay the phone bill' })).toBeVisible()
 
   await openPage(page, 'lessons', 'Lessons')
   await page.getByRole('button', { name: 'Write a lesson' }).click()

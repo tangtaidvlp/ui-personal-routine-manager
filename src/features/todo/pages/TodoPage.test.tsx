@@ -20,7 +20,7 @@ vi.mock('../api/todos.ts', () => ({
 vi.mock('../../task-category/hooks/useTaskCategories.ts', () => ({ useTaskCategories: () => ({ categories: [], status: 'ready', reload: () => {} }) }))
 vi.mock('../../palette/hooks/usePalette.ts', () => ({ usePalette: () => ({ palette: null }) }))
 
-it('keyboard journey: deep link, quick add with priority, steps, priority menu, tick and delete keep focus', async () => {
+it('keyboard journey: deep link, quick add with priority, steps, priority menu, finish and delete keep focus', async () => {
   const user = userEvent.setup()
   const shell = { user: { id: 'u' }, isMobile: false }
   render(
@@ -40,7 +40,7 @@ it('keyboard journey: deep link, quick add with priority, steps, priority menu, 
   const input = screen.getByLabelText('Add a to-do')
   await user.click(screen.getByRole('button', { name: 'Add a priority' }))
   await user.type(input, 'Three{Enter}')
-  await screen.findByRole('checkbox', { name: 'Done: Three' })
+  await screen.findByRole('button', { name: 'Edit to-do: Three' })
   expect(screen.getByRole('img', { name: 'High priority' })).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Add a priority' })).toBeInTheDocument()
   expect(input).toHaveValue('')
@@ -61,13 +61,14 @@ it('keyboard journey: deep link, quick add with priority, steps, priority menu, 
   await waitFor(() => expect(screen.queryByRole('img', { name: 'Low priority' })).toBeNull())
   await user.keyboard('{Escape}')
 
-  await user.click(screen.getByRole('checkbox', { name: 'Done: One' }))
-  await waitFor(() => expect(screen.queryByRole('checkbox', { name: 'Done: One' })).toBeNull())
-  expect(document.activeElement?.getAttribute('aria-label')).toMatch(/^Done: /)
+  await user.click(screen.getByRole('button', { name: 'Options: One' }))
+  await user.click(screen.getByRole('button', { name: 'Mark as done' }))
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'Edit to-do: One' })).toBeNull())
+  expect(document.activeElement?.getAttribute('aria-label')).toMatch(/^Edit to-do: /)
 
   await user.click(screen.getByRole('button', { name: 'Options: Two' }))
   await user.click(screen.getByRole('button', { name: 'Delete' }))
   await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
-  await waitFor(() => expect(screen.queryByRole('checkbox', { name: 'Done: Two' })).toBeNull())
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'Edit to-do: Two' })).toBeNull())
   expect(document.activeElement).not.toBe(document.body)
 })

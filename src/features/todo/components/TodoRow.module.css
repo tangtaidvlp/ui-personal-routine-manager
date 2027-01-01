@@ -4,7 +4,7 @@
   gap: var(--space-2);
   min-width: 0;
   min-height: 56px;
-  padding: 6px var(--space-2) 6px var(--space-1);
+  padding: 6px var(--space-2) 6px var(--space-4);
   border-radius: var(--radius-task);
   background: var(--color-todo-bg);
 }
@@ -19,27 +19,6 @@
 
 .row[data-priority='LOW'] {
   background: var(--color-priority-low-bg);
-}
-
-/* A round tick in a 44px target. */
-.check {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin: 0;
-  border-radius: var(--radius-task);
-  appearance: none;
-  cursor: pointer;
-}
-
-.check::before {
-  content: '';
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--color-bg-surface);
 }
 
 /* The quiet texts drop under the title when there is no room beside it. */

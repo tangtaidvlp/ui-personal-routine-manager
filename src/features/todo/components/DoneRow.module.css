@@ -1,4 +1,4 @@
-/* Lines up with the open rows, whose 22px tick has a 44px target. */
+/* The tick lines up with the open rows' titles. */
 .row {
   display: flex;
   align-items: center;

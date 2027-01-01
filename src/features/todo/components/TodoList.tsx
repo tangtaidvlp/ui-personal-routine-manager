@@ -4,7 +4,7 @@ import { ApiError } from '../../../lib/api.ts'
 import type { useTaskCategories } from '../../task-category/hooks/useTaskCategories.ts'
 import type { useTodos } from '../hooks/useTodos.ts'
 import type { Todo, TodoPriority, TodoRequest } from '../types/todo.ts'
-import { todoCheckId, todoEditId } from '../utils/todoElementIds.ts'
+import { todoEditId } from '../utils/todoElementIds.ts'
 import { toTodoRequest } from '../utils/todoRules.ts'
 import ScheduleDialog from './ScheduleDialog.tsx'
 import type { TodoActionHandlers } from './TodoActions.tsx'
@@ -54,7 +54,7 @@ function TodoList({ todos, writes, categories, today, scheduleDate, isMobile = f
   const focusTargetsRef = useRef<string[] | null>(null)
   const editing = picked ?? linked
 
-  // When the focused control disappears (row ticked away, deleted or re-filtered), move focus nearby.
+  // When the focused control disappears (row finished, deleted or re-filtered), move focus nearby.
   useEffect(() => {
     const targets = focusTargetsRef.current
     const isFocusLost = !document.activeElement || document.activeElement === document.body
@@ -66,7 +66,7 @@ function TodoList({ todos, writes, categories, today, scheduleDate, isMobile = f
   const focusNeighbourOf = (todoId: string) => {
     const index = todos.findIndex((todo) => todo.id === todoId)
     const neighbours = [todos[index + 1], todos[index - 1]].filter(Boolean)
-    focusTargetsRef.current = [...neighbours.map((todo) => todoCheckId(todo.id)), quickAddId]
+    focusTargetsRef.current = [...neighbours.map((todo) => todoEditId(todo.id)), quickAddId]
   }
 
   const closeEditing = () => {
@@ -117,6 +117,7 @@ function TodoList({ todos, writes, categories, today, scheduleDate, isMobile = f
 
   const actions: TodoActionHandlers = {
     onChangePriority: (todo: Todo, priority: TodoPriority | null) => void attempt(() => writes.update(todo.id, { ...toTodoRequest(todo), priority })),
+    onFinish: (todo: Todo) => void handleFinish(todo),
     onSchedule: setScheduling,
     onEdit: setPicked,
     onDelete: setPendingDelete,
@@ -132,7 +133,6 @@ function TodoList({ todos, writes, categories, today, scheduleDate, isMobile = f
               todo={todo}
               today={today}
               categoryName={categories.categories.find((category) => category.id === todo.categoryId)?.name}
-              onFinish={handleFinish}
               onEdit={setPicked}
               menu={<TodoRowMenu todo={todo} isMobile={isMobile} onOpenCard={(opened) => setOptionsId(opened.id)} {...actions} />}
               dragProps={dragProps?.(todo)}
