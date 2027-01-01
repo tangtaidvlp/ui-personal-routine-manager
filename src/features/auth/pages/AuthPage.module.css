@@ -124,6 +124,17 @@
   cursor: not-allowed;
 }
 
+/* "Mil" in the logo's orange, "os" in the primary colour; white on the phone's blue bar. */
+@media (min-width: 761px) {
+  .name {
+    color: var(--color-accent);
+  }
+
+  .name > span {
+    color: var(--color-art-orange-bottom);
+  }
+}
+
 /* Phones: a blue bar with the brand, the form under it; no card. */
 @media (max-width: 760px) {
   .column {
