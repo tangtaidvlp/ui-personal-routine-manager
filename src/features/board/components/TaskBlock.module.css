@@ -52,8 +52,13 @@
   content: none;
 }
 
+/* Done: the colour fades, not the whole card, so the text still reads and no hour line shows through (F046). */
+.card[data-state='done'] {
+  --task-bg: color-mix(in srgb, var(--task-accent) 9%, var(--color-bg-surface));
+}
+
 .card[data-state='done']::before {
-  opacity: 0.5;
+  opacity: 0.35;
 }
 
 /* Overnight task (F011): the part after midnight continues the task. */
