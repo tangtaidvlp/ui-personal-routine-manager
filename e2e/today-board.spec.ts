@@ -51,7 +51,7 @@ test('today board: one box of tools, add a task from "More" by keyboard', async 
   await expect(firstSwatch).toHaveAttribute('aria-checked', 'true')
   await dialog.locator('button[type="submit"]').click()
   await expect(dialog).toBeHidden()
-  await expect(board.locator('.ob-board-task').filter({ hasText: 'Deep work' }).filter({ hasText: '09:00 to 10:30' })).toBeVisible()
+  await expect(board.locator('.ob-board-task').filter({ hasText: 'Deep work' }).filter({ hasText: '09:00-10:30 (1h30m)' })).toBeVisible()
 
   // Escape closes the menu and gives focus back.
   await more.click()
@@ -181,7 +181,7 @@ test.describe('touch phone', () => {
     await expect.poll(async () => Math.round((await task.boundingBox())!.height)).toBe(194)
     const after = (await task.boundingBox())!
     expect(Math.abs(after.y + after.height / 2 - middle.y)).toBeLessThan(4)
-    await expect(task.locator('.ob-board-task-time')).toHaveText('09:00 to 10:00')
+    await expect(task.locator('.ob-board-task-time')).toHaveText('09:00-10:00 (1h)')
     await expect(page.getByRole('dialog')).toHaveCount(0)
 
     // Remembered with the account.
@@ -228,7 +228,7 @@ test('today board: an overnight task is one task in two parts', async ({ page })
   await dialog.locator('button[type="submit"]').click()
   await expect(dialog).toBeHidden()
 
-  const sleepParts = board.getByText('22:00 to 06:00')
+  const sleepParts = board.getByText('22:00-06:00 (8h)')
   await expect(sleepParts).toHaveCount(2)
   await expect(board.getByRole('button', { name: /Mark as/ })).toHaveCount(1)
 
@@ -429,8 +429,8 @@ test('today board: Push mode squeezes the gaps before 24:00, then says there is 
   await expect(page.getByText('No space left to push. The day ends at 24:00.')).toBeVisible()
   await page.mouse.up()
 
-  await expect(taskA.locator('.ob-board-task-time')).toContainText('23:00 to 23:30')
-  await expect(board.locator('.ob-board-task').filter({ hasText: 'Late B' }).locator('.ob-board-task-time')).toContainText('23:30 to 00:00')
+  await expect(taskA.locator('.ob-board-task-time')).toContainText('23:00-23:30 (30m)')
+  await expect(board.locator('.ob-board-task').filter({ hasText: 'Late B' }).locator('.ob-board-task-time')).toContainText('23:30-00:00 (30m)')
 })
 
 // F020 (specs/F020-activity-history): the app tells the server the device time zone, and Today uses the device-local date.

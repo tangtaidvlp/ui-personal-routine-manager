@@ -18,7 +18,7 @@ test('Today circle view', async ({ page }) => {
   const circle = page.getByRole('button', { name: 'Circle', exact: true })
   await circle.click()
   await expect(circle).toHaveAttribute('aria-pressed', 'true')
-  const label = page.getByRole('button', { name: /^Circle task, 09:00 to/ })
+  const label = page.getByRole('button', { name: /^Circle task, 09:00-/ })
   await expect(label).toBeVisible()
 
   // Clicking a label opens the task dialog.
@@ -30,7 +30,7 @@ test('Today circle view', async ({ page }) => {
   // The choice survives a reload.
   await page.reload()
   await expect(page.getByRole('button', { name: 'Circle', exact: true })).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByRole('button', { name: /^Circle task, 09:00 to/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Circle task, 09:00-/ })).toBeVisible()
 
   // A second task at 09:45: dragging past it must still save (the arc order in the DOM must not move the dragged arc).
   await openAddTask(board)
@@ -38,7 +38,7 @@ test('Today circle view', async ({ page }) => {
   await setTime(dialog, 'Starts', '09:45')
   await dialog.locator('button[type="submit"]').click()
   await expect(dialog).toBeHidden()
-  await expect(page.getByRole('button', { name: /^Blocker, 09:45 to/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Blocker, 09:45-/ })).toBeVisible()
 
   // Dragging the arc one hour clockwise swaps it with the passed task (the svg is decorative, so locate the arc by class).
   const centre = await page.locator('[data-radial-middle]').boundingBox()
@@ -60,8 +60,8 @@ test('Today circle view', async ({ page }) => {
   await page.mouse.move(tx, ty, { steps: 10 })
   await page.mouse.up()
   // Overlay-off tasks swap (F019: same rule as the Timeline): the dragged task takes the passed one's place.
-  await expect(page.getByRole('button', { name: /^Circle task, 09:45 to/ })).toBeVisible()
-  await expect(page.getByRole('button', { name: /^Blocker, 09:00 to/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Circle task, 09:45-/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Blocker, 09:00-/ })).toBeVisible()
   await expect(dialog).toBeHidden()
 
   // Back to the timeline.
@@ -84,7 +84,7 @@ test('Default routine circle view', async ({ page }) => {
   await setTime(dialog, 'Starts', '05:00')
   await dialog.locator('button[type="submit"]').click()
   await expect(dialog).toBeHidden()
-  const label = page.getByRole('button', { name: /^Routine only, 05:00 to/ })
+  const label = page.getByRole('button', { name: /^Routine only, 05:00-/ })
   await expect(label).toBeVisible()
 
   await label.click()
@@ -129,7 +129,7 @@ async function dragCircleArc(page: Page, fromMinutes: number, turnMinutes: numbe
   if (release) await page.mouse.up()
 }
 
-const circleTask = (page: Page, name: string, start: string) => page.getByRole('button', { name: new RegExp(`^${name}, ${start} to`) })
+const circleTask = (page: Page, name: string, start: string) => page.getByRole('button', { name: new RegExp(`^${name}, ${start}-`) })
 
 test('Circle: Push mode pushes tasks, stops at 24:00 and stays on across views', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 })
@@ -202,7 +202,7 @@ test('Phone circle: usage bar, clock and tasks are one scroll', async ({ page })
   await page.getByRole('button', { name: 'Circle', exact: true }).click()
 
   const scroll = page.locator('[data-radial-scroll]')
-  const last = page.getByRole('button', { name: /^Task 18, 18:00 to/ })
+  const last = page.getByRole('button', { name: /^Task 18, 18:00-/ })
   await expect(last).toBeAttached()
   expect(await last.locator('xpath=ancestor::ul').evaluate((list) => list.scrollHeight - list.clientHeight)).toBe(0)
 

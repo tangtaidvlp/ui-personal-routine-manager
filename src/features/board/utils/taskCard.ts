@@ -21,8 +21,13 @@ type TaskTime = {
   layout: TaskLayout
 }
 
+/** When a task is and how long it takes: `12:30-14:00 (1h30m)`. */
+export function formatInterval(start: number, duration: number): string {
+  return `${formatTime(start)}-${formatTime(start + duration)} (${formatDuration(duration).replace(' ', '')})`
+}
+
 export function taskTimeText({ start, duration, minutesLeft, isPhone, layout }: TaskTime): string {
-  const range = `${formatTime(start)} to ${formatTime(start + duration)}`
+  const range = formatInterval(start, duration)
   const left = minutesLeft === undefined ? null : `${formatDuration(minutesLeft)} left`
   if (!isPhone) return left ? `${range}, ${left}` : range
   return left ?? (layout === 'two' ? range : formatDuration(duration))
