@@ -118,7 +118,7 @@
   line-height: 20px;
 }
 
-/* Over the tasks (F046); the pale edge keeps it visible on an orange one. */
+/* Over the tasks (F046). */
 .nowLine {
   position: absolute;
   left: var(--now-left);
@@ -126,7 +126,6 @@
   height: 2px;
   transform: translateY(-50%);
   background: var(--color-now-line);
-  box-shadow: 0 0 0 1px var(--color-bg-surface);
   z-index: 3;
   pointer-events: none;
 }
