@@ -13,8 +13,8 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  /* 40% of the room left by the tallest form (844px) goes above, so the logo sits high and stays put between forms. */
-  padding: max(32px, (100dvh - 844px) * 0.4) 40px 40px;
+  /* 40% of the room left by the tallest form (830px) goes above, so the logo sits high and stays put between forms. */
+  padding: max(32px, (100dvh - 830px) * 0.4) 40px 40px;
   background: var(--color-bg-surface);
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-medium);
@@ -47,7 +47,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
-  padding-top: var(--space-8);
+  padding-top: 34px;
 }
 
 .body {
