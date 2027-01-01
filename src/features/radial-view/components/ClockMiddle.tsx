@@ -25,7 +25,7 @@ type ClockMiddleProps = {
 function ClockMiddle({ cx, cy, discRadius, currentTime, taskCount, current, minutesLeft, next }: ClockMiddleProps) {
   const { palette } = usePalette()
   const live = currentTime !== undefined
-  const pill = !live ? `${taskCount} ${taskCount === 1 ? 'task' : 'tasks'}` : (current?.task.name ?? 'Free time')
+  const pill = !live ? `${taskCount} ${taskCount === 1 ? 'daily task' : 'daily tasks'}` : (current?.task.name ?? 'Free time')
   const note = current
     ? `${formatDuration(minutesLeft)} left`
     : next
