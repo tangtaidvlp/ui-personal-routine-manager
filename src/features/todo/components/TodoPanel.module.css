@@ -22,10 +22,14 @@
   margin-bottom: var(--space-1);
 }
 
+/* Plain grey text; the negative margin lines it up with the blocks below. */
 .header .manage {
   min-height: 28px;
+  margin-right: calc(-1 * var(--space-2));
   padding: 0 var(--space-2);
+  border: 0;
   font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
   text-decoration: none;
 }
 
