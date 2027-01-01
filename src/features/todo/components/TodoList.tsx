@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type HTMLAttributes } from 'react'
 import ConfirmDialog from '../../../components/ConfirmDialog.tsx'
 import { ApiError } from '../../../lib/api.ts'
 import type { useTaskCategories } from '../../task-category/hooks/useTaskCategories.ts'
-import type { useTodos } from '../hooks/useTodos.ts'
+import { UPDATE_FAILED, type useTodos } from '../hooks/useTodos.ts'
 import type { Todo, TodoPriority, TodoRequest } from '../types/todo.ts'
 import { todoEditId } from '../utils/todoElementIds.ts'
 import { toTodoRequest } from '../utils/todoRules.ts'
@@ -39,8 +39,6 @@ type TodoListProps = {
   /** Makes the rows draggable. */
   dragProps?: (todo: Todo) => HTMLAttributes<HTMLLIElement>
 }
-
-const UPDATE_FAILED = "Couldn't update the to-do. Please try again."
 
 const isGone = (err: unknown) => err instanceof ApiError && err.status === 404
 

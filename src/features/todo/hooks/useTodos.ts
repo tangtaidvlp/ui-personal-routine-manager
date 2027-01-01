@@ -4,6 +4,7 @@ import { createTodo, deleteTodo, fetchTodos, scheduleTodo, setTodoDone, unschedu
 import type { Todo, TodoRequest } from '../types/todo.ts'
 import { DEFAULT_TODO_LIMIT } from '../utils/todoRules.ts'
 
+export const UPDATE_FAILED = "Couldn't update the to-do. Please try again."
 export const TODO_GONE = 'That to-do no longer exists. The list was refreshed.'
 
 type Status = 'loading' | 'ready' | 'error'

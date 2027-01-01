@@ -6,7 +6,7 @@ import { TASK_DRAFT_DRAG_TYPE, type DropDraft } from '../../board/types/board.ts
 import BoardNotice from '../../board/components/BoardNotice.tsx'
 import { affectsTodos, hasDay, useBuddyChanges } from '../../buddy-chat/utils/buddyChanges.ts'
 import { useTaskCategories } from '../../task-category/hooks/useTaskCategories.ts'
-import { useTodos } from '../hooks/useTodos.ts'
+import { UPDATE_FAILED, useTodos } from '../hooks/useTodos.ts'
 import type { Todo } from '../types/todo.ts'
 import { DEFAULT_BLOCK_MINUTES } from '../utils/scheduleForm.ts'
 import { isScheduled, sortTodos } from '../utils/todoViews.ts'
@@ -70,7 +70,7 @@ function TodoPanelList({ userId, date, canDrag, revision, change, onDropDraftCha
   // A drag can't finish once the list is gone.
   useEffect(() => () => onDropDraftChange(null), [onDropDraftChange])
 
-  const report = (err: unknown) => setNotice(err instanceof ApiError ? err.message : "Couldn't update the to-do. Please try again.")
+  const report = (err: unknown) => setNotice(err instanceof ApiError ? err.message : UPDATE_FAILED)
 
   // Every write may touch the shown plan, so each runs through `change`.
   const writes: TodoWrites = {

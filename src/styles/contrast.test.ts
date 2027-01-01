@@ -56,8 +56,6 @@ const AA_PAIRS: [string, string][] = [
   ['--color-paper-muted', '--color-paper'],
   ['--color-paper-date', '--color-paper'],
   ['--color-danger', '--color-paper'],
-  // The Write button.
-  ['--color-bg-surface', '--color-text-primary'],
   // Picked category buttons.
   ...['green', 'teal', 'blue', 'purple', 'pink', 'orange', 'slate', 'none'].map(
     (id): [string, string] => ['--color-text-on-accent', `--color-category-picked-${id}`],
