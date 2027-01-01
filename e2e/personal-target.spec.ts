@@ -5,7 +5,7 @@ import { registerAndOnboard, openAddTask } from './helpers.ts'
 test('personal setting: add, edit, limit and delete goals', async ({ page }) => {
   await registerAndOnboard(page)
 
-  await page.locator('.app-sidebar').getByRole('link', { name: 'Personal setting' }).click()
+  await page.locator('.app-sidebar').getByRole('link', { name: 'Personal Settings' }).click()
   await expect(page).toHaveURL(/#\/personal-setting/)
   const goals = page.getByRole('region', { name: 'Your goals' })
   await expect(goals.getByText("You haven't set any goals yet.")).toBeVisible()
@@ -59,7 +59,7 @@ test('personal setting: add, edit, limit and delete goals', async ({ page }) => 
 test('personal setting: choose Buddy tone and keep it after a reload', async ({ page }) => {
   await registerAndOnboard(page)
 
-  await page.locator('.app-sidebar').getByRole('link', { name: 'Personal setting' }).click()
+  await page.locator('.app-sidebar').getByRole('link', { name: 'Personal Settings' }).click()
   const tone = page.getByRole('region', { name: 'How Buddy talks' })
   await expect(tone.getByRole('radio')).toHaveCount(6)
   await expect(tone.getByRole('radio', { name: /Balanced/ })).toBeChecked()
@@ -76,7 +76,7 @@ test('personal setting: choose Buddy tone and keep it after a reload', async ({ 
 test('personal setting: chat with Buddy and keep the conversation', async ({ page }) => {
   await registerAndOnboard(page)
 
-  await page.locator('.app-sidebar').getByRole('link', { name: 'Personal setting' }).click()
+  await page.locator('.app-sidebar').getByRole('link', { name: 'Personal Settings' }).click()
   await page.getByRole('button', { name: 'Open Buddy' }).click()
   await page.getByRole('textbox', { name: 'Message Buddy' }).fill('help me set a sleep goal')
   await page.getByRole('button', { name: 'Send message' }).click()
@@ -93,7 +93,7 @@ test('personal setting: chat with Buddy and keep the conversation', async ({ pag
 test('personal setting: Buddy refuses an unrealistic goal and its suggestion can be saved', async ({ page }) => {
   await registerAndOnboard(page)
 
-  await page.locator('.app-sidebar').getByRole('link', { name: 'Personal setting' }).click()
+  await page.locator('.app-sidebar').getByRole('link', { name: 'Personal Settings' }).click()
   const goals = page.getByRole('region', { name: 'Your goals' })
   await goals.getByRole('button', { name: 'Add a goal' }).click()
   const dialog = page.getByRole('dialog')
@@ -125,7 +125,7 @@ test('analytics: What Buddy noticed shows its empty state', async ({ page }) => 
 test('personal setting: a category is used on a task and its deletion clears it', async ({ page }) => {
   await registerAndOnboard(page)
 
-  await page.locator('.app-sidebar').getByRole('link', { name: 'Personal setting' }).click()
+  await page.locator('.app-sidebar').getByRole('link', { name: 'Personal Settings' }).click()
   const categories = page.getByRole('region', { name: 'Categories' })
   const dialog = page.getByRole('dialog')
   await categories.getByRole('button', { name: 'Add a category' }).click()
@@ -146,7 +146,7 @@ test('personal setting: a category is used on a task and its deletion clears it'
   await expect(dialog.getByRole('radio', { name: 'Deep focus' })).toBeChecked()
   await dialog.getByRole('button', { name: 'Cancel' }).click()
 
-  await page.locator('.app-sidebar').getByRole('link', { name: 'Personal setting' }).click()
+  await page.locator('.app-sidebar').getByRole('link', { name: 'Personal Settings' }).click()
   await categories.getByRole('button', { name: 'Change category: Deep focus' }).click()
   await dialog.getByRole('button', { name: 'Delete' }).click()
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click()

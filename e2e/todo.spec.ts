@@ -11,7 +11,7 @@ test('to-do: add, drag to the timeline, tick, untick, undo, schedule from the pa
   const panel = page.getByRole('complementary', { name: 'To-do' })
   const block = board.locator('.ob-board-task').filter({ hasText: 'Write report' })
 
-  await sidebar.getByRole('link', { name: 'To-do list' }).click()
+  await sidebar.getByRole('link', { name: 'To-do List' }).click()
   await list.getByLabel('Add a to-do').fill('Write report')
   await list.getByLabel('Add a to-do').press('Enter')
   await expect(list.getByRole('button', { name: 'Edit to-do: Write report' })).toBeVisible()

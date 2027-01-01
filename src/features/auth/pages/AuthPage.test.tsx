@@ -36,12 +36,12 @@ function signUp() {
 describe('AuthPage forms', () => {
   it('switches between sign-in and sign-up with the link', () => {
     renderPage()
-    expect(screen.getByRole('heading', { level: 1, name: 'Welcome back' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Good to see you!' })).toBeInTheDocument()
     click('Create an account')
     expect(screen.getByRole('heading', { level: 1, name: 'Create your account' })).toBeInTheDocument()
     expect(field('Full name')).toBeInTheDocument()
     click('Sign in')
-    expect(screen.getByRole('heading', { level: 1, name: 'Welcome back' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Good to see you!' })).toBeInTheDocument()
   })
 
   it('hides the password until the eye is pressed', () => {

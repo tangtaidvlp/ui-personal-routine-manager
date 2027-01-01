@@ -13,11 +13,11 @@ type NavEntry = {
 
 export const NAV_ENTRIES: readonly NavEntry[] = [
   { id: 'today', label: 'Today', path: '/today', icon: CalendarIcon, isTab: true },
-  { id: 'todos', label: 'To-do list', path: '/todos', icon: ChecklistIcon, isTab: true },
-  { id: 'default-routine', label: 'Default routine', path: '/default-routine', icon: RepeatIcon },
-  { id: 'personal-setting', label: 'Personal setting', path: '/personal-setting', icon: SlidersIcon },
+  { id: 'todos', label: 'To-do List', path: '/todos', icon: ChecklistIcon, isTab: true },
+  { id: 'default-routine', label: 'Daily Routine', path: '/default-routine', icon: RepeatIcon },
   { id: 'lessons', label: 'Lessons', path: '/lessons', icon: LightbulbIcon, isTab: true },
   { id: 'analytics', label: 'Analytics', path: '/analytics', icon: BarChartIcon },
+  { id: 'personal-setting', label: 'Personal Settings', path: '/personal-setting', icon: SlidersIcon },
 ]
 
 /** Pages a phone reaches through More (Profile isn't in the list above). */

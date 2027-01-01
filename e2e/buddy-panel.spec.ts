@@ -34,7 +34,7 @@ test('one conversation follows the user across pages; the panel keeps its state'
   await messageBox(page).fill('unsent text')
 
   // Another page: the panel stays open with the same messages and the unsent text.
-  await sidebarLink(page, 'Personal setting').click()
+  await sidebarLink(page, 'Personal Settings').click()
   await expect(page).toHaveURL(/#\/personal-setting/)
   await expect(page.locator('#buddy-panel')).toBeVisible()
   await expect(page.getByRole('log').getByText('hello', { exact: true })).toBeVisible()
@@ -124,7 +124,7 @@ test('phone: Buddy is a card over the dimmed page, closed by the dark area or th
   expect(Math.round(box.y)).toBe(Math.round(844 * 0.4))
   expect(Math.round(844 - box.y - box.height)).toBe(16)
   // The page behind a modal card can't be reached.
-  const todoTab = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'To-do list' })
+  const todoTab = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'To-do List' })
   await todoTab.focus()
   await expect(todoTab).not.toBeFocused()
 

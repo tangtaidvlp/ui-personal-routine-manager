@@ -131,7 +131,7 @@ function AuthPage({ onSignIn, onSignUp, onVerifyEmail, onSendCode }: AuthPagePro
               />
             ) : (
               <>
-                <h1 className={styles.title}>{isSignIn ? 'Welcome back' : 'Create your account'}</h1>
+                <h1 className={styles.title}>{isSignIn ? 'Good to see you!' : 'Create your account'}</h1>
                 <p className={styles.subtitle}>{isSignIn ? 'Sign in to see your day.' : 'Then plan your first day with Buddy.'}</p>
 
                 {isSignIn ? (

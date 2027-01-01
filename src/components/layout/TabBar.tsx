@@ -14,7 +14,7 @@ type TabBarProps = {
 const TABS = NAV_ENTRIES.filter((entry) => entry.isTab)
 const ICON_SIZE = 23
 
-/** Phone navigation: Today, To-do list, Buddy, Lessons, More. */
+/** Phone navigation: Today, To-do List, Buddy, Lessons, More. */
 function TabBar({ isBuddyOpen, onOpenBuddy, buddyRef }: TabBarProps) {
   const { pathname } = useLocation()
   // "page" for the page itself; More also stays marked ("true") on the pages opened from it.
