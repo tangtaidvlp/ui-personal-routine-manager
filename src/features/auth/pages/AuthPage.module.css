@@ -168,6 +168,15 @@
     box-shadow: 0 0 0 2px var(--color-text-on-accent);
   }
 
+  /* Dark theme: a dark bar, so no bright blue block. */
+  :root[data-theme='dark'] .topBar {
+    background: var(--color-bg-subtle);
+  }
+
+  :root[data-theme='dark'] .brand > svg {
+    box-shadow: 0 0 0 2px var(--color-border);
+  }
+
   .theme {
     position: static;
   }
