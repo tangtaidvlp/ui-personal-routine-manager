@@ -30,10 +30,6 @@
   font-weight: var(--font-weight-semibold);
 }
 
-.input::placeholder {
-  font-weight: var(--font-weight-regular);
-}
-
 .flag {
   display: flex;
   flex-shrink: 0;

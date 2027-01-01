@@ -37,7 +37,3 @@ button.add {
 .name {
   font-weight: var(--font-weight-semibold);
 }
-
-.name::placeholder {
-  font-weight: var(--font-weight-regular);
-}
