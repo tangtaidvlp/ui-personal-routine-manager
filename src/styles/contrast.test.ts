@@ -42,6 +42,7 @@ const AA_PAIRS: [string, string][] = [
   // Buddy's error bubble.
   ['--color-danger', '--color-buddy-bg'],
   ['--color-text-on-accent', '--color-now'],
+  ['--color-text-on-accent', '--color-secondary'],
   ['--color-accent-text', '--color-bg-surface'],
   // Circle: the Done pill.
   ['--color-text-on-accent', '--color-clock-done-bg'],

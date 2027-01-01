@@ -277,6 +277,10 @@ a {
   font-weight: var(--font-weight-semibold);
 }
 
+.bvs-btn[aria-pressed='true'] {
+  background: var(--color-secondary);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
