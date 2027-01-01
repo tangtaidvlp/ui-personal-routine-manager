@@ -198,6 +198,10 @@
   /* Brand artwork (logo, Buddy, default avatar): the same in both themes */
   --color-art-orange-top: #FFA033;
   --color-art-orange-bottom: #FF5A1F;
+  --color-art-buddy-top: #FF9A14;
+  --color-art-buddy-bottom: #FF5408;
+  --color-art-buddy-clear: #FF7A14;
+  --color-art-buddy-glow: #376EC5;
   --color-art-blue-top: #4A84D9;
   --color-art-blue-bottom: #2A5FB8;
   --color-art-white: #FFFFFF;

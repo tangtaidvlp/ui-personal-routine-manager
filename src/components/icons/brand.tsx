@@ -30,7 +30,7 @@ function Artwork({ size = 32, title, radius, children }: BrandProps & { radius: 
   )
 }
 
-function Gradient({ id, color }: { id: string; color: 'orange' | 'blue' }) {
+function Gradient({ id, color }: { id: string; color: 'orange' | 'blue' | 'buddy' }) {
   return (
     <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" style={{ stopColor: art(`${color}-top`) }} />
@@ -57,14 +57,23 @@ export function MilosLogo(props: BrandProps) {
   )
 }
 
+/** An orange ball with a blue glow from the bottom left. */
 export function BuddyFace({ isAsleep = false, ...props }: BrandProps & { isAsleep?: boolean }) {
   const orange = useId()
+  const glow = useId()
   return (
     <Artwork {...props} radius="50%">
       <defs>
-        <Gradient id={orange} color="orange" />
+        <Gradient id={orange} color="buddy" />
+        <radialGradient id={glow} gradientUnits="userSpaceOnUse" cx="77.376" cy="39.201" r="93">
+          <stop offset="0.388" style={{ stopColor: art('buddy-clear') }} stopOpacity="0" />
+          <stop offset="0.698" style={{ stopColor: art('buddy-glow') }} stopOpacity="0.4" />
+          <stop offset="0.881" style={{ stopColor: art('buddy-glow') }} stopOpacity="0.92" />
+          <stop offset="0.99" style={{ stopColor: art('buddy-glow') }} />
+        </radialGradient>
       </defs>
       <rect width="120" height="120" fill={`url(#${orange})`} />
+      <rect width="120" height="120" fill={`url(#${glow})`} />
       {isAsleep ? (
         <path d="M50.5 48q7.5 6.5 15 0M81.5 48q7.5 6.5 15 0" style={SMILE} strokeWidth="5.5" />
       ) : (
