@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { HTMLAttributes, ReactNode } from 'react'
 import { FlagIcon } from '../../../components/icons/index.ts'
 import { priorityLabel } from '../utils/priority.ts'
 import { todoCheckId, todoEditId } from '../utils/todoElementIds.ts'
@@ -15,15 +15,16 @@ type TodoRowProps = {
   onEdit: (todo: Todo) => void
   /** The "…" button. */
   menu: ReactNode
+  dragProps?: HTMLAttributes<HTMLLIElement>
 }
 
 /** One open to-do. */
-function TodoRow({ todo, today, categoryName, onFinish, onEdit, menu }: TodoRowProps) {
+function TodoRow({ todo, today, categoryName, onFinish, onEdit, menu, dragProps }: TodoRowProps) {
   const { scheduled, steps, priority } = todo
   const due = dueText(todo, today)
 
   return (
-    <li className={styles.row} data-priority={priority ?? undefined}>
+    <li className={styles.row} data-priority={priority ?? undefined} {...dragProps}>
       <input
         id={todoCheckId(todo.id)}
         type="checkbox"

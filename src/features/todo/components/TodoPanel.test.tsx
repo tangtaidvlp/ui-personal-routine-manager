@@ -42,19 +42,18 @@ const renderPanel = () => {
   return userEvent.setup()
 }
 
-it('marks a to-do done and not done from its menu; a finished one stays, crossed out', async () => {
+it('ticks a to-do off; a finished one stays, crossed out, with Undo', async () => {
   vi.mocked(setTodoDone).mockImplementation(async (_userId, _todoId, done) => ({ ...todo, done }))
   const user = renderPanel()
 
-  await user.click(await screen.findByRole('button', { name: 'Options: Report' }))
-  await user.click(screen.getByRole('button', { name: 'Mark as done' }))
-  expect(await screen.findByText('(done)')).toBeInTheDocument()
-  expect(screen.queryByRole('button', { name: /^Report/ })).toBeNull()
+  await user.click(await screen.findByRole('checkbox', { name: 'Done: Report' }))
+  const finished = await screen.findByRole('list', { name: 'Just finished' })
+  expect(within(finished).getByText('Report')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Edit to-do: Report' })).toBeNull()
 
-  await user.click(screen.getByRole('button', { name: 'Options: Report' }))
-  expect(screen.queryByRole('button', { name: 'Schedule' })).toBeNull()
-  await user.click(screen.getByRole('button', { name: 'Mark as not done' }))
-  expect(await screen.findByRole('button', { name: 'Report' })).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Undo: Report' }))
+  expect(await screen.findByRole('checkbox', { name: 'Done: Report' })).not.toBeChecked()
+  expect(screen.queryByRole('list', { name: 'Just finished' })).toBeNull()
   expect(setTodoDone).toHaveBeenLastCalledWith('u', '1', false)
 })
 
@@ -64,11 +63,11 @@ it('opens a clicked to-do to edit or delete it, without finishing it', async () 
   vi.mocked(deleteTodo).mockResolvedValue(undefined)
   const user = renderPanel()
 
-  await user.click(await screen.findByRole('button', { name: 'Report' }))
+  await user.click(await screen.findByRole('button', { name: 'Edit to-do: Report' }))
   const title = screen.getByRole('textbox', { name: 'Title' })
   await user.clear(title)
   await user.type(title, 'Long report{Enter}')
-  await user.click(await screen.findByRole('button', { name: 'Long report' }))
+  await user.click(await screen.findByRole('button', { name: 'Edit to-do: Long report' }))
   expect(setTodoDone).not.toHaveBeenCalled()
 
   await user.click(screen.getByRole('button', { name: 'Delete' }))

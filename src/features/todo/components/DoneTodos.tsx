@@ -1,5 +1,6 @@
-import { CheckIcon, ChevronDownIcon } from '../../../components/icons/index.ts'
+import { ChevronDownIcon } from '../../../components/icons/index.ts'
 import type { useDoneTodos } from '../hooks/useDoneTodos.ts'
+import DoneRow from './DoneRow.tsx'
 import styles from './DoneTodos.module.css'
 
 type DoneTodosProps = {
@@ -39,12 +40,7 @@ function DoneTodos({ isOpen, onToggle, done }: DoneTodosProps) {
       {isOpen && todos.length > 0 ? (
         <ul className={styles.list}>
           {todos.map((todo) => (
-            <li key={todo.id} className={styles.row}>
-              <span className={styles.tick} aria-hidden="true">
-                <CheckIcon size={12} strokeWidth={3.2} />
-              </span>
-              <span className={styles.title}>{todo.title}</span>
-            </li>
+            <DoneRow key={todo.id} todo={todo} />
           ))}
         </ul>
       ) : null}

@@ -122,3 +122,27 @@
     opacity: 1;
   }
 }
+
+.row[draggable='true'] {
+  cursor: grab;
+}
+
+/* Today's panel, narrower than any phone: "…" shows over the row's end, so the title keeps the width. */
+@container todo-list (max-width: 270px) {
+  .row {
+    position: relative;
+  }
+
+  .row .flag {
+    margin-right: 6px;
+  }
+
+  @media (hover: hover) {
+    .menu {
+      position: absolute;
+      right: var(--space-1);
+      border-radius: var(--radius-sm);
+      background: inherit;
+    }
+  }
+}

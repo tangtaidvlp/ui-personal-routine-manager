@@ -16,8 +16,9 @@
   box-shadow: var(--shadow-lg);
 }
 
+/* No wider than the container it opens in (the to-do panel). */
 .panel[data-width='wide'] {
-  width: 260px;
+  width: min(260px, 100cqw);
 }
 
 .panel[data-width='fit'] {

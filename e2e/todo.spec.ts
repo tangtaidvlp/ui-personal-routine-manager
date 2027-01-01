@@ -31,7 +31,7 @@ test('to-do: add, drag to the timeline, tick, untick, undo, schedule from the pa
 
   // Tick the block: the to-do is done.
   await block.getByRole('button', { name: 'Mark as done' }).click()
-  await expect(panel.getByRole('button', { name: /^Write report/ })).toHaveCount(0)
+  await expect(panel.getByRole('button', { name: 'Edit to-do: Write report' })).toHaveCount(0)
   await panel.getByRole('link', { name: 'Manage' }).click()
   await expect(page).toHaveURL(/#\/todos/)
   await expect(list.getByText('1 task', { exact: true })).toBeVisible()
@@ -49,18 +49,16 @@ test('to-do: add, drag to the timeline, tick, untick, undo, schedule from the pa
   await expect(page.getByText(/^Undone: Mark /)).toBeVisible()
   await undo.click()
   await expect(block).toHaveCount(0)
-  await expect(panel.getByRole('button', { name: 'Write report', exact: true })).toBeVisible()
+  await expect(panel.getByRole('button', { name: 'Edit to-do: Write report' })).toBeVisible()
   await expect(panel.getByText(/Scheduled /)).toHaveCount(0)
 
-  // A click opens the to-do; finishing it is in its menu.
-  await panel.getByRole('button', { name: 'Write report', exact: true }).click()
+  // The same rows as on the page: the title opens the to-do, the tick finishes it, and here it can be undone.
+  await panel.getByRole('button', { name: 'Edit to-do: Write report' }).click()
   await expect(page.getByRole('dialog').getByRole('textbox', { name: 'Title' })).toHaveValue('Write report')
   await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()
-  for (const [action, isOpen] of [['Mark as done', false], ['Mark as not done', true]] as const) {
-    await panel.getByRole('button', { name: 'Options: Write report' }).click()
-    await panel.getByRole('button', { name: action }).click()
-    await expect(panel.getByRole('button', { name: 'Write report', exact: true })).toHaveCount(isOpen ? 1 : 0)
-  }
+  await panel.getByRole('checkbox', { name: 'Done: Write report' }).click()
+  await panel.getByRole('button', { name: 'Undo: Write report' }).click()
+  await expect(panel.getByRole('button', { name: 'Edit to-do: Write report' })).toBeVisible()
 
   // Schedule without dragging.
   await panel.getByRole('button', { name: 'Options: Write report' }).click()
