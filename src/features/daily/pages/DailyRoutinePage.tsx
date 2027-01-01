@@ -143,7 +143,7 @@ function DailyRoutinePage() {
   const todoButton = canShowTodos ? (
     <button
       type="button"
-      className={showTodoPanel ? 'ui-btn is-active' : 'ui-btn'}
+      className={`ui-btn ${styles.todoButton}`}
       title="To-do"
       aria-label="To-do"
       aria-expanded={showTodoPanel}
