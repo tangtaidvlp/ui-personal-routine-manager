@@ -6,9 +6,10 @@
   display: flex;
   align-items: center;
   border-radius: var(--radius-task);
-  /* Colours from the task's stored colour (specs/F005). Unresolved → neutral. 22% keeps grey text at 4.5:1 (F046). */
+  /* Colours from the task's stored colour (specs/F005). Unresolved → neutral. At most 22% keeps grey text at 4.5:1 (F046). */
+  --task-tint: 15%;
   --task-accent: var(--task-accent-light, var(--color-border-strong));
-  --task-bg: color-mix(in srgb, var(--task-accent) 22%, var(--color-bg-surface));
+  --task-bg: color-mix(in srgb, var(--task-accent) var(--task-tint), var(--color-bg-surface));
   background: var(--task-bg);
   color: var(--color-text-primary);
   overflow: hidden;
@@ -26,6 +27,7 @@
 
 /* Dark theme: palette colours switch to their dark pair; exact colours stay (specs/F005 FR-011). */
 :root[data-theme='dark'] .card {
+  --task-tint: 22%;
   --task-accent: var(--task-accent-dark, var(--color-border-strong));
 }
 
@@ -54,7 +56,11 @@
 
 /* Done: the colour fades, not the whole card, so the text still reads and no hour line shows through (F046). */
 .card[data-state='done'] {
-  --task-bg: color-mix(in srgb, var(--task-accent) 9%, var(--color-bg-surface));
+  --task-tint: 6%;
+}
+
+:root[data-theme='dark'] .card[data-state='done'] {
+  --task-tint: 9%;
 }
 
 .card[data-state='done']::before {
