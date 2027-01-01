@@ -248,12 +248,12 @@ export function TimelineIcon(props: IconProps) {
   )
 }
 
-/** Circle view: a ring with a quarter wedge (Timeline | Circle switch). */
+/** Circle view: a ring filled except for its top right quarter (Timeline | Circle switch). */
 export function CircleViewIcon(props: IconProps) {
   return (
     <Icon {...props}>
       <circle cx="12" cy="12" r="9" />
-      <path d="M12 3v9h9" />
+      <path d="M12 3v9h9A9 9 0 1 1 12 3z" fill="currentColor" />
     </Icon>
   )
 }
