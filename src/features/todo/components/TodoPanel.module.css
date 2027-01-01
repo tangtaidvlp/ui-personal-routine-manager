@@ -9,7 +9,7 @@
   margin: var(--space-3) 0 var(--space-6) var(--space-gutter);
   padding: var(--space-4);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   overflow-y: auto;
 }
 
