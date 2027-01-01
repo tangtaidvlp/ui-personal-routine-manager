@@ -61,16 +61,17 @@ describe('analyticsStory', () => {
     expect(columns.map((column) => column.text)).toEqual(['–', '–', '–', '–', '–', '–', '11 of 13'])
   })
 
-  it('adds 30 days up per weekday and names the best and hardest ones', () => {
+  it('shows 30 days one by one, with a date a week, and names the best and hardest weekdays', () => {
     const story = analyticsStory(
       answer(month, { bestWeekday: { day: 'MONDAY', completionRate: 90 }, hardestWeekday: { day: 'FRIDAY', completionRate: 45 } }),
       30,
     )
-    expect(story.week.title).toBe('Your usual week')
-    expect(story.week.columns.map((column) => column.label)).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'])
-    // 1 to 30 December 2026 holds five Tuesdays.
-    expect(story.week.columns[1]).toMatchObject({ size: 20, text: '75%', summary: 'Tue: 75% done, 15 of 20' })
-    expect(story.time?.columns[1].text).toBe('16h 15m')
+    expect(story.week.title).toBe('Your last 30 days')
+    expect(story.week.note).toContain('Each bar is one day')
+    expect(story.week.columns).toHaveLength(30)
+    expect(story.week.columns.map((column) => column.label).filter(Boolean)).toEqual(['02/12', '09/12', '16/12', '23/12', '30/12'])
+    expect(story.week.columns[0]).toMatchObject({ size: 4, label: '', summary: 'Tue 01/12: 3 of 4 done' })
+    expect(story.time?.columns[29].summary).toBe('Wed 30/12: Work & Study 3h, No category 15m')
     expect(story.praise.rows.at(-1)).toEqual({ title: 'Mondays go best', detail: '90% of tasks done.' })
     expect(story.issues.at(-1)).toEqual({ title: 'Fridays are your hardest day', detail: '45% of tasks done. Try planning fewer.' })
   })

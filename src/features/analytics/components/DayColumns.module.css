@@ -69,3 +69,24 @@
     font-size: var(--font-size-2xs);
   }
 }
+
+/* 30 thin bars. A label is wider than its bar, so it is centred over both sides. */
+.columns[data-month='true'] {
+  gap: 2px;
+}
+
+.columns[data-month='true'] .bar {
+  border-radius: 3px;
+}
+
+.columns[data-month='true'] .label {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-2);
+  white-space: nowrap;
+}
+
+/* The last date ends with its bar, so it stays inside the page. */
+.columns[data-month='true'] .column:last-child .label {
+  justify-content: flex-end;
+}

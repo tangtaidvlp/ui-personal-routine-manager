@@ -4,7 +4,7 @@ import type { Analytics, AnalyticsDay, AnalyticsRange, CategoryMinutes, WeekdayR
 
 export type TrustBar = { label: string; value: number; total: number; count: string }
 export type StoryRow = { title: string; detail: string; canPlanToday?: boolean }
-/** One bar: `size` sets its height against the others, `parts` fill it from the bottom. */
+/** One day's bar: `size` sets its height against the others, `parts` fill it from the bottom. Only `summary` always names the day. */
 export type Column = { key: string; label: string; size: number; text: string; summary: string; parts: { id: string | null; amount: number }[] }
 type TimeCategory = { id: string | null; name: string; color: string | null; time: string }
 
@@ -19,65 +19,57 @@ export type AnalyticsStory = {
 // Below this share of days opened, the figures say too little to praise anything but the start.
 const ENOUGH_USE_PERCENT = 55
 const DROPPED_DAYS_WORTH_NOTING = 2
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 const weekday = (date: string) => parseDateInputValue(date).toLocaleDateString('en-GB', { weekday: 'short' })
-/** "Thu 03/12": day/month. */
-const dayLabel = (date: string) => `${weekday(date)} ${date.slice(8)}/${date.slice(5, 7)}`
+/** "03/12" */
+const dayMonth = (date: string) => `${date.slice(8)}/${date.slice(5, 7)}`
 const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`
 const sum = <T>(items: T[], pick: (item: T) => number) => items.reduce((total, item) => total + pick(item), 0)
 const weekdayPlural = ({ day }: WeekdayRate) => `${day.charAt(0)}${day.slice(1).toLowerCase()}s`
 
-type Period = { key: string; label: string; days: AnalyticsDay[] }
+/** `name` says the day in full, `label` is what fits under its bar. */
+type ChartDay = { date: string; name: string; label: string; day?: AnalyticsDay }
 
-/** The seven dates ending on `last`, oldest first. */
-function weekUntil(last: string): string[] {
-  return Array.from({ length: 7 }, (_, index) => {
-    const date = parseDateInputValue(last)
-    date.setDate(date.getDate() - 6 + index)
-    return toDateInputValue(date)
+/** Every date of the range up to `to`, oldest first, also those before the account existed, which the API leaves out. */
+function chartDays({ days, to }: Analytics, range: AnalyticsRange): ChartDay[] {
+  return Array.from({ length: range }, (_, index) => {
+    const shown = parseDateInputValue(to)
+    const daysAgo = range - 1 - index
+    shown.setDate(shown.getDate() - daysAgo)
+    const date = toDateInputValue(shown)
+    const name = `${weekday(date)} ${dayMonth(date)}`
+    // 30 bars are too narrow for a label each: one a week, counted back from the last day.
+    const label = range === 7 ? name : daysAgo % 7 === 0 ? dayMonth(date) : ''
+    return { date, name, label, day: days.find((day) => day.date === date) }
   })
 }
 
-/** A week is shown day by day, also the days before the account existed, which the API leaves out; a month is added up per weekday. */
-function periods({ days, to }: Analytics, range: AnalyticsRange): Period[] {
-  if (range === 7) return weekUntil(to).map((date) => ({ key: date, label: dayLabel(date), days: days.filter((day) => day.date === date) }))
-  return WEEKDAYS.map((label) => ({ key: label, label, days: days.filter((day) => weekday(day.date) === label) }))
-}
-
-function weekColumn({ key, label, days }: Period, range: AnalyticsRange): Column {
-  const done = sum(days, (day) => day.done)
-  const planned = done + sum(days, (day) => day.dropped)
+function weekColumn({ date, name, label, day }: ChartDay): Column {
+  const done = day?.done ?? 0
+  const planned = done + (day?.dropped ?? 0)
   if (planned === 0) {
-    const reason = days.some((day) => day.status === 'PLANNED') ? 'no tasks' : 'no plan'
-    return { key, label, size: 0, text: '–', summary: `${label}: ${reason}`, parts: [] }
+    const reason = day?.status === 'PLANNED' ? 'no tasks' : 'no plan'
+    return { key: date, label, size: 0, text: '–', summary: `${name}: ${reason}`, parts: [] }
   }
-  const counted = `${done} of ${planned}`
-  const percent = `${Math.round((100 * done) / planned)}%`
-  return {
-    key,
-    label,
-    size: planned,
-    text: range === 7 ? counted : percent,
-    summary: range === 7 ? `${label}: ${counted} done` : `${label}: ${percent} done, ${counted}`,
-    parts: [{ id: 'done', amount: done }],
-  }
+  const text = `${done} of ${planned}`
+  return { key: date, label, size: planned, text, summary: `${name}: ${text} done`, parts: [{ id: 'done', amount: done }] }
 }
 
-function timeColumn({ key, label, days }: Period, categories: TimeCategory[]): Column {
-  const spent: CategoryMinutes[] = days.flatMap((day) => day.categories ?? [])
+function timeColumn({ date, name, label, day }: ChartDay, categories: TimeCategory[]): Column {
+  const spent: CategoryMinutes[] = day?.categories ?? []
   const parts = categories
-    .map(({ id, name }) => ({ id, name, amount: sum(spent.filter((entry) => entry.categoryId === id), (entry) => entry.minutes) }))
+    .map((category) => ({ id: category.id, name: category.name, amount: spent.find((entry) => entry.categoryId === category.id)?.minutes ?? 0 }))
     .filter((part) => part.amount > 0)
   const size = sum(parts, (part) => part.amount)
   const said = parts.map((part) => `${part.name} ${formatDuration(part.amount)}`).join(', ')
-  return { key, label, size, text: size ? formatDuration(size) : '–', summary: `${label}: ${said || 'nothing'}`, parts }
+  return { key: date, label, size, text: size ? formatDuration(size) : '–', summary: `${name}: ${said || 'nothing'}`, parts }
 }
 
-function weekNote({ done, dropped, completionRate: rate, previousCompletionRate: before }: Analytics): string {
+function weekNote({ done, dropped, completionRate: rate, previousCompletionRate: before }: Analytics, range: AnalyticsRange): string {
   if (rate === null) return 'No tasks planned.'
   const change = before === null ? '' : `, ${rate > before ? 'up from' : rate < before ? 'down from' : 'same as'} ${before}%`
-  return `${done} of ${plural(done + dropped, 'task')} done. That’s ${rate}%${change}.`
+  const howToRead = range === 7 ? '' : ' Each bar is one day; the filled part is what you finished.'
+  return `${done} of ${plural(done + dropped, 'task')} done. That’s ${rate}%${change}.${howToRead}`
 }
 
 function praiseRows(data: Analytics, range: AnalyticsRange, isEnough: boolean, plannedDays: number): StoryRow[] {
@@ -118,7 +110,7 @@ export function analyticsStory(data: Analytics, range: AnalyticsRange): Analytic
   const { finishedDays, appUseDays, noPlanDays, categoryTotals = [] } = data
   const plannedDays = finishedDays - noPlanDays
   const isEnough = appUseDays * 100 >= finishedDays * ENOUGH_USE_PERCENT
-  const shown = periods(data, range)
+  const shown = chartDays(data, range)
   const categories: TimeCategory[] = categoryTotals.map((total) => ({
     id: total.categoryId,
     name: total.categoryId === null ? 'No category' : total.name,
@@ -142,14 +134,14 @@ export function analyticsStory(data: Analytics, range: AnalyticsRange): Analytic
     },
     issues: issueRows(data, range),
     week: {
-      title: range === 7 ? 'Your week' : 'Your usual week',
-      note: weekNote(data),
-      columns: shown.map((period) => weekColumn(period, range)),
+      title: range === 7 ? 'Your week' : 'Your last 30 days',
+      note: weekNote(data, range),
+      columns: shown.map(weekColumn),
     },
     time: categories.length
       ? {
-          note: `${formatDuration(sum(categoryTotals, (total) => total.minutes))} of finished tasks.`,
-          columns: shown.map((period) => timeColumn(period, categories)),
+          note: `${formatDuration(sum(categoryTotals, (total) => total.minutes))} of finished tasks.${range === 7 ? '' : ' Each bar is one day.'}`,
+          columns: shown.map((day) => timeColumn(day, categories)),
           categories,
         }
       : null,

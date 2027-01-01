@@ -94,7 +94,8 @@ describe('AnalyticsPage', () => {
     await user.click(screen.getByRole('button', { name: '30 days' }))
     expect(fetchAnalytics).toHaveBeenLastCalledWith('u1', 30)
     expect(screen.getByRole('button', { name: '30 days' })).toHaveAttribute('aria-pressed', 'true')
-    expect(await screen.findByRole('region', { name: 'Your usual week' })).toBeInTheDocument()
+    const month = await screen.findByRole('region', { name: 'Your last 30 days' })
+    expect(within(month).getAllByRole('img')).toHaveLength(30)
   })
 
   it('shows the empty state without figures', async () => {
