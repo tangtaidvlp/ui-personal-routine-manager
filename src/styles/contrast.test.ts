@@ -47,6 +47,10 @@ const AA_PAIRS: [string, string][] = [
   ['--color-text-on-accent', '--color-now'],
   ['--color-text-on-accent', '--color-secondary'],
   ['--color-accent-text', '--color-bg-surface'],
+  // Today's to-do panel.
+  ['--color-text-primary', '--color-todo-panel-bg'],
+  ['--color-text-secondary', '--color-todo-panel-bg'],
+  ['--color-danger', '--color-todo-panel-bg'],
   // Circle: the Done pill.
   ['--color-text-on-accent', '--color-clock-done-bg'],
   // Analytics rows.

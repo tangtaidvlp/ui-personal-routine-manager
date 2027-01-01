@@ -42,6 +42,7 @@
   --color-brown-dark-300: #B7A58C;
 
   --color-red-700: #A32A1C;
+  --color-orange-50: #FFF5EE;
   --color-orange-100: #FFE4D3;
   --color-orange-600: #D2420C;
   --color-orange-700: #B83809;
@@ -106,6 +107,7 @@
   --color-pink-dark-soft: #362936;
   --color-orange-dark-300: #F5954E;
   --color-orange-dark-pale: #362E2C;
+  --color-orange-dark-faint: #211F26;
   --color-azure-dark-400: #60A5FA;
   --color-azure-dark-soft: #1F3046;
   --color-red-dark-400: #F0686C;
@@ -177,6 +179,8 @@
   --color-buddy-text: var(--color-orange-700);
   --color-active: var(--color-green-600);
   --color-todo-bg: var(--color-azure-100);
+  /* Today's to-do panel: a faint secondary tint */
+  --color-todo-panel-bg: var(--color-orange-50);
   --color-priority-high-bg: var(--color-pink-100);
   --color-priority-high: var(--color-pink-500);
   --color-priority-medium-bg: var(--color-orange-200);
@@ -344,6 +348,7 @@
   --color-buddy-bg: var(--color-orange-dark-soft);
   --color-buddy-text: var(--color-orange-dark-300);
   --color-todo-bg: var(--color-accent-soft);
+  --color-todo-panel-bg: var(--color-orange-dark-faint);
   --color-priority-high-bg: var(--color-pink-dark-soft);
   --color-priority-high: var(--color-pink-dark-400);
   --color-priority-medium-bg: var(--color-orange-dark-pale);
