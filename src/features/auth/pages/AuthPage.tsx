@@ -110,7 +110,9 @@ function AuthPage({ onSignIn, onSignUp, onVerifyEmail, onSendCode }: AuthPagePro
         <header className={styles.topBar}>
           <div className={styles.brand}>
             <MilosLogo size={108} />
-            Milos
+            <span className={styles.name}>
+              <span>Mil</span>os
+            </span>
           </div>
           <div className={styles.theme}>
             <ThemeControl variant="compact" />

@@ -13,8 +13,8 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  /* 40% of the room left by the tallest form (844px) goes above, so the logo sits high and stays put between forms. */
-  padding: max(32px, (100dvh - 844px) * 0.4) 40px 40px;
+  /* 40% of the room left by the tallest form (830px) goes above, so the logo sits high and stays put between forms. */
+  padding: max(32px, (100dvh - 830px) * 0.4) 40px 40px;
   background: var(--color-bg-surface);
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-medium);
@@ -47,7 +47,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
-  padding-top: var(--space-8);
+  padding-top: 34px;
 }
 
 .body {
@@ -124,6 +124,17 @@
   cursor: not-allowed;
 }
 
+/* "Mil" in the logo's orange, "os" in the primary colour; white on the phone's blue bar. */
+@media (min-width: 761px) {
+  .name {
+    color: var(--color-accent);
+  }
+
+  .name > span {
+    color: var(--color-art-orange-bottom);
+  }
+}
+
 /* Phones: a blue bar with the brand, the form under it; no card. */
 @media (max-width: 760px) {
   .column {
@@ -140,7 +151,7 @@
   .topBar {
     justify-content: space-between;
     padding: calc(18px + env(safe-area-inset-top, 0px)) var(--space-4) 18px;
-    background: var(--color-accent);
+    background: var(--color-brand-bar);
     color: var(--color-text-on-accent);
   }
 
@@ -153,14 +164,23 @@
   .brand > svg {
     width: 36px;
     height: 36px;
+    /* A white border that follows the logo's corners: its blue hill is the bar's colour. */
+    box-shadow: 0 0 0 2px var(--color-text-on-accent);
+  }
+
+  :root[data-theme='dark'] .brand > svg {
+    box-shadow: 0 0 0 2px var(--color-bg-surface);
   }
 
   .theme {
     position: static;
   }
 
+  /* The form in the middle of the room under the bar. */
   .content {
-    padding: 28px var(--space-5) var(--space-6);
+    flex: 1;
+    align-content: center;
+    padding: var(--space-6) var(--space-5);
   }
 
   .title {
