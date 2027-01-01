@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { ApiError } from '../../../lib/api.ts'
 import { fetchTodos, scheduleTodo, setTodoDone } from '../api/todos.ts'
@@ -19,7 +20,7 @@ it('fetches once per revision, offers a drop draft and shows a refused drop', as
   const change = <T,>(action: () => Promise<T>) => action()
   const onDraft = vi.fn()
   const panel = (revision: number) => <TodoPanel id="panel" userId="u" date="2099-01-01" canDrag revision={revision} change={change} onDropDraftChange={onDraft} />
-  const view = render(panel(1))
+  const view = render(panel(1), { wrapper: MemoryRouter })
   const row = (await screen.findByText('Report')).closest('li') as HTMLElement
   expect(fetchTodos).toHaveBeenCalledTimes(1)
 
@@ -37,7 +38,7 @@ it('fetches once per revision, offers a drop draft and shows a refused drop', as
 it('keeps a finished to-do, crossed out and focused, until clicked again', async () => {
   vi.mocked(setTodoDone).mockImplementation(async (_userId, _todoId, done) => ({ ...todo, done }))
   const change = <T,>(action: () => Promise<T>) => action()
-  render(<TodoPanel id="panel" userId="u" date="2099-01-01" canDrag revision={1} change={change} onDropDraftChange={vi.fn()} />)
+  render(<TodoPanel id="panel" userId="u" date="2099-01-01" canDrag revision={1} change={change} onDropDraftChange={vi.fn()} />, { wrapper: MemoryRouter })
   const user = userEvent.setup()
 
   await user.click(await screen.findByRole('button', { name: 'Report', pressed: false }))

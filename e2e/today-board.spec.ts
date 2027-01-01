@@ -25,7 +25,7 @@ test('today board: one box of tools, add a task from "More" by keyboard', async 
   await expect(page.locator('.page-header').getByRole('button', { name: 'Today' })).toHaveCount(0)
   await expect(page.getByRole('button', { name: /Add task|Reset day/ })).toHaveCount(0)
 
-  for (const name of ['To-do list', 'Undo', 'Redo', 'Zoom out', 'Zoom in', 'Push mode', 'More']) {
+  for (const name of ['To-do', 'Undo', 'Redo', 'Zoom out', 'Zoom in', 'Push mode', 'More']) {
     await expect(tools.getByRole('button', { name, exact: true })).toBeVisible()
   }
   const reflectionSwitch = tools.getByRole('button', { name: 'Reflection', exact: true })
@@ -101,7 +101,7 @@ test('today board on a phone: tools under the timeline, add a task from the card
   const board = page.locator('.dr-canvas-card')
   const tools = toolsRow(page)
 
-  await expect(page.getByRole('button', { name: 'To-do list' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'To-do', exact: true })).toHaveCount(0)
   await expect(tools.getByRole('button', { name: 'Timeline' })).toBeVisible()
   await expect(tools.getByRole('button', { name: 'Undo', exact: true })).toHaveCount(0)
   // The timeline is above the tools row.

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type DragEvent } from 'react'
+import { Link } from 'react-router-dom'
 import MenuButton from '../../../components/MenuButton.tsx'
 import { FlagIcon, MoreIcon } from '../../../components/icons/index.ts'
 import { useToday } from '../../../hooks/useToday.ts'
@@ -32,11 +33,16 @@ type TodoPanelProps = {
   onDropDraftChange: (draft: DropDraft | null) => void
 }
 
-/** Open to-dos beside the Today board (F030, F037). The page's To-do list button opens and closes it. */
+/** Open to-dos beside the Today board (F030, F037). The page's To-do button opens and closes it. */
 function TodoPanel({ id, ...listProps }: TodoPanelProps) {
   return (
-    <aside id={id} className={styles.panel} aria-label="To-do list">
-      <h2 className={styles.heading}>To-do</h2>
+    <aside id={id} className={styles.panel} aria-label="To-do">
+      <div className={styles.header}>
+        <h2 className={styles.heading}>To-do</h2>
+        <Link to="/todos" className={`ui-btn ${styles.manage}`}>
+          Manage
+        </Link>
+      </div>
       <TodoPanelList {...listProps} />
     </aside>
   )

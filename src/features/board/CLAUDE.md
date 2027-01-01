@@ -30,7 +30,7 @@ Timeline board, toolbar and task dialog, shared by Today, Default routine, Onboa
 - Touch events, not pointer events: only a non-passive `touchmove` stops the browser scrolling under the second finger. `.ob-board-scroll` has `touch-action: pan-x pan-y`, so the page doesn't pinch-zoom over the timeline (it does elsewhere).
 
 ## Tools row (F033: `BoardToolbar`, `ToolsMenu`, `toolControls`)
-- One row: `start` at the left (Today: To-do list; phones: Timeline/Circle), `actions` (Reflection) beside one bordered box at the right: Undo, Redo | zoom | Push mode | "More". No clock, "Add task" or Reset day button.
+- One row: `start` at the left (Today: To-do; phones: Timeline/Circle), `actions` (Reflection) beside one bordered box at the right: Undo, Redo | zoom | Push mode | "More". No clock, "Add task" or Reset day button.
 - Above the timeline on wide screens, under it on phones (≤ 760px), where the box holds only Push mode and "More".
 - "More": Add a task (`onAddTask`), page items (`toolbarMenuActions`: plain buttons), Reset day (only with `onResetDay`). Wide: `MenuButton`; phones: `PhoneCard` that also holds Undo, Redo and zoom (zoom keeps it open).
 - Narrow wide-screen row (container query `board-toolbar`): the Push label hides first (540px; 660px with `actions`), then Undo/Redo and zoom move into "More" (440px; same width in both module files).

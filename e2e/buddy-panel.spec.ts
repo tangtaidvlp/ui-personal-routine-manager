@@ -124,7 +124,7 @@ test('phone: Buddy is a card over the dimmed page, closed by the dark area or th
   expect(Math.round(box.y)).toBe(Math.round(844 * 0.4))
   expect(Math.round(844 - box.y - box.height)).toBe(16)
   // The page behind a modal card can't be reached.
-  const todoTab = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'To-do' })
+  const todoTab = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'To-do list' })
   await todoTab.focus()
   await expect(todoTab).not.toBeFocused()
 

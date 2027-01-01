@@ -8,17 +8,17 @@ test('to-do: add, drag to the timeline, tick, untick, undo, schedule from the pa
   const sidebar = page.locator('.app-sidebar')
   const list = page.getByRole('region', { name: 'Your to-dos' })
   const board = page.locator('.dr-canvas-card')
-  const panel = page.getByRole('complementary', { name: 'To-do list' })
+  const panel = page.getByRole('complementary', { name: 'To-do' })
   const block = board.locator('.ob-board-task').filter({ hasText: 'Write report' })
 
-  await sidebar.getByRole('link', { name: 'To-do' }).click()
+  await sidebar.getByRole('link', { name: 'To-do list' }).click()
   await list.getByLabel('Add a to-do').fill('Write report')
   await list.getByLabel('Add a to-do').press('Enter')
   await expect(list.getByRole('checkbox', { name: 'Done: Write report' })).toBeVisible()
 
   // Drag from the panel to 14:00 (144px per hour on a wide screen at zoom 1.0).
   await sidebar.getByRole('link', { name: 'Today' }).click()
-  await page.getByRole('button', { name: 'To-do list', exact: true }).click()
+  await page.getByRole('button', { name: 'To-do', exact: true }).click()
   await board.locator('.ob-board-scroll').evaluate((element) => {
     element.scrollTop = 1800
   })
@@ -32,7 +32,8 @@ test('to-do: add, drag to the timeline, tick, untick, undo, schedule from the pa
   // Tick the block: the to-do is done.
   await block.getByRole('button', { name: 'Mark as done' }).click()
   await expect(panel.getByRole('button', { name: /^Write report/ })).toHaveCount(0)
-  await sidebar.getByRole('link', { name: 'To-do' }).click()
+  await panel.getByRole('link', { name: 'Manage' }).click()
+  await expect(page).toHaveURL(/#\/todos/)
   await list.getByRole('button', { name: 'Done', exact: true }).click()
   await list.getByRole('checkbox', { name: 'Done: Write report', checked: true }).click()
   await expect(list.getByRole('checkbox', { name: 'Done: Write report', checked: false })).toBeVisible()

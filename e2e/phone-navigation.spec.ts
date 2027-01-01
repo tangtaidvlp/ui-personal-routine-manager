@@ -18,7 +18,7 @@ for (const width of [390, 320]) {
     await registerAndOnboard(page)
     await expectPage(page, 'today')
 
-    for (const [name, path] of [['To-do', 'todos'], ['Lessons', 'lessons'], ['Today', 'today'], ['More', 'more']]) {
+    for (const [name, path] of [['To-do list', 'todos'], ['Lessons', 'lessons'], ['Today', 'today'], ['More', 'more']]) {
       await tab(page, name).click()
       await expectPage(page, path)
       await expect(tab(page, name)).toHaveAttribute('aria-current', 'page')

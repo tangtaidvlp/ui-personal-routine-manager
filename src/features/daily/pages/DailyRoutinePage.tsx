@@ -139,19 +139,19 @@ function DailyRoutinePage() {
   ) : null
   const addTarget = reflectionReady ? 'reality' : 'plan'
   const viewSwitch = <BoardViewSwitch value={boardView} onChange={setBoardView} />
-  // Phones have the To-do tab, so the tools row holds Timeline/Circle there instead.
+  // Phones have the To-do list tab, so the tools row holds Timeline/Circle there instead.
   const todoButton = canShowTodos ? (
     <button
       type="button"
       className={showTodoPanel ? 'ui-btn is-active' : 'ui-btn'}
-      title="To-do list"
-      aria-label="To-do list"
+      title="To-do"
+      aria-label="To-do"
       aria-expanded={showTodoPanel}
       aria-controls={showTodoPanel ? TODO_PANEL_ID : undefined}
       onClick={() => setTodoPanelState(showTodoPanel ? 'closed' : 'open')}
     >
       <ChecklistIcon size={18} />
-      <span className={styles.todoLabel}>To-do list</span>
+      <span className={styles.todoLabel}>To-do</span>
     </button>
   ) : null
 
