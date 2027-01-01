@@ -5,7 +5,7 @@ describe('normalizeZoom', () => {
   it('keeps valid steps', () => {
     expect(normalizeZoom(1)).toBe(1)
     expect(normalizeZoom(1.25)).toBe(1.25)
-    expect(normalizeZoom(3)).toBe(3)
+    expect(normalizeZoom(1.5)).toBe(1.5)
   })
 
   it('clamps to the allowed range', () => {

@@ -32,8 +32,8 @@ import { taskLayout } from '../utils/taskCard.ts'
 
 const MINUTES_PER_DAY = 1440
 // One hour at 100% zoom.
-const HOUR_HEIGHT_PX = 72
-const PHONE_HOUR_HEIGHT_PX = 64
+const HOUR_HEIGHT_PX = 144
+const PHONE_HOUR_HEIGHT_PX = 128
 // An hour label this close to the "now" label would collide with it.
 const NOW_LABEL_CLEARANCE_PX = 15
 const SNAP_MINUTES = 5

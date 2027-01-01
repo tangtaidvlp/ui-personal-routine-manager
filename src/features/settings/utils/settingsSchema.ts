@@ -8,7 +8,7 @@ import type { ApiTheme, BuddyToneId, SettingKey, ThemePreference, UserSettings }
  */
 
 export const ZOOM_MIN = 0.5
-export const ZOOM_MAX = 3.0
+export const ZOOM_MAX = 1.5
 export const ZOOM_STEP = 0.25
 
 const API_THEMES: Record<ThemePreference, ApiTheme> = { light: 'LIGHT', dark: 'DARK', system: 'SYSTEM' }
