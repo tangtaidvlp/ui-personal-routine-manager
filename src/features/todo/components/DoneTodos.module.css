@@ -1,74 +1,55 @@
-.card {
+.section {
+  display: flex;
   flex-shrink: 0;
-  margin-top: var(--space-4);
-  border-radius: var(--radius-task);
-  background: var(--color-bg-subtle);
+  flex-direction: column;
+  margin-top: var(--space-5);
+}
+
+.heading {
+  margin: 0;
+  font-size: 20px;
+  line-height: 24px;
 }
 
 .toggle {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  width: 100%;
-  min-height: 48px;
-  padding: 0 14px;
+  gap: var(--space-3);
+  min-height: 32px;
+  padding: 0;
   border: 0;
-  border-radius: var(--radius-task);
+  border-radius: var(--radius-xs);
   background: transparent;
   color: var(--color-text-primary);
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-semibold);
+  font: inherit;
+  font-weight: var(--font-weight-bold);
   cursor: pointer;
-}
-
-.tick {
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--color-success);
-  color: var(--color-bg-surface);
-}
-
-.count {
-  color: var(--color-text-secondary);
-  font-weight: var(--font-weight-regular);
-  font-variant-numeric: tabular-nums;
-}
-
-.chevron {
-  margin-left: auto;
-  color: var(--color-text-secondary);
 }
 
 .toggle[aria-expanded='true'] .chevron {
   transform: rotate(180deg);
 }
 
-.content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding-bottom: var(--space-2);
+/* Keeps its line while the count loads. */
+.count {
+  min-height: 20px;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+  line-height: 20px;
 }
 
 .list {
   display: flex;
   flex-direction: column;
-  margin: 0;
+  margin: var(--space-2) 0 0;
   padding: 0;
   list-style: none;
 }
 
 .more {
   align-self: center;
-}
-
-.note {
-  margin: 0;
-  padding: 0 14px;
-  color: var(--color-text-secondary);
+  margin-top: var(--space-2);
 }
 
 .error {
@@ -76,7 +57,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
-  padding: 0 14px;
   color: var(--color-danger);
   font-size: var(--font-size-sm);
 }

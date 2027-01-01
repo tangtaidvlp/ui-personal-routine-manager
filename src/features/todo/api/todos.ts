@@ -55,8 +55,9 @@ export async function fetchTodos(userId: string): Promise<OpenTodos> {
 }
 
 export async function fetchDoneTodos(userId: string, page: number): Promise<DoneTodosPage> {
-  const raw = await apiRequest<{ todos?: unknown; hasMore?: unknown } | null>(`${todosPath(userId)}/done?page=${page}`, { method: 'GET' })
-  return { todos: toTodos(raw?.todos), hasMore: raw?.hasMore === true }
+  const raw = await apiRequest<{ todos?: unknown; hasMore?: unknown; total?: unknown } | null>(`${todosPath(userId)}/done?page=${page}`, { method: 'GET' })
+  const todos = toTodos(raw?.todos)
+  return { todos, hasMore: raw?.hasMore === true, total: typeof raw?.total === 'number' ? raw.total : todos.length }
 }
 
 export async function fetchTodo(userId: string, todoId: string): Promise<Todo> {

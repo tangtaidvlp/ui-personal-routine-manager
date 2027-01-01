@@ -40,9 +40,7 @@ function TodoPage() {
   const [filters, setFilters] = useState(DEFAULT_FILTERS)
   const [isFilterOpen, setIsFilterOpen] = useState(false)
   const [isDoneOpen, setIsDoneOpen] = useState(false)
-  // Once loaded it stays up to date while folded, so its count is never stale.
-  const [hasOpenedDone, setHasOpenedDone] = useState(false)
-  const done = useDoneTodos(userId, hasOpenedDone)
+  const done = useDoneTodos(userId)
   const [editing, setEditing] = useState<Todo | null>(null)
   const [scheduling, setScheduling] = useState<Todo | null>(null)
   const [pendingDelete, setPendingDelete] = useState<Todo | null>(null)
@@ -272,15 +270,7 @@ function TodoPage() {
             <>
               {openTodos.length > 0 ? <ul className={styles.list}>{openTodos.map(renderRow)}</ul> : null}
               {openTodos.length === 0 ? <p className={styles.note}>{todos.length === 0 ? 'Nothing to do yet.' : 'No to-dos here.'}</p> : null}
-              <DoneTodos
-                isOpen={isDoneOpen}
-                onToggle={() => {
-                  setIsDoneOpen(!isDoneOpen)
-                  setHasOpenedDone(true)
-                }}
-                done={done}
-                renderRow={renderRow}
-              />
+              <DoneTodos isOpen={isDoneOpen} onToggle={() => setIsDoneOpen(!isDoneOpen)} done={done} renderRow={renderRow} />
             </>
           ) : null}
         </div>

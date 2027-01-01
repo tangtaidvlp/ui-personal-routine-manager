@@ -8,7 +8,7 @@ import TodoPage from './TodoPage.tsx'
 const base = { notes: null, dueDate: null, priority: null, durationMinutes: null, categoryId: null, steps: [], done: false, completedAt: null, createdAt: '2026-01-01T00:00:00Z', scheduled: null }
 vi.mock('../api/todos.ts', () => ({
   fetchTodos: async () => ({ todos: [{ ...base, id: '1', title: 'One' }, { ...base, id: '2', title: 'Two' }], limit: 500 }),
-  fetchDoneTodos: async () => ({ todos: [], hasMore: false }),
+  fetchDoneTodos: async () => ({ todos: [], hasMore: false, total: 0 }),
   fetchTodo: async () => ({ ...base, id: '9', title: 'Linked', done: true }),
   createTodo: async (_u: string, r: object) => ({ ...base, ...r, id: '3' }),
   updateTodo: async (_u: string, id: string, r: object) => ({ ...base, ...r, id }),
