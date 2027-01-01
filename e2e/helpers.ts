@@ -12,12 +12,12 @@ export function newTestUser(): TestUser {
 /** The local test inbox the backend sends to. */
 const MAILPIT_URL = process.env.E2E_MAILPIT_URL ?? 'http://localhost:8025'
 
-/** The code in the newest email to `email`; polls because mail is sent after the response. */
-export async function readVerificationCode(page: Page, email: string): Promise<string> {
+/** The code in the newest email to `email` with this subject; polls because mail is sent after the response. */
+export async function readVerificationCode(page: Page, email: string, subject = 'Verify your email for Milos'): Promise<string> {
   let code = ''
   await expect
     .poll(async () => {
-      const search = await page.request.get(`${MAILPIT_URL}/api/v1/search`, { params: { query: `to:"${email}"` } })
+      const search = await page.request.get(`${MAILPIT_URL}/api/v1/search`, { params: { query: `to:"${email}" subject:"${subject}"` } })
       const [newest] = ((await search.json()) as { messages: { ID: string }[] }).messages
       if (!newest) return ''
       const message = await page.request.get(`${MAILPIT_URL}/api/v1/message/${newest.ID}`)

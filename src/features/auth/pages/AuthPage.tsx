@@ -3,6 +3,7 @@ import type { AuthMode } from '../types/auth.ts'
 import type { RegisterResponse } from '../api/auth.ts'
 import AboutPanel from '../components/AboutPanel.tsx'
 import AuthField from '../components/AuthField.tsx'
+import PasswordResetSteps from '../components/PasswordResetSteps.tsx'
 import Spinner from '../components/Spinner.tsx'
 import VerifyEmailForm from '../components/VerifyEmailForm.tsx'
 import { checkCredentials } from '../utils/authChecks.ts'
@@ -33,6 +34,8 @@ function AuthPage({ onSignIn, onSignUp, onVerifyEmail, onSendCode }: AuthPagePro
   const [signInError, setSignInError] = useState<string | null>(null)
   const [signUpError, setSignUpError] = useState<string | null>(null)
   const [verification, setVerification] = useState<Verification | null>(null)
+  const [isResettingPassword, setIsResettingPassword] = useState(false)
+  const [isPasswordChanged, setIsPasswordChanged] = useState(false)
 
   const onModeChange = (nextMode: AuthMode) => {
     if (isLoggingIn || isRegistering) {
@@ -40,6 +43,7 @@ function AuthPage({ onSignIn, onSignUp, onVerifyEmail, onSendCode }: AuthPagePro
     }
 
     setMode(nextMode)
+    setIsPasswordChanged(false)
     setSignInError(null)
     setSignUpError(null)
   }
@@ -50,6 +54,14 @@ function AuthPage({ onSignIn, onSignUp, onVerifyEmail, onSendCode }: AuthPagePro
     setSignInEmail(next.email)
     setSignInPassword('')
     setVerification(next)
+  }
+
+  const endPasswordReset = (email: string, isChanged: boolean) => {
+    setSignInEmail(email)
+    setSignInPassword('')
+    setSignInError(null)
+    setIsPasswordChanged(isChanged)
+    setIsResettingPassword(false)
   }
 
   // What was wrong with a form no longer applies once one of its fields changes.
@@ -123,16 +135,31 @@ function AuthPage({ onSignIn, onSignUp, onVerifyEmail, onSendCode }: AuthPagePro
           <div className={styles.body}>
             {verification ? (
               <VerifyEmailForm
+                name="Verify email"
                 email={verification.email}
-                isCodeJustSent={verification.isCodeJustSent}
+                textBefore={verification.isCodeJustSent ? 'We sent a 6-digit code to ' : 'Enter the 6-digit code we sent to '}
+                textAfter={verification.isCodeJustSent ? undefined : ', or ask for a new one.'}
+                sentMessage="We sent a new code."
                 onVerify={(code) => onVerifyEmail(verification.email, verification.password, code)}
                 onSendCode={() => onSendCode(verification.email, verification.password)}
                 onBack={() => setVerification(null)}
               />
+            ) : isResettingPassword ? (
+              <PasswordResetSteps
+                initialEmail={signInEmail}
+                onBack={(email) => endPasswordReset(email, false)}
+                onChanged={(email) => endPasswordReset(email, true)}
+              />
             ) : (
               <>
                 <h1 className={styles.title}>{isSignIn ? 'Good to see you!' : 'Create your account'}</h1>
-                <p className={styles.subtitle}>{isSignIn ? 'Sign in to see your day.' : 'Then plan your first day with Buddy.'}</p>
+                <p className={styles.subtitle} role={isPasswordChanged ? 'status' : undefined}>
+                  {isPasswordChanged
+                    ? 'Your password was changed. Sign in with the new one.'
+                    : isSignIn
+                      ? 'Sign in to see your day.'
+                      : 'Then plan your first day with Buddy.'}
+                </p>
 
                 {isSignIn ? (
                   <form key="signin" aria-label="Sign in" noValidate onSubmit={handleSignIn}>
@@ -153,6 +180,7 @@ function AuthPage({ onSignIn, onSignUp, onVerifyEmail, onSendCode }: AuthPagePro
                         name="password"
                         autoComplete="current-password"
                         required
+                        autoFocus={isPasswordChanged}
                         disabled={isLoggingIn}
                         value={signInPassword}
                         onChange={edit(setSignInPassword, setSignInError)}
@@ -173,6 +201,11 @@ function AuthPage({ onSignIn, onSignUp, onVerifyEmail, onSendCode }: AuthPagePro
                         'Sign in'
                       )}
                     </button>
+                    <p className={styles.line}>
+                      <button type="button" className={styles.link} onClick={() => setIsResettingPassword(true)} disabled={isLoggingIn}>
+                        Forgot your password?
+                      </button>
+                    </p>
                   </form>
                 ) : (
                   <form key="signup" aria-label="Sign up" noValidate onSubmit={handleSignUp}>

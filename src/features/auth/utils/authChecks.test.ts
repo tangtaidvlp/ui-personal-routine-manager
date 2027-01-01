@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { checkCredentials } from './authChecks.ts'
+import { checkCredentials, checkEmail } from './authChecks.ts'
+
+describe('checkEmail', () => {
+  it('asks for an email or accepts it', () => {
+    expect(checkEmail('ann')).toBe('Enter your email address.')
+    expect(checkEmail(' ann@host.com ')).toBeNull()
+  })
+})
 
 describe('checkCredentials', () => {
   it.each(['', '   ', 'ann', 'ann@host', 'a nn@host.com', '@host.com'])('asks for an email for "%s"', (email) => {

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest'
-import { decodeJwt, sendVerificationCode, toAuthUser, verifyEmail } from './auth.ts'
+import { changeForgottenPassword, checkPasswordResetCode, decodeJwt, requestPasswordReset, sendVerificationCode, toAuthUser, verifyEmail } from './auth.ts'
 import { apiRequest } from '../../../lib/api.ts'
 
 vi.mock('../../../lib/api.ts', () => ({ apiRequest: vi.fn() }))
@@ -57,5 +57,19 @@ describe('email verification calls', () => {
     expect(apiRequest).toHaveBeenLastCalledWith('/api/v1/auth/verify-email', { method: 'POST', json: { email: 'a@b.c', password: 'pw', code: '123456' } })
     await sendVerificationCode('a@b.c', 'pw')
     expect(apiRequest).toHaveBeenLastCalledWith('/api/v1/auth/verification-code', { method: 'POST', json: { email: 'a@b.c', password: 'pw' } })
+  })
+})
+
+describe('password reset calls', () => {
+  it('posts the email, then the code, then the key with the new password', async () => {
+    await requestPasswordReset('a@b.c')
+    expect(apiRequest).toHaveBeenLastCalledWith('/api/v1/auth/password-reset', { method: 'POST', json: { email: 'a@b.c' } })
+    await checkPasswordResetCode('a@b.c', '123456')
+    expect(apiRequest).toHaveBeenLastCalledWith('/api/v1/auth/password-reset/code', { method: 'POST', json: { email: 'a@b.c', code: '123456' } })
+    await changeForgottenPassword('a@b.c', 'key', 'new-pw')
+    expect(apiRequest).toHaveBeenLastCalledWith('/api/v1/auth/password-reset/password', {
+      method: 'POST',
+      json: { email: 'a@b.c', resetKey: 'key', newPassword: 'new-pw' },
+    })
   })
 })

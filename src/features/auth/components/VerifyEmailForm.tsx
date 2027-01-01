@@ -4,9 +4,12 @@ import authStyles from '../pages/AuthPage.module.css'
 import styles from './VerifyEmailForm.module.css'
 
 type VerifyEmailFormProps = {
+  /** Names the form and its button. */
+  name: 'Verify email' | 'Verify code'
   email: string
-  /** True right after sign-up; after a refused sign-in no email was just sent. */
-  isCodeJustSent: boolean
+  textBefore: string
+  textAfter?: string
+  sentMessage: string
   onVerify: (code: string) => Promise<void>
   onSendCode: () => Promise<void>
   onBack: () => void
@@ -16,7 +19,8 @@ const CODE_LENGTH = 6
 
 const toCode = (text: string) => text.replace(/\D/g, '').slice(0, CODE_LENGTH)
 
-function VerifyEmailForm({ email, isCodeJustSent, onVerify, onSendCode, onBack }: VerifyEmailFormProps) {
+/** The emailed-code step of email verification (F043) and password reset (F047). */
+function VerifyEmailForm({ name, email, textBefore, textAfter, sentMessage, onVerify, onSendCode, onBack }: VerifyEmailFormProps) {
   const [code, setCode] = useState('')
   const [pendingAction, setPendingAction] = useState<'verify' | 'send' | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -76,12 +80,12 @@ function VerifyEmailForm({ email, isCodeJustSent, onVerify, onSendCode, onBack }
   }
 
   return (
-    <form aria-label="Verify email" noValidate onSubmit={handleSubmit}>
+    <form aria-label={name} noValidate onSubmit={handleSubmit}>
       <h1 className={authStyles.title}>Check your email</h1>
       <p className={authStyles.subtitle}>
-        {isCodeJustSent ? 'We sent a 6-digit code to ' : 'Enter the 6-digit code we sent to '}
+        {textBefore}
         <span className={styles.email}>{email}</span>
-        {!isCodeJustSent && ', or ask for a new one.'}
+        {textAfter}
       </p>
       <div className={styles.code}>
         {Array.from({ length: CODE_LENGTH }, (_, index) => (
@@ -111,7 +115,7 @@ function VerifyEmailForm({ email, isCodeJustSent, onVerify, onSendCode, onBack }
         </p>
       )}
       {/* Always mounted, so screen readers announce the message when it arrives. */}
-      <div role="status">{hasSentNewCode && <p className={styles.sent}>We sent a new code.</p>}</div>
+      <div role="status">{hasSentNewCode && <p className={styles.sent}>{sentMessage}</p>}</div>
       <button type="submit" className={`ui-btn ui-btn-primary ${authStyles.submit}`} disabled={isBusy}>
         {pendingAction === 'verify' ? (
           <>
@@ -119,7 +123,7 @@ function VerifyEmailForm({ email, isCodeJustSent, onVerify, onSendCode, onBack }
             Verifying...
           </>
         ) : (
-          'Verify email'
+          name
         )}
       </button>
       <p className={authStyles.line}>
