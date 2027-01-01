@@ -50,12 +50,6 @@ function PasswordResetSteps({ initialEmail, onBack, onChanged }: PasswordResetSt
     })
   }
 
-  const startAgain = () => {
-    setPassword('')
-    setError(null)
-    setStep('email')
-  }
-
   if (step === 'code') {
     return (
       <VerifyEmailForm
@@ -137,8 +131,8 @@ function PasswordResetSteps({ initialEmail, onBack, onChanged }: PasswordResetSt
         )}
       </button>
       <p className={authStyles.line}>
-        <button type="button" className={authStyles.link} onClick={isEmailStep ? () => onBack(email.trim()) : startAgain} disabled={isBusy}>
-          {isEmailStep ? 'Back to sign in' : 'Start again'}
+        <button type="button" className={authStyles.link} onClick={() => onBack(email.trim())} disabled={isBusy}>
+          Back to sign in
         </button>
       </p>
     </form>

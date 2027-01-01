@@ -202,15 +202,15 @@ describe('AuthPage password reset', () => {
     expect(requestPasswordReset).toHaveBeenCalledTimes(2)
   })
 
-  it('shows a refused password or key and can start again', async () => {
+  it('shows a refused password or key and can go back to sign-in', async () => {
     vi.mocked(changeForgottenPassword).mockRejectedValue(new ApiError(400, 'This password reset has expired.'))
     renderPage()
     await reachNewPassword()
     type('New password', 'new-pass-1')
     click('Change password')
     expect(await screen.findByRole('alert')).toHaveTextContent('This password reset has expired.')
-    click('Start again')
-    expect(await heading('Forgot your password?')).toBeInTheDocument()
+    click('Back to sign in')
+    expect(await heading('Good to see you!')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })
