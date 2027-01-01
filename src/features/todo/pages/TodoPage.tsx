@@ -30,7 +30,7 @@ const FILTER_ID = 'todo-filter'
 
 const errorMessage = (err: unknown, fallback: string) => (err instanceof ApiError ? err.message : fallback)
 
-/** To-do list (specs/F030-todo-list, specs/.done.F037-todo). `?open=<id>` opens that to-do's dialog. */
+/** To-do list (specs/F030-todo-list, specs/.done.F037-todo). `?open=<id>` opens that to-do's dialog, or Done when it is finished. */
 function TodoPage() {
   const { user, isMobile } = useShellContext()
   const userId = user?.id
@@ -52,7 +52,6 @@ function TodoPage() {
   const focusTargetsRef = useRef<string[] | null>(null)
 
   const openTodos = applyFilters(todos, filters, today)
-  const shown = isDoneOpen ? [...openTodos, ...done.todos] : openTodos
   const counts = Object.fromEntries(OPEN_VIEWS.map(({ id }) => [id, todosInView(todos, id, today).length])) as Record<TodoView, number>
   const activeFilters = countActiveFilters(filters)
 
@@ -72,8 +71,8 @@ function TodoPage() {
   })
 
   const focusNeighbourOf = (todoId: string) => {
-    const index = shown.findIndex((todo) => todo.id === todoId)
-    const neighbours = [shown[index + 1], shown[index - 1]].filter(Boolean)
+    const index = openTodos.findIndex((todo) => todo.id === todoId)
+    const neighbours = [openTodos[index + 1], openTodos[index - 1]].filter(Boolean)
     focusTargetsRef.current = [...neighbours.map((todo) => todoCheckId(todo.id)), QUICK_ADD_ID]
   }
 
@@ -92,7 +91,13 @@ function TodoPage() {
     if (!userId || !openId) return
     let isActive = true
     fetchTodo(userId, openId)
-      .then((todo) => isActive && setEditing(todo))
+      .then((todo) => {
+        if (!isActive) return
+        if (todo.done) {
+          setIsDoneOpen(true)
+          clearOpenParam()
+        } else setEditing(todo)
+      })
       .catch((err) => {
         if (!isActive) return
         setPageError(err instanceof ApiError && err.status === 404 ? TODO_GONE : errorMessage(err, "Couldn't open the to-do. Please try again."))
@@ -134,7 +139,6 @@ function TodoPage() {
       if (!(err instanceof ApiError) || err.status !== 404) throw err
       handleWriteError(err, TODO_GONE)
     }
-    done.reload()
     closeDialog()
   }
 
@@ -142,16 +146,15 @@ function TodoPage() {
     try {
       await update(todo.id, { ...toTodoRequest(todo), priority })
       setPageError(null)
-      done.reload()
     } catch (err) {
       handleWriteError(err, "Couldn't update the to-do. Please try again.")
     }
   }
 
-  const handleToggleDone = async (todo: Todo) => {
+  const handleFinish = async (todo: Todo) => {
     focusNeighbourOf(todo.id)
     try {
-      await setDone(todo.id, !todo.done)
+      await setDone(todo.id, true)
       setPageError(null)
       done.reload()
     } catch (err) {
@@ -167,7 +170,6 @@ function TodoPage() {
       try {
         await remove(todo.id)
         setPageError(null)
-        done.reload()
       } catch (err) {
         handleWriteError(err, "Couldn't delete the to-do. Please try again.")
       }
@@ -193,7 +195,7 @@ function TodoPage() {
       todo={todo}
       today={today}
       categoryName={categories.find((category) => category.id === todo.categoryId)?.name}
-      onToggleDone={handleToggleDone}
+      onFinish={handleFinish}
       onEdit={setEditing}
       menu={<TodoRowMenu todo={todo} isMobile={isMobile} onOpenCard={(picked) => setOptionsId(picked.id)} {...actions} />}
     />
@@ -270,7 +272,7 @@ function TodoPage() {
             <>
               {openTodos.length > 0 ? <ul className={styles.list}>{openTodos.map(renderRow)}</ul> : null}
               {openTodos.length === 0 ? <p className={styles.note}>{todos.length === 0 ? 'Nothing to do yet.' : 'No to-dos here.'}</p> : null}
-              <DoneTodos isOpen={isDoneOpen} onToggle={() => setIsDoneOpen(!isDoneOpen)} done={done} renderRow={renderRow} />
+              <DoneTodos isOpen={isDoneOpen} onToggle={() => setIsDoneOpen(!isDoneOpen)} done={done} />
             </>
           ) : null}
         </div>
@@ -279,7 +281,7 @@ function TodoPage() {
       </section>
 
       {isMobile ? (
-        <TodoOptionsCard todo={[...todos, ...done.todos].find((todo) => todo.id === optionsId)} onClose={() => setOptionsId(null)} {...actions} />
+        <TodoOptionsCard todo={todos.find((todo) => todo.id === optionsId)} onClose={() => setOptionsId(null)} {...actions} />
       ) : null}
 
       {editing ? (

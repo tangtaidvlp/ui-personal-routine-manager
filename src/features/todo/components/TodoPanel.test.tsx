@@ -48,7 +48,8 @@ it('marks a to-do done and not done from its menu; a finished one stays, crossed
 
   await user.click(await screen.findByRole('button', { name: 'Options: Report' }))
   await user.click(screen.getByRole('button', { name: 'Mark as done' }))
-  expect(await screen.findByRole('button', { name: 'Report (done)' })).toBeInTheDocument()
+  expect(await screen.findByText('(done)')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /^Report/ })).toBeNull()
 
   await user.click(screen.getByRole('button', { name: 'Options: Report' }))
   expect(screen.queryByRole('button', { name: 'Schedule' })).toBeNull()

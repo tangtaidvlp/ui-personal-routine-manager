@@ -11,24 +11,25 @@ type TodoRowProps = {
   /** `yyyy-MM-dd`. */
   today: string
   categoryName?: string
-  onToggleDone: (todo: Todo) => void
+  onFinish: (todo: Todo) => void
   onEdit: (todo: Todo) => void
   /** The "…" button. */
   menu: ReactNode
 }
 
-function TodoRow({ todo, today, categoryName, onToggleDone, onEdit, menu }: TodoRowProps) {
+/** One open to-do. */
+function TodoRow({ todo, today, categoryName, onFinish, onEdit, menu }: TodoRowProps) {
   const { scheduled, steps, priority } = todo
-  const due = todo.done ? null : dueText(todo, today)
+  const due = dueText(todo, today)
 
   return (
-    <li className={styles.row} data-priority={priority ?? undefined} data-done={todo.done || undefined}>
+    <li className={styles.row} data-priority={priority ?? undefined}>
       <input
         id={todoCheckId(todo.id)}
         type="checkbox"
         className={styles.check}
-        checked={todo.done}
-        onChange={() => onToggleDone(todo)}
+        checked={false}
+        onChange={() => onFinish(todo)}
         aria-label={`Done: ${todo.title}`}
       />
       <div className={styles.body}>
@@ -50,7 +51,7 @@ function TodoRow({ todo, today, categoryName, onToggleDone, onEdit, menu }: Todo
           {categoryName ? <span>{categoryName}</span> : null}
         </span>
       </div>
-      {priority && !todo.done ? (
+      {priority ? (
         <span className={styles.flag} role="img" aria-label={`${priorityLabel(priority)} priority`} title={`${priorityLabel(priority)} priority`}>
           <FlagIcon size={18} />
         </span>

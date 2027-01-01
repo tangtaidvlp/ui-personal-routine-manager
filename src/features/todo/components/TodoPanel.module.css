@@ -107,6 +107,7 @@
 
 .block[data-done] .edit {
   color: var(--color-text-secondary);
+  cursor: default;
 }
 
 .text {

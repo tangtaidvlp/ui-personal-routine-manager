@@ -21,10 +21,6 @@
   background: var(--color-priority-low-bg);
 }
 
-.row[data-done] {
-  background: transparent;
-}
-
 /* A round tick in a 44px target. */
 .check {
   display: grid;
@@ -38,32 +34,13 @@
   cursor: pointer;
 }
 
-.check::before,
-.check::after {
-  content: '';
-  grid-area: 1 / 1;
-}
-
 .check::before {
+  content: '';
   width: 22px;
   height: 22px;
   border: 1.2px solid var(--color-border-strong);
   border-radius: 50%;
   background: var(--color-bg-surface);
-}
-
-.check:checked::before {
-  border-color: var(--color-success);
-  background: var(--color-success);
-}
-
-.check:checked::after {
-  width: 5px;
-  height: 10px;
-  margin-bottom: 2px;
-  border: solid var(--color-bg-surface);
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
 }
 
 /* The quiet texts drop under the title when there is no room beside it. */
@@ -91,11 +68,6 @@
   text-align: left;
   overflow-wrap: anywhere;
   cursor: pointer;
-}
-
-.row[data-done] .title {
-  color: var(--color-text-secondary);
-  text-decoration: line-through;
 }
 
 .meta {

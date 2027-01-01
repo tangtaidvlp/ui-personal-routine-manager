@@ -17,12 +17,10 @@ function TodoActions({ todo, onChangePriority, onSchedule, onEdit, onDelete }: T
       <div className={styles.priority} data-keep-open>
         <PrioritySwitch value={todo.priority} onChange={(priority) => onChangePriority(todo, priority)} />
       </div>
-      {todo.done ? null : (
-        <button type="button" onClick={() => onSchedule(todo)}>
-          <CalendarIcon size={20} />
-          Schedule
-        </button>
-      )}
+      <button type="button" onClick={() => onSchedule(todo)}>
+        <CalendarIcon size={20} />
+        Schedule
+      </button>
       <button type="button" onClick={() => onEdit(todo)}>
         <PencilIcon size={20} />
         Edit

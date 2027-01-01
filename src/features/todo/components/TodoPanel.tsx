@@ -89,15 +89,13 @@ function TodoPanelList({ userId, date, canDrag, revision, change, onDropDraftCha
 
   const report = (err: unknown) => setNotice(err instanceof ApiError ? err.message : "Couldn't update the to-do. Please try again.")
 
-  const dropFinished = (todoId: string) => setFinished((current) => current.filter((item) => item.id !== todoId))
-
   const handleToggle = async (todo: Todo, done: boolean) => {
     changedIdRef.current = todo.id
     if (done) setFinished((current) => [...current.filter((item) => item.id !== todo.id), todo])
     try {
       await change(() => setDone(todo.id, done), { notify: false })
     } catch (err) {
-      if (err instanceof ApiError && err.status === 404) dropFinished(todo.id)
+      if (err instanceof ApiError && err.status === 404) setFinished((current) => current.filter((item) => item.id !== todo.id))
       report(err)
     }
   }
@@ -105,11 +103,9 @@ function TodoPanelList({ userId, date, canDrag, revision, change, onDropDraftCha
   const handleSave = async (todo: Todo, request: TodoRequest) => {
     try {
       await change(() => update(todo.id, request), { notify: false })
-      setFinished((current) => current.map((item) => (item.id === todo.id ? { ...item, ...request } : item)))
     } catch (err) {
       // Any other refusal shows in the dialog, which keeps what was typed.
       if (!(err instanceof ApiError) || err.status !== 404) throw err
-      dropFinished(todo.id)
       setNotice(TODO_GONE)
     }
     setEditing(null)
@@ -120,7 +116,6 @@ function TodoPanelList({ userId, date, canDrag, revision, change, onDropDraftCha
     setIsDeleting(true)
     try {
       await change(() => remove(todo.id), { notify: false })
-      dropFinished(todo.id)
     } catch (err) {
       report(err)
     }
@@ -165,22 +160,27 @@ function TodoPanelList({ userId, date, canDrag, revision, change, onDropDraftCha
       onDragStart={(event) => handleDragStart(event, todo)}
       onDragEnd={() => onDropDraftChange(null)}
     >
-      <button type="button" id={todoEditId(todo.id)} className={styles.edit} onClick={() => setEditing(todo)}>
-        <span className={styles.text}>
-          <span className={styles.title}>{todo.title}</span>{' '}
-          {isFinished ? <span className="visually-hidden">(done)</span> : null}
-          {!isFinished && todo.scheduled && isScheduled(todo, today) ? (
-            <span className={styles.meta}>
-              Scheduled {formatDay(todo.scheduled.date, today)}, {todo.scheduled.startTime}
+      {isFinished ? (
+        <span className={styles.edit}>
+          <span className={styles.title}>{todo.title}</span> <span className="visually-hidden">(done)</span>
+        </span>
+      ) : (
+        <button type="button" id={todoEditId(todo.id)} className={styles.edit} onClick={() => setEditing(todo)}>
+          <span className={styles.text}>
+            <span className={styles.title}>{todo.title}</span>
+            {todo.scheduled && isScheduled(todo, today) ? (
+              <span className={styles.meta}>
+                Scheduled {formatDay(todo.scheduled.date, today)}, {todo.scheduled.startTime}
+              </span>
+            ) : null}
+          </span>
+          {todo.priority ? (
+            <span className={styles.flag} role="img" aria-label={`${priorityLabel(todo.priority)} priority`} title={`${priorityLabel(todo.priority)} priority`}>
+              <FlagIcon size={16} />
             </span>
           ) : null}
-        </span>
-        {!isFinished && todo.priority ? (
-          <span className={styles.flag} role="img" aria-label={`${priorityLabel(todo.priority)} priority`} title={`${priorityLabel(todo.priority)} priority`}>
-            <FlagIcon size={16} />
-          </span>
-        ) : null}
-      </button>
+        </button>
+      )}
       <div className={styles.menu}>
         <MenuButton label={`Options: ${todo.title}`} content={<MoreIcon size={18} />} className={styles.more} align="end" panelWidth="fit">
           <button type="button" onClick={() => void handleToggle(todo, !isFinished)}>

@@ -34,11 +34,12 @@ test('to-do: add, drag to the timeline, tick, untick, undo, schedule from the pa
   await expect(panel.getByRole('button', { name: /^Write report/ })).toHaveCount(0)
   await panel.getByRole('link', { name: 'Manage' }).click()
   await expect(page).toHaveURL(/#\/todos/)
-  await expect(list.getByText('1 to-do', { exact: true })).toBeVisible()
+  await expect(list.getByText('1 task', { exact: true })).toBeVisible()
   await list.getByRole('button', { name: 'Done', exact: true }).click()
-  await list.getByRole('checkbox', { name: 'Done: Write report', checked: true }).click()
-  await expect(list.getByRole('checkbox', { name: 'Done: Write report', checked: false })).toBeVisible()
-  await expect(list.getByText('Nothing done yet.')).toBeVisible()
+  // A finished to-do is only to look at: nothing in its row can be clicked.
+  const doneRow = list.getByRole('region', { name: 'Done to-dos' }).getByRole('listitem')
+  await expect(doneRow).toHaveText('Write report')
+  await expect(doneRow.locator('button, input, a')).toHaveCount(0)
 
   // Undo the tick, then the drop: the to-do stays, unscheduled.
   await sidebar.getByRole('link', { name: 'Today' }).click()
@@ -55,10 +56,10 @@ test('to-do: add, drag to the timeline, tick, untick, undo, schedule from the pa
   await panel.getByRole('button', { name: 'Write report', exact: true }).click()
   await expect(page.getByRole('dialog').getByRole('textbox', { name: 'Title' })).toHaveValue('Write report')
   await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()
-  for (const [action, name] of [['Mark as done', 'Write report (done)'], ['Mark as not done', 'Write report']]) {
+  for (const [action, isOpen] of [['Mark as done', false], ['Mark as not done', true]] as const) {
     await panel.getByRole('button', { name: 'Options: Write report' }).click()
     await panel.getByRole('button', { name: action }).click()
-    await expect(panel.getByRole('button', { name, exact: true })).toBeVisible()
+    await expect(panel.getByRole('button', { name: 'Write report', exact: true })).toHaveCount(isOpen ? 1 : 0)
   }
 
   // Schedule without dragging.
