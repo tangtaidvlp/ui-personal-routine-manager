@@ -41,6 +41,12 @@
   color: var(--color-paper-ink);
 }
 
+/* Takes the focus after a save; it is not a control, so no ring. */
+.paper:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
 /* One line every 48px; every row is a whole number of lines. The bottom space is for the Write button. */
 .sheet {
   flex: 1 0 auto;
@@ -74,6 +80,7 @@
   box-shadow: none;
 }
 
+
 .dot {
   flex-shrink: 0;
   width: 7px;
@@ -86,7 +93,7 @@
 .date {
   flex-shrink: 0;
   min-width: 48px;
-  color: var(--color-paper-muted);
+  color: var(--color-paper-date);
   font-size: var(--font-size-sm);
   line-height: 48px;
 }
@@ -105,8 +112,14 @@
   white-space: pre-wrap;
 }
 
+/* The next empty line of the notebook. 0.96 is as faint as its text can be at 4.5:1. */
 .invitation {
   color: var(--color-paper-muted);
+  opacity: 0.96;
+}
+
+.hint .dot {
+  opacity: 0.9;
 }
 
 .message {

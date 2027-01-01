@@ -54,6 +54,7 @@ const AA_PAIRS: [string, string][] = [
   // Lessons paper.
   ['--color-paper-ink', '--color-paper'],
   ['--color-paper-muted', '--color-paper'],
+  ['--color-paper-date', '--color-paper'],
   ['--color-danger', '--color-paper'],
   // The Write button.
   ['--color-bg-surface', '--color-text-primary'],

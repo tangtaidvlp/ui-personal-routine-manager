@@ -13,7 +13,7 @@ import styles from './LessonsPage.module.css'
 type LoadStatus = 'loading' | 'ready' | 'error'
 
 const WRITE_BUTTON_ID = 'lesson-write'
-const lessonButtonId = (lessonId: string) => `lesson-${lessonId}`
+const PAPER_ID = 'lesson-paper'
 
 /** Lessons: short notes the user keeps about themselves (specs/F029-self-lessons). Buddy does not read them yet. */
 function LessonsPage() {
@@ -28,6 +28,9 @@ function LessonsPage() {
   const [pageError, setPageError] = useState<string | null>(null)
   // The dialog returns focus to its opener; these cover an opener that is gone.
   const focusAfterRenderRef = useRef<string | null>(null)
+  const scrollRef = useRef<HTMLDivElement>(null)
+  /** A lesson was added at the end: bring it into view. */
+  const shouldShowEndRef = useRef(false)
 
   useEffect(() => {
     if (!userId) {
@@ -39,7 +42,8 @@ function LessonsPage() {
     fetchLessons(userId)
       .then((list) => {
         if (!isActive) return
-        setLessons(list.lessons)
+        // Oldest first, like a notebook; the API sends the newest first.
+        setLessons([...list.lessons].reverse())
         setLimit(list.limit)
         setStatus('ready')
       })
@@ -53,7 +57,11 @@ function LessonsPage() {
     const id = focusAfterRenderRef.current
     if (id) {
       focusAfterRenderRef.current = null
-      document.getElementById(id)?.focus()
+      document.getElementById(id)?.focus({ preventScroll: id === PAPER_ID })
+    }
+    if (shouldShowEndRef.current && scrollRef.current) {
+      shouldShowEndRef.current = false
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight
     }
   })
 
@@ -67,10 +75,11 @@ function LessonsPage() {
   const handleCreate = async (text: string) => {
     if (!userId) return
     const created = await createLesson(userId, text)
-    setLessons((current) => [created, ...current])
+    setLessons((current) => [...current, created])
     setPageError(null)
-    // The Write button or the invitation that opened the dialog may be gone.
-    focusAfterRenderRef.current = lessonButtonId(created.id)
+    // Not a control: after Enter the browser would draw a focus ring around it.
+    focusAfterRenderRef.current = PAPER_ID
+    shouldShowEndRef.current = true
     setEditing(null)
   }
 
@@ -111,14 +120,14 @@ function LessonsPage() {
         <p className={styles.subtitle}>Notes to yourself.</p>
       </PageHeader>
       <section className={styles.frame} aria-label="Your lessons">
-        <div className={styles.page}>
+        <div ref={scrollRef} className={styles.page}>
           {pageError ? (
             <p className={styles.pageError} role="alert">
               {pageError}
             </p>
           ) : null}
 
-          <div className={styles.paper}>
+          <div id={PAPER_ID} tabIndex={-1} className={styles.paper}>
             <div className={styles.sheet}>
               {status === 'loading' ? (
                 <p className={styles.message} role="status">
@@ -135,20 +144,12 @@ function LessonsPage() {
                 </div>
               ) : null}
 
-              {isReady && lessons.length === 0 ? (
-                <button type="button" className={styles.row} onClick={() => setEditing('new')}>
-                  <span className={styles.dot} aria-hidden="true" />
-                  <span className={styles.invitation}>What did you learn about yourself today?</span>
-                </button>
-              ) : null}
-
               {isReady && lessons.length > 0 ? (
                 <ul className={styles.list}>
                   {lessons.map((lesson) => (
                     <li key={lesson.id}>
                       <button
                         type="button"
-                        id={lessonButtonId(lesson.id)}
                         className={styles.row}
                         onClick={() => setEditing(lesson)}
                       >
@@ -164,6 +165,13 @@ function LessonsPage() {
                     </li>
                   ))}
                 </ul>
+              ) : null}
+
+              {isReady && !isAtLimit ? (
+                <button type="button" className={`${styles.row} ${styles.hint}`} onClick={() => setEditing('new')}>
+                  <span className={styles.dot} aria-hidden="true" />
+                  <span className={styles.invitation}>What did you learn about yourself today?</span>
+                </button>
               ) : null}
 
               {isReady && isAtLimit ? <p className={styles.message}>That&apos;s all {limit} lessons. Delete one to add another.</p> : null}

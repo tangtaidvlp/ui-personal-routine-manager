@@ -188,6 +188,7 @@
   --color-paper-ink: var(--color-slate-800);
   --color-paper-muted: var(--color-brown-600);
   --color-paper-dot: var(--color-orange-500);
+  --color-paper-date: var(--color-black);
 
   /* Analytics: praise rows and the orange bars on --color-buddy-bg */
   --color-praise-bg: var(--color-green-100);
@@ -346,6 +347,7 @@
   --color-paper: var(--color-cream-dark-900);
   --color-paper-line: var(--color-cream-dark-700);
   --color-paper-ink: var(--color-cream-dark-100);
+  --color-paper-date: var(--color-cream-dark-100);
   --color-paper-muted: var(--color-brown-dark-300);
 
   /* Analytics */

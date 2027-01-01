@@ -19,6 +19,16 @@ test('lessons: add, edit, keep after reload and delete', async ({ page }) => {
   await expect(dialog).toBeHidden()
   await expect(lessons.getByText('Plan the night before')).toBeVisible()
 
+  // Oldest first, and the hint stays as the last line; the new lesson isn't highlighted.
+  await invitation.click()
+  await field.fill('Walk after lunch')
+  await field.press('Enter')
+  await expect(lessons.getByRole('button')).toHaveText([/Plan the night before/, /Walk after lunch/, /What did you learn/, 'Write'])
+  await expect(lessons.getByRole('button', { name: /Walk after lunch/ })).not.toBeFocused()
+  expect(await page.evaluate(() => getComputedStyle(document.activeElement!).boxShadow)).toBe('none')
+  await page.reload()
+  await expect(lessons.getByRole('button')).toHaveText([/Plan the night before/, /Walk after lunch/, /What did you learn/, 'Write'])
+
   await lessons.getByRole('button', { name: /Change lesson: .*Plan the night before/ }).click()
   await field.fill('Plan the night before,')
   await field.press('Shift+Enter')
