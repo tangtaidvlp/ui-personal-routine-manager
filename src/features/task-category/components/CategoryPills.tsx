@@ -11,7 +11,7 @@ type CategoryPillsProps = {
   onChange: (categoryId: string) => void
 }
 
-/** "Category" radio group: equal buttons in their category's colour, "No category" last (F026, rules §2). */
+/** "Category" radio group: round pills in their category's colour, "No category" last (F026, rules §2). */
 function CategoryPills({ categories, value, onChange }: CategoryPillsProps) {
   const group = useId()
   const { palette } = usePalette()

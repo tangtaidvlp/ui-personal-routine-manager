@@ -14,8 +14,8 @@
 }
 
 .pills {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
 }
 
@@ -24,15 +24,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 0;
-  min-height: 40px;
-  padding: var(--space-1) var(--space-2);
+  max-width: 100%;
+  min-height: 32px;
+  padding: var(--space-1) var(--space-3);
   /* Border and text in the category's colour, deep enough to read (F046). */
   border: 1px solid;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   background: var(--color-bg-surface);
   color: var(--task-solid, var(--color-category-picked-none));
   font-size: var(--font-size-base);
+  /* The same when picked: a bolder name would be wider and move the others. */
+  font-weight: var(--font-weight-medium);
   line-height: 1.25;
   text-align: center;
   overflow-wrap: anywhere;
@@ -48,7 +50,6 @@
   border-color: transparent;
   background: var(--task-solid, var(--color-category-picked-none)) border-box;
   color: var(--color-text-on-accent);
-  font-weight: var(--font-weight-semibold);
 }
 
 .pill:has(input:focus-visible) {
@@ -69,7 +70,7 @@
 }
 
 @media (max-width: 760px) {
-  .pills {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .pill {
+    min-height: 36px;
   }
 }
