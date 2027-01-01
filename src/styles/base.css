@@ -271,13 +271,9 @@ a {
 .ui-segmented-btn[aria-selected='true'],
 .ui-segmented-btn[aria-pressed='true'],
 .ui-segmented-btn[aria-checked='true'] {
-  background: var(--color-accent);
-  color: var(--color-text-on-accent);
+  background: var(--color-buddy-bg);
+  color: var(--color-buddy-text);
   font-weight: var(--font-weight-semibold);
-}
-
-.bvs-btn[aria-pressed='true'] {
-  background: var(--color-secondary);
 }
 
 .bvs-btn[aria-pressed='false'] {

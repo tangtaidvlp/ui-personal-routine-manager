@@ -40,9 +40,9 @@
 }
 
 .custom[aria-pressed='true'] {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-  color: var(--color-text-on-accent);
+  border-color: var(--color-buddy-bg);
+  background: var(--color-buddy-bg);
+  color: var(--color-buddy-text);
   font-weight: var(--font-weight-semibold);
 }
 

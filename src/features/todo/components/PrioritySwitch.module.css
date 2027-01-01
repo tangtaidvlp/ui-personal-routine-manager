@@ -20,6 +20,7 @@
 }
 
 .switch > .pick[aria-pressed='true'] {
+  color: var(--color-text-on-accent);
   font-weight: var(--font-weight-semibold);
 }
 

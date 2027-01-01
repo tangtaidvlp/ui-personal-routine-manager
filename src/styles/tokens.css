@@ -42,6 +42,7 @@
   --color-brown-dark-300: #B7A58C;
 
   --color-red-700: #A32A1C;
+  --color-orange-50: #FFF5EE;
   --color-orange-100: #FFE4D3;
   --color-orange-600: #D2420C;
   --color-orange-700: #B83809;
@@ -52,9 +53,9 @@
   --color-pink-100: #FFD0DB;
   --color-pink-500: #D6456B;
   --color-pink-700: #B52F50;
-  --color-orange-200: #FFD3A8;
-  --color-azure-100: #D0E1FC;
-  --color-azure-200: #C2DDFF;
+  --color-orange-200: #FFE9CC;
+  --color-azure-100: #E6F0FF;
+  --color-azure-200: #D9EAFF;
 
   /* Solid fill of each backend palette colour (application.yml `task-palette`): the accent, or a deeper shade where white needs it. */
   --color-category-picked-green: #0C855B;
@@ -106,6 +107,7 @@
   --color-pink-dark-soft: #362936;
   --color-orange-dark-300: #F5954E;
   --color-orange-dark-pale: #362E2C;
+  --color-orange-dark-faint: #211F26;
   --color-azure-dark-400: #60A5FA;
   --color-azure-dark-soft: #1F3046;
   --color-red-dark-400: #F0686C;
@@ -149,8 +151,8 @@
   --color-brand-bar: var(--color-blue-600);
   /* Solid black fill, both themes: `.ui-btn-black` */
   --color-black-fill: var(--color-black);
-  /* Solid fill in the secondary colour, both themes: the picked board view */
-  --color-secondary: var(--color-orange-600);
+  /* Solid fill in a lighter secondary colour, both themes: on/off switches. Too light for white text. */
+  --color-secondary: var(--color-orange-500);
   /* Text in the secondary colour (rules §2): the links under the sign-in forms */
   --color-secondary-text: var(--color-orange-600);
 
@@ -173,10 +175,12 @@
 
   /* Buddy, presence and to-do priority */
   --color-buddy-bg: var(--color-orange-100);
-  /* The secondary colour, deep enough to read on --color-buddy-bg. */
+  /* The secondary colour, deep enough to read on --color-buddy-bg. Together: Buddy, and the picked part of every switch. */
   --color-buddy-text: var(--color-orange-700);
   --color-active: var(--color-green-600);
   --color-todo-bg: var(--color-azure-100);
+  /* Today's to-do panel: a faint secondary tint */
+  --color-todo-panel-bg: var(--color-orange-50);
   --color-priority-high-bg: var(--color-pink-100);
   --color-priority-high: var(--color-pink-500);
   --color-priority-medium-bg: var(--color-orange-200);
@@ -344,6 +348,7 @@
   --color-buddy-bg: var(--color-orange-dark-soft);
   --color-buddy-text: var(--color-orange-dark-300);
   --color-todo-bg: var(--color-accent-soft);
+  --color-todo-panel-bg: var(--color-orange-dark-faint);
   --color-priority-high-bg: var(--color-pink-dark-soft);
   --color-priority-high: var(--color-pink-dark-400);
   --color-priority-medium-bg: var(--color-orange-dark-pale);

@@ -23,7 +23,7 @@
 }
 
 .switch:checked {
-  background: var(--color-accent);
+  background: var(--color-secondary);
 }
 
 .switch:checked::after {
