@@ -118,8 +118,8 @@
 }
 
 .app-nav-link[aria-current] {
-  background: var(--color-accent-soft);
-  color: var(--color-accent-text);
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -158,7 +158,8 @@
 }
 
 .app-account[aria-current] {
-  background: var(--color-accent-soft);
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
 }
 
 .app-account svg {
